@@ -3,12 +3,12 @@ import { Ionicons, SimpleLineIcons } from "@expo/vector-icons";
 import { Link, useRouter } from "expo-router";
 import { useState } from "react";
 import {
-    Image,
-    ScrollView,
-    StyleSheet,
-    Text,
-    TouchableOpacity,
-    View,
+  Image,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
 } from "react-native";
 import { Button, TextInput } from "react-native-paper";
 import { scale } from "react-native-size-matters";
@@ -280,8 +280,8 @@ const Login = () => {
             <Link
               href={
                 tenantOrManager === "tenant"
-                  ? "/(not-authenticated)/tenant/signup/index"
-                  : "/(not-authenticated)/manager/signup/index"
+                  ? "/(not-authenticated)/tenant/signup"
+                  : "/(not-authenticated)/manager/signup"
               }
               style={styles.signupLink}
             >
@@ -325,7 +325,7 @@ const styles = StyleSheet.create({
   },
   contentContainer: {
     flex: 1,
-    backgroundColor: "#FFFFFF",
+    backgroundColor: "#ffffff",
     borderTopLeftRadius: scale(40),
     borderTopRightRadius: scale(40),
     paddingHorizontal: scale(24),

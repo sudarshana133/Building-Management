@@ -1,4 +1,5 @@
 import MaterialCommunityIcons from "@expo/vector-icons/MaterialCommunityIcons";
+import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useRouter } from "expo-router";
 import { useRef, useState } from "react";
 import {
@@ -46,7 +47,7 @@ const OnBoarding = () => {
   const router = useRouter();
   const [currentIndex, setCurrentIndex] = useState(0);
 
-  const handleClick = (index: number) => {
+  const handleClick = async (index: number) => {
     if (index < onBoardingScreens.length - 1) {
       flatListRef.current?.scrollToIndex({
         animated: true,
@@ -54,6 +55,7 @@ const OnBoarding = () => {
       });
       setCurrentIndex(index + 1);
     } else {
+      await AsyncStorage.setItem("isIntroShown", "true");
       router.navigate("/(not-authenticated)");
     }
   };
