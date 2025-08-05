@@ -9,7 +9,9 @@ const Welcome = () => {
   const handleLoginPress = () => {
     router.push("/(not-authenticated)/login");
   };
-  const handleSignupPress = () => {};
+  const handleSignupPress = () => {
+    router.push("/(not-authenticated)/signup");
+  };
   const handleGuestPress = () => {};
 
   return (

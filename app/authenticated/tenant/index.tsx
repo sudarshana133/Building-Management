@@ -1,10 +1,10 @@
 import { StyleSheet, Text, View } from "react-native";
-const TenantSignup = () => {
+const TenantDashboard = () => {
   return (
     <View>
-      <Text>TenantSignup</Text>
+      <Text>TenantDashboard</Text>
     </View>
   );
 };
-export default TenantSignup;
+export default TenantDashboard;
 const styles = StyleSheet.create({});

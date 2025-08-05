@@ -48,7 +48,9 @@ const Login = () => {
     setErrors({});
     // TODO -> Integrate the api
   };
-
+  const handleotpPress = () => {
+    router.push("/(not-authenticated)/login/otp");
+  };
   return (
     <ScrollView style={styles.container}>
       {/* Header with Back Button and Logo */}
@@ -267,7 +269,7 @@ const Login = () => {
                 style={styles.primaryButton}
                 labelStyle={styles.primaryButtonText}
                 buttonColor="#2F61D5"
-                onPress={() => {}}
+                onPress={handleotpPress}
               >
                 Get OTP
               </Button>
@@ -280,8 +282,8 @@ const Login = () => {
             <Link
               href={
                 tenantOrManager === "tenant"
-                  ? "/(not-authenticated)/tenant/signup"
-                  : "/(not-authenticated)/manager/signup"
+                  ? "/(not-authenticated)/signup/tenant"
+                  : "/(not-authenticated)/signup/manager"
               }
               style={styles.signupLink}
             >
