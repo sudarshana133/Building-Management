@@ -12,7 +12,7 @@ import {
   View,
 } from "react-native";
 import { Text, TextInput } from "react-native-paper";
-import { scale } from "react-native-size-matters";
+import { moderateScale, scale, verticalScale } from "react-native-size-matters";
 import ProfileSelectModal from "../../ProfileSelectModal";
 
 const TenantPersonalInfo = () => {
@@ -49,78 +49,124 @@ const TenantPersonalInfo = () => {
   };
 
   return (
-    <View style={{ flex: 1 }}>
-      <Text variant="titleLarge">Personal Information </Text>
-      <Text variant="bodyLarge">Tell us about yourself to get started.</Text>
-      <TouchableOpacity onPress={() => setIsModalOpen(true)}>
-        <Image source={require("../../../../assets/images/profile.png")} />
-      </TouchableOpacity>
+    <View style={styles.container}>
+      {/* Header Section */}
+      <View style={styles.headerSection}>
+        <Text style={styles.titleText}>Personal Information</Text>
+        <Text style={styles.subtitleText}>
+          Tell us about yourself to get started.
+        </Text>
+      </View>
 
-      {tenantFields.map((tenantField) => {
-        if (tenantField.type === "text") {
-          const isPassword = tenantField.name
-            .toLowerCase()
-            .includes("password");
-          const isConfirmPassword = tenantField.name === "confirmPassword";
-          const currentPasswordVisible = isConfirmPassword
-            ? isConfirmPasswordVisible
-            : isPasswordVisible;
-
-          return (
-            <TextInput
-              key={tenantField.name}
-              label={tenantField.label}
-              value={String(
-                userDetails[tenantField.name as keyof TenantUserInfo] || ""
-              )}
-              onChangeText={(text) =>
-                setUserDetails((prev) => ({
-                  ...prev,
-                  [tenantField.name]: text,
-                }))
-              }
-              secureTextEntry={isPassword && !currentPasswordVisible}
-              right={
-                isPassword && (
-                  <TextInput.Icon
-                    icon={currentPasswordVisible ? "eye-off" : "eye"}
-                    onPress={() =>
-                      togglePasswordVisibility(
-                        isConfirmPassword ? "confirmPassword" : "password"
-                      )
-                    }
-                  />
-                )
-              }
+      {/* Profile Image Section */}
+      <View style={styles.profileSection}>
+        <TouchableOpacity
+          onPress={() => setIsModalOpen(true)}
+          style={styles.profileImageContainer}
+          activeOpacity={0.8}
+        >
+          <View style={styles.profileImageWrapper}>
+            <Image
+              source={require("../../../../assets/images/profile.png")}
+              style={styles.profileImage}
+              resizeMode="cover"
             />
-          );
-        } else if (tenantField.type === "date") {
-          return (
-            <View key={tenantField.name}>
-              <TouchableOpacity onPress={() => setShowDatePicker(true)}>
+            <View style={styles.cameraIconContainer}>
+              <Text style={styles.cameraIcon}>📷</Text>
+            </View>
+          </View>
+        </TouchableOpacity>
+      </View>
+
+      {/* Form Fields */}
+      <View style={styles.formContainer}>
+        {tenantFields.map((tenantField, index) => {
+          if (tenantField.type === "text") {
+            const isPassword = tenantField.name
+              .toLowerCase()
+              .includes("password");
+            const isConfirmPassword = tenantField.name === "confirmPassword";
+            const currentPasswordVisible = isConfirmPassword
+              ? isConfirmPasswordVisible
+              : isPasswordVisible;
+
+            return (
+              <View key={tenantField.name} style={styles.inputContainer}>
                 <TextInput
                   label={tenantField.label}
-                  value={
-                    userDetails.dob ? userDetails.dob.toLocaleDateString() : ""
+                  value={String(
+                    userDetails[tenantField.name as keyof TenantUserInfo] || ""
+                  )}
+                  onChangeText={(text) =>
+                    setUserDetails((prev) => ({
+                      ...prev,
+                      [tenantField.name]: text,
+                    }))
                   }
-                  editable={false}
+                  secureTextEntry={isPassword && !currentPasswordVisible}
+                  style={styles.textInput}
+                  contentStyle={styles.textInputContent}
+                  theme={{
+                    colors: {
+                      primary: "#2F61D5",
+                      onSurfaceVariant: "#6B7280",
+                    },
+                  }}
+                  right={
+                    isPassword && (
+                      <TextInput.Icon
+                        icon={currentPasswordVisible ? "eye-off" : "eye"}
+                        onPress={() =>
+                          togglePasswordVisibility(
+                            isConfirmPassword ? "confirmPassword" : "password"
+                          )
+                        }
+                      />
+                    )
+                  }
                 />
-              </TouchableOpacity>
+              </View>
+            );
+          } else if (tenantField.type === "date") {
+            return (
+              <View key={tenantField.name} style={styles.inputContainer}>
+                <TouchableOpacity onPress={() => setShowDatePicker(true)}>
+                  <TextInput
+                    label={tenantField.label}
+                    value={
+                      userDetails.dob
+                        ? userDetails.dob.toLocaleDateString()
+                        : ""
+                    }
+                    editable={false}
+                    style={styles.textInput}
+                    contentStyle={styles.textInputContent}
+                    theme={{
+                      colors: {
+                        primary: "#2F61D5",
+                        onSurfaceVariant: "#6B7280",
+                      },
+                    }}
+                    right={<TextInput.Icon icon="calendar" />}
+                  />
+                </TouchableOpacity>
 
-              {showDatePicker && (
-                <DateTimePicker
-                  value={userDetails.dob || new Date()}
-                  mode="date"
-                  display={Platform.OS === "ios" ? "spinner" : "default"}
-                  onChange={handleDateChange}
-                />
-              )}
-            </View>
-          );
-        }
-        return null;
-      })}
+                {showDatePicker && (
+                  <DateTimePicker
+                    value={userDetails.dob || new Date()}
+                    mode="date"
+                    display={Platform.OS === "ios" ? "spinner" : "default"}
+                    onChange={handleDateChange}
+                  />
+                )}
+              </View>
+            );
+          }
+          return null;
+        })}
+      </View>
 
+      {/* Modal */}
       <Modal
         animationType="slide"
         onRequestClose={() => setIsModalOpen(false)}
@@ -143,6 +189,83 @@ const TenantPersonalInfo = () => {
 };
 
 const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    backgroundColor: "transparent",
+  },
+  headerSection: {
+    marginBottom: verticalScale(24),
+    alignItems: "flex-start",
+  },
+  titleText: {
+    fontSize: moderateScale(22),
+    fontWeight: "700",
+    color: "#1F2937",
+    marginBottom: verticalScale(8),
+  },
+  subtitleText: {
+    fontSize: moderateScale(16),
+    color: "#6B7280",
+    fontWeight: "400",
+    lineHeight: moderateScale(22),
+  },
+  profileSection: {
+    alignItems: "center",
+    marginBottom: verticalScale(32),
+  },
+  profileImageContainer: {
+    shadowColor: "#000",
+    shadowOffset: {
+      width: 0,
+      height: 4,
+    },
+    shadowOpacity: 0.1,
+    shadowRadius: 8,
+    elevation: 5,
+  },
+  profileImageWrapper: {
+    position: "relative",
+    width: moderateScale(100),
+    height: moderateScale(100),
+    borderRadius: moderateScale(50),
+    borderWidth: 4,
+    borderColor: "#2F61D5",
+    overflow: "hidden",
+    backgroundColor: "#FFFFFF",
+  },
+  profileImage: {
+    width: "100%",
+    height: "100%",
+  },
+  cameraIconContainer: {
+    position: "absolute",
+    bottom: 0,
+    right: 0,
+    width: moderateScale(32),
+    height: moderateScale(32),
+    borderRadius: moderateScale(16),
+    backgroundColor: "#2F61D5",
+    justifyContent: "center",
+    alignItems: "center",
+    borderWidth: 3,
+    borderColor: "#FFFFFF",
+  },
+  cameraIcon: {
+    fontSize: moderateScale(14),
+  },
+  formContainer: {
+    flex: 1,
+  },
+  inputContainer: {
+    marginBottom: verticalScale(16),
+  },
+  textInput: {
+    backgroundColor: "#FFFFFF",
+    fontSize: moderateScale(16),
+  },
+  textInputContent: {
+    paddingVertical: verticalScale(4),
+  },
   modalOverlay: {
     flex: 1,
     justifyContent: "flex-end",
@@ -151,9 +274,17 @@ const styles = StyleSheet.create({
   modalContent: {
     backgroundColor: "white",
     height: Dimensions.get("window").height * 0.3,
-    borderTopLeftRadius: scale(20),
-    borderTopRightRadius: scale(20),
-    padding: scale(20),
+    borderTopLeftRadius: moderateScale(24),
+    borderTopRightRadius: moderateScale(24),
+    padding: scale(24),
+    shadowColor: "#000",
+    shadowOffset: {
+      width: 0,
+      height: -4,
+    },
+    shadowOpacity: 0.15,
+    shadowRadius: 8,
+    elevation: 10,
   },
 });
 
