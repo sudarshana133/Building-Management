@@ -1,5 +1,6 @@
 import { tenantFields } from "@/constants/TenantFields";
 import { TenantPersonlInfo } from "@/schemas/validation";
+import { useTenantUserFormStore } from "@/store/tenantUserForm";
 import { Gender, TenantFieldType, TenantUserInfo } from "@/types/tenant";
 import DateTimePicker from "@react-native-community/datetimepicker";
 import { BlurView } from "expo-blur";
@@ -15,7 +16,7 @@ import {
 } from "react-native";
 import { Button, RadioButton, Text, TextInput } from "react-native-paper";
 import { moderateScale, scale, verticalScale } from "react-native-size-matters";
-import z from "zod";
+import * as z from "zod";
 import ProfileSelectModal from "../../ProfileSelectModal";
 
 const TenantPersonalInfo = ({
@@ -27,14 +28,19 @@ const TenantPersonalInfo = ({
   setCurrentStep: React.Dispatch<React.SetStateAction<number>>;
   totalSteps: number;
 }) => {
+  const {
+    userDetails: tenantUserDetails,
+    setUserDetails: setTenantUserDetails,
+  } = useTenantUserFormStore();
   const [userDetails, setUserDetails] = useState<TenantUserInfo>({
-    firstName: "",
-    lastName: "",
-    email: "",
-    contactNum: "",
-    password: "",
-    confirmPassword: "",
-    gender: Gender.Male,
+    firstName: tenantUserDetails.firstName || "",
+    lastName: tenantUserDetails.lastName || "",
+    email: tenantUserDetails.email || "",
+    dob: tenantUserDetails.dob || new Date(),
+    contactNum: tenantUserDetails.contactNum || "",
+    password: tenantUserDetails.password || "",
+    confirmPassword: tenantUserDetails.confirmPassword || "",
+    gender: tenantUserDetails.gender || Gender.Male,
   });
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [showDatePicker, setShowDatePicker] = useState(false);
@@ -77,6 +83,7 @@ const TenantPersonalInfo = ({
         const { confirmPassword, ...data } = parsed;
         console.log("Valid data:", data);
         setErrors({});
+        setTenantUserDetails(userDetails);
         setCurrentStep(currentStep + 1);
       } catch (error) {
         if (error instanceof z.ZodError) {
