@@ -1,4 +1,5 @@
 import { tenantFields } from "@/constants/TenantFields";
+import { Gender, TenantFieldType, TenantUserInfo } from "@/types/tenant";
 import DateTimePicker from "@react-native-community/datetimepicker";
 import { BlurView } from "expo-blur";
 import { useState } from "react";
@@ -11,11 +12,19 @@ import {
   TouchableOpacity,
   View,
 } from "react-native";
-import { Text, TextInput } from "react-native-paper";
+import { Button, RadioButton, Text, TextInput } from "react-native-paper";
 import { moderateScale, scale, verticalScale } from "react-native-size-matters";
 import ProfileSelectModal from "../../ProfileSelectModal";
 
-const TenantPersonalInfo = () => {
+const TenantPersonalInfo = ({
+  currentStep,
+  setCurrentStep,
+  totalSteps,
+}: {
+  currentStep: number;
+  setCurrentStep: React.Dispatch<React.SetStateAction<number>>;
+  totalSteps: number;
+}) => {
   const [userDetails, setUserDetails] = useState<TenantUserInfo>({
     firstName: "",
     lastName: "",
@@ -23,6 +32,7 @@ const TenantPersonalInfo = () => {
     contactNum: "",
     password: "",
     confirmPassword: "",
+    gender: Gender.Male,
   });
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [showDatePicker, setShowDatePicker] = useState(false);
@@ -45,6 +55,14 @@ const TenantPersonalInfo = () => {
       setIsPasswordVisible(!isPasswordVisible);
     } else {
       setIsConfirmPasswordVisible(!isConfirmPasswordVisible);
+    }
+  };
+
+  const handleNextPress = () => {
+    if (currentStep < totalSteps) {
+      // TODO -> submit each page data to the api
+      console.log(userDetails);
+      setCurrentStep(currentStep + 1);
     }
   };
 
@@ -78,10 +96,10 @@ const TenantPersonalInfo = () => {
         </TouchableOpacity>
       </View>
 
-      {/* Form Fields */}
+      {/* Scrollable Form Fields */}
       <View style={styles.formContainer}>
         {tenantFields.map((tenantField, index) => {
-          if (tenantField.type === "text") {
+          if (tenantField.type === TenantFieldType.Text) {
             const isPassword = tenantField.name
               .toLowerCase()
               .includes("password");
@@ -127,7 +145,7 @@ const TenantPersonalInfo = () => {
                 />
               </View>
             );
-          } else if (tenantField.type === "date") {
+          } else if (tenantField.type === TenantFieldType.Date) {
             return (
               <View key={tenantField.name} style={styles.inputContainer}>
                 <TouchableOpacity onPress={() => setShowDatePicker(true)}>
@@ -147,7 +165,12 @@ const TenantPersonalInfo = () => {
                         onSurfaceVariant: "#6B7280",
                       },
                     }}
-                    right={<TextInput.Icon icon="calendar" />}
+                    right={
+                      <TextInput.Icon
+                        icon="calendar"
+                        onPress={() => setShowDatePicker(true)}
+                      />
+                    }
                   />
                 </TouchableOpacity>
 
@@ -161,9 +184,45 @@ const TenantPersonalInfo = () => {
                 )}
               </View>
             );
+          } else if (tenantField.type === TenantFieldType.Radio) {
+            return (
+              <View key={tenantField.name} style={styles.inputContainer}>
+                <RadioButton.Group
+                  onValueChange={(newValue) =>
+                    setUserDetails((prev) => ({
+                      ...prev,
+                      gender: newValue as Gender,
+                    }))
+                  }
+                  value={userDetails.gender!}
+                >
+                  <View style={styles.radioGroup}>
+                    {[Gender.Male, Gender.Female, Gender.Others].map((g) => (
+                      <View key={g} style={styles.radioItem}>
+                        <RadioButton value={g} />
+                        <Text>{g.charAt(0).toUpperCase() + g.slice(1)}</Text>
+                      </View>
+                    ))}
+                  </View>
+                </RadioButton.Group>
+              </View>
+            );
           }
           return null;
         })}
+      </View>
+
+      {/* Fixed Button at Bottom */}
+      <View style={styles.buttonContainer}>
+        <Button
+          mode="contained"
+          style={styles.button}
+          labelStyle={styles.buttonLabel}
+          onPress={handleNextPress}
+          contentStyle={styles.buttonContent}
+        >
+          Next
+        </Button>
       </View>
 
       {/* Modal */}
@@ -255,6 +314,7 @@ const styles = StyleSheet.create({
   },
   formContainer: {
     flex: 1,
+    paddingBottom: verticalScale(100), // Space for fixed button
   },
   inputContainer: {
     marginBottom: verticalScale(16),
@@ -285,6 +345,41 @@ const styles = StyleSheet.create({
     shadowOpacity: 0.15,
     shadowRadius: 8,
     elevation: 10,
+  },
+  buttonContainer: {
+    position: "absolute",
+    bottom: 0,
+    left: 0,
+    right: 0,
+    paddingVertical: verticalScale(16),
+    paddingBottom: verticalScale(32),
+  },
+  button: {
+    backgroundColor: "#2F61D5",
+    borderRadius: moderateScale(12),
+  },
+  buttonContent: {
+    paddingVertical: verticalScale(14),
+  },
+  buttonLabel: {
+    fontSize: moderateScale(16),
+    fontWeight: "600",
+    color: "#FFFFFF",
+  },
+  radioGroupLabel: {
+    color: "#6B7280",
+    fontSize: moderateScale(16),
+    paddingLeft: moderateScale(4),
+    marginBottom: verticalScale(8),
+  },
+  radioGroup: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "flex-start",
+  },
+  radioItem: {
+    flexDirection: "row",
+    alignItems: "center",
   },
 });
 

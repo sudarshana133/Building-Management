@@ -1,17 +1,29 @@
 import PropertyDetail from "@/components/non-authenticated/signup/tenant/PropertyDetail";
 import TenantPersonalInfo from "@/components/non-authenticated/signup/tenant/TenantPersonalInfo";
-import UnitDetais from "@/components/non-authenticated/signup/tenant/UnitDetais";
-import { useRouter } from "expo-router";
+import UnitDetais from "@/components/non-authenticated/signup/tenant/UnitDetails";
 import { useState } from "react";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
-import { Avatar, Button } from "react-native-paper";
+import { Avatar } from "react-native-paper";
 import { moderateScale, scale, verticalScale } from "react-native-size-matters";
 
 const TenantSignup = () => {
+  const [currentStep, setCurrentStep] = useState(1);
+
+  const handleStepperPress = (stepIndex: number) => {
+    if (stepIndex < currentStep) {
+      setCurrentStep(stepIndex);
+    }
+  };
   const steps = [
     {
       stepIndex: 1,
-      component: <TenantPersonalInfo />,
+      component: (
+        <TenantPersonalInfo
+          currentStep={currentStep}
+          setCurrentStep={setCurrentStep}
+          totalSteps={3}
+        />
+      ),
     },
     {
       stepIndex: 2,
@@ -22,24 +34,6 @@ const TenantSignup = () => {
       component: <UnitDetais />,
     },
   ];
-  const router = useRouter();
-  const [currentStep, setCurrentStep] = useState(1);
-
-  const handleNextPress = () => {
-    if (currentStep < steps.length) {
-      // TODO -> submit each page data to the api
-      setCurrentStep(currentStep + 1);
-    } else {
-      router.push("/authenticated/tenant");
-    }
-  };
-
-  const handleStepperPress = (stepIndex: number) => {
-    if (stepIndex < currentStep) {
-      setCurrentStep(stepIndex);
-    }
-  };
-
   return (
     <View style={styles.container}>
       <ScrollView
@@ -107,19 +101,6 @@ const TenantSignup = () => {
           {steps.filter((step) => step.stepIndex === currentStep)[0].component}
         </View>
       </ScrollView>
-
-      {/* Fixed Bottom Button */}
-      <View style={styles.buttonContainer}>
-        <Button
-          mode="contained"
-          style={styles.button}
-          labelStyle={styles.buttonLabel}
-          onPress={handleNextPress}
-          contentStyle={styles.buttonContent}
-        >
-          {currentStep === steps.length ? "Finish" : "Next"}
-        </Button>
-      </View>
     </View>
   );
 };
@@ -231,38 +212,5 @@ const styles = StyleSheet.create({
   componentContainer: {
     flex: 1,
     paddingHorizontal: scale(20),
-  },
-  buttonContainer: {
-    position: "absolute",
-    bottom: 0,
-    left: 0,
-    right: 0,
-    backgroundColor: "#FFFFFF",
-    paddingHorizontal: scale(20),
-    paddingVertical: verticalScale(16),
-    paddingBottom: verticalScale(32),
-    borderTopWidth: 1,
-    borderTopColor: "#E5E7EB",
-    elevation: 8,
-    shadowColor: "#000",
-    shadowOffset: {
-      width: 0,
-      height: -2,
-    },
-    shadowOpacity: 0.1,
-    shadowRadius: 3.84,
-  },
-  button: {
-    backgroundColor: "#2F61D5",
-    borderRadius: moderateScale(12),
-    elevation: 0,
-  },
-  buttonContent: {
-    paddingVertical: verticalScale(12),
-  },
-  buttonLabel: {
-    fontSize: moderateScale(16),
-    fontWeight: "600",
-    color: "#FFFFFF",
   },
 });

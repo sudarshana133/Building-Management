@@ -1,37 +1,44 @@
+import { TenantFieldType } from "@/types/tenant";
+
 export const tenantFields = [
     {
         name: "firstName",
         label: "First Name",
-        type: "text"
+        type: TenantFieldType.Text
     },
     {
         name: "lastName",
         label: "Last Name",
-        type: "text"
+        type: TenantFieldType.Text
     },
     {
         name: "dob",
         label: "Date of Birth",
-        type: "date"
+        type: TenantFieldType.Date
+    },
+    {
+        name: "gender",
+        label: "Gender",
+        type: TenantFieldType.Radio
     },
     {
         name: "contactNum",
         label: "Contact Number",
-        type: "text"
+        type: TenantFieldType.Text
     },
     {
         name: "email",
         label: "Email Address",
-        type: "text"
+        type: TenantFieldType.Text
     },
     {
         name: "password",
         label: "Password",
-        type: "text"
+        type: TenantFieldType.Text
     },
     {
         name: "confirmPassword",
         label: "Confirm Password",
-        type: "text"
+        type: TenantFieldType.Text
     }
 ] 

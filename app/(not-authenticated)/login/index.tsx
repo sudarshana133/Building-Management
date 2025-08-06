@@ -57,7 +57,7 @@ const Login = () => {
 
   const handlePhoneLogin = async () => {
     if (!phone || phone.length < 10) {
-      setErrors({ phone: 'Please enter a valid phone number' });
+      setErrors({ phone: "Please enter a valid phone number" });
       return;
     }
     setErrors({});
@@ -71,7 +71,7 @@ const Login = () => {
       keyboardVerticalOffset={Platform.OS === "ios" ? 0 : 20}
     >
       <TouchableWithoutFeedback onPress={Keyboard.dismiss}>
-        <ScrollView 
+        <ScrollView
           style={styles.scrollView}
           contentContainerStyle={styles.scrollContent}
           keyboardShouldPersistTaps="handled"
@@ -99,7 +99,9 @@ const Login = () => {
             {/* Title Section */}
             <View style={styles.titleSection}>
               <Text style={styles.mainTitle}>Login to your account</Text>
-              <Text style={styles.subtitle}>Enter your credentials to Login</Text>
+              <Text style={styles.subtitle}>
+                Enter your credentials to Login
+              </Text>
             </View>
 
             {/* User Type Selection */}
@@ -124,14 +126,16 @@ const Login = () => {
                 <TouchableOpacity
                   style={[
                     styles.userTypeButton,
-                    tenantOrManager === "manager" && styles.userTypeButtonActive,
+                    tenantOrManager === "manager" &&
+                      styles.userTypeButtonActive,
                   ]}
                   onPress={() => setTenantOrManager("manager")}
                 >
                   <Text
                     style={[
                       styles.userTypeText,
-                      tenantOrManager === "manager" && styles.userTypeTextActive,
+                      tenantOrManager === "manager" &&
+                        styles.userTypeTextActive,
                     ]}
                   >
                     Manager
@@ -155,7 +159,10 @@ const Login = () => {
                     }}
                     label="Email Address"
                     mode="outlined"
-                    style={[styles.textInput, errors.email && styles.errorInput]}
+                    style={[
+                      styles.textInput,
+                      errors.email && styles.errorInput,
+                    ]}
                     outlineStyle={styles.inputOutline}
                     error={!!errors.email}
                     keyboardType="email-address"
@@ -186,7 +193,9 @@ const Login = () => {
                     <Text style={styles.switchText}>
                       Login with Mobile Number?{" "}
                     </Text>
-                    <TouchableOpacity onPress={() => setIsEmailOrPhone("phone")}>
+                    <TouchableOpacity
+                      onPress={() => setIsEmailOrPhone("phone")}
+                    >
                       <Text style={styles.switchLink}>Click here</Text>
                     </TouchableOpacity>
                   </View>
@@ -203,7 +212,10 @@ const Login = () => {
                     label="Password"
                     mode="outlined"
                     secureTextEntry={!isPasswordVisible}
-                    style={[styles.textInput, errors.password && styles.errorInput]}
+                    style={[
+                      styles.textInput,
+                      errors.password && styles.errorInput,
+                    ]}
                     outlineStyle={styles.inputOutline}
                     error={!!errors.password}
                     autoCapitalize="none"
@@ -251,7 +263,9 @@ const Login = () => {
                     style={styles.forgotPasswordContainer}
                     onPress={() => {}}
                   >
-                    <Text style={styles.forgotPasswordText}>Forgot Password?</Text>
+                    <Text style={styles.forgotPasswordText}>
+                      Forgot Password?
+                    </Text>
                   </TouchableOpacity>
                 </>
               ) : (
@@ -267,7 +281,10 @@ const Login = () => {
                     }}
                     label="Contact Number"
                     mode="outlined"
-                    style={[styles.textInput, errors.phone && styles.errorInput]}
+                    style={[
+                      styles.textInput,
+                      errors.phone && styles.errorInput,
+                    ]}
                     outlineStyle={styles.inputOutline}
                     keyboardType="phone-pad"
                     autoComplete="tel"
@@ -298,7 +315,9 @@ const Login = () => {
                     <Text style={styles.switchText}>
                       Login with Email Address?{" "}
                     </Text>
-                    <TouchableOpacity onPress={() => setIsEmailOrPhone("email")}>
+                    <TouchableOpacity
+                      onPress={() => setIsEmailOrPhone("email")}
+                    >
                       <Text style={styles.switchLink}>Click here</Text>
                     </TouchableOpacity>
                   </View>
@@ -330,12 +349,14 @@ const Login = () => {
 
               {/* Sign Up Link */}
               <View style={styles.signupContainer}>
-                <Text style={styles.signupText}>Don{`'`}t have an account? </Text>
+                <Text style={styles.signupText}>
+                  Don{`'`}t have an account?{" "}
+                </Text>
                 <Link
                   href={
                     tenantOrManager === "tenant"
-                      ? "/(not-authenticated)/tenant/signup"
-                      : "/(not-authenticated)/manager/signup"
+                      ? "/(not-authenticated)/signup/tenant"
+                      : "/(not-authenticated)/signup/manager"
                   }
                   style={styles.signupLink}
                 >
