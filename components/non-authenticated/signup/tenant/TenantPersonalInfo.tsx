@@ -1,6 +1,6 @@
-import { tenantFields } from "@/constants/TenantFields";
+import { tenantFields } from "@/constants/tenant/TenantFields";
 import { TenantPersonlInfo } from "@/schemas/validation";
-import { useTenantUserFormStore } from "@/store/tenantUserForm";
+import { useTenantUserFormStore } from "@/store/tenantUserProfileForm";
 import { Gender, TenantFieldType, TenantUserInfo } from "@/types/tenant";
 import DateTimePicker from "@react-native-community/datetimepicker";
 import { BlurView } from "expo-blur";
