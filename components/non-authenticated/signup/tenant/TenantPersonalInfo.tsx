@@ -1,4 +1,5 @@
 import { tenantFields } from "@/constants/TenantFields";
+import { TenantPersonlInfo } from "@/schemas/validation";
 import { Gender, TenantFieldType, TenantUserInfo } from "@/types/tenant";
 import DateTimePicker from "@react-native-community/datetimepicker";
 import { BlurView } from "expo-blur";
@@ -14,6 +15,7 @@ import {
 } from "react-native";
 import { Button, RadioButton, Text, TextInput } from "react-native-paper";
 import { moderateScale, scale, verticalScale } from "react-native-size-matters";
+import z from "zod";
 import ProfileSelectModal from "../../ProfileSelectModal";
 
 const TenantPersonalInfo = ({
@@ -39,6 +41,16 @@ const TenantPersonalInfo = ({
   const [isPasswordVisible, setIsPasswordVisible] = useState(false);
   const [isConfirmPasswordVisible, setIsConfirmPasswordVisible] =
     useState(false);
+  const [errors, setErrors] = useState<{
+    firstName?: string;
+    lastName?: string;
+    email?: string;
+    contactNum?: string;
+    password?: string;
+    confirmPassword?: string;
+    dob?: string;
+    gender?: string;
+  }>({});
 
   const handleDateChange = (event: any, selectedDate?: Date) => {
     setShowDatePicker(false);
@@ -58,11 +70,31 @@ const TenantPersonalInfo = ({
     }
   };
 
-  const handleNextPress = () => {
+  const handleNextPress = async () => {
     if (currentStep < totalSteps) {
-      // TODO -> submit each page data to the api
-      console.log(userDetails);
-      setCurrentStep(currentStep + 1);
+      try {
+        const parsed = TenantPersonlInfo.parse(userDetails);
+        const { confirmPassword, ...data } = parsed;
+        console.log("Valid data:", data);
+        setErrors({});
+        setCurrentStep(currentStep + 1);
+      } catch (error) {
+        if (error instanceof z.ZodError) {
+          const formatted = error.format();
+          setErrors({
+            firstName: formatted.firstName?._errors[0],
+            lastName: formatted.lastName?._errors[0],
+            email: formatted.email?._errors[0],
+            contactNum: formatted.contactNum?._errors[0],
+            password: formatted.password?._errors[0],
+            confirmPassword: formatted.confirmPassword?._errors[0],
+            dob: formatted.dob?._errors[0],
+            gender: formatted.gender?._errors[0],
+          });
+        } else {
+          console.error("Unexpected error:", error);
+        }
+      }
     }
   };
 
@@ -115,19 +147,27 @@ const TenantPersonalInfo = ({
                   value={String(
                     userDetails[tenantField.name as keyof TenantUserInfo] || ""
                   )}
-                  onChangeText={(text) =>
+                  onChangeText={(text) => {
                     setUserDetails((prev) => ({
                       ...prev,
                       [tenantField.name]: text,
-                    }))
-                  }
+                    }));
+                    if (errors[tenantField.name as keyof typeof errors]) {
+                      setErrors((prev) => ({
+                        ...prev,
+                        [tenantField.name]: undefined,
+                      }));
+                    }
+                  }}
                   secureTextEntry={isPassword && !currentPasswordVisible}
+                  error={!!errors[tenantField.name as keyof typeof errors]}
                   style={styles.textInput}
                   contentStyle={styles.textInputContent}
                   theme={{
                     colors: {
                       primary: "#2F61D5",
                       onSurfaceVariant: "#6B7280",
+                      error: "#FF4444",
                     },
                   }}
                   right={
@@ -143,6 +183,11 @@ const TenantPersonalInfo = ({
                     )
                   }
                 />
+                {errors[tenantField.name as keyof typeof errors] && (
+                  <Text style={styles.errorText}>
+                    {errors[tenantField.name as keyof typeof errors]}
+                  </Text>
+                )}
               </View>
             );
           } else if (tenantField.type === TenantFieldType.Date) {
@@ -159,10 +204,12 @@ const TenantPersonalInfo = ({
                     editable={false}
                     style={styles.textInput}
                     contentStyle={styles.textInputContent}
+                    error={!!errors.dob}
                     theme={{
                       colors: {
                         primary: "#2F61D5",
                         onSurfaceVariant: "#6B7280",
+                        error: "#FF4444",
                       },
                     }}
                     right={
@@ -181,6 +228,10 @@ const TenantPersonalInfo = ({
                     display={Platform.OS === "ios" ? "spinner" : "default"}
                     onChange={handleDateChange}
                   />
+                )}
+
+                {errors.dob && (
+                  <Text style={styles.errorText}>{errors.dob}</Text>
                 )}
               </View>
             );
@@ -205,6 +256,10 @@ const TenantPersonalInfo = ({
                     ))}
                   </View>
                 </RadioButton.Group>
+
+                {errors.gender && (
+                  <Text style={styles.errorText}>{errors.gender}</Text>
+                )}
               </View>
             );
           }
@@ -380,6 +435,12 @@ const styles = StyleSheet.create({
   radioItem: {
     flexDirection: "row",
     alignItems: "center",
+  },
+  errorText: {
+    color: "#FF4444",
+    fontSize: moderateScale(12),
+    marginTop: verticalScale(4),
+    marginLeft: scale(4),
   },
 });
 
