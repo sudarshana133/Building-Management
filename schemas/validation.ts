@@ -6,8 +6,8 @@ export const User = z.object({
 })
 
 export const TenantPersonlInfo = z.object({
-    firstName: z.string().min(5),
-    lastName: z.string().min(5),
+    firstName: z.string().min(1),
+    lastName: z.string().min(1),
     dob: z.date().optional(),
     gender: z.enum(["male", "female", "others"]).optional(),
     contactNum: z.string().length(10, "Contact number must be 10 digits"),
