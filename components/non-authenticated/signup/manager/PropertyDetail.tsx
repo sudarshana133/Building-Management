@@ -2,7 +2,7 @@ import { propertyDetailFields } from "@/constants/manager/PropertyDetailFields";
 import { Property, PropertyFieldType, PropertyType } from "@/types/property";
 import { Picker } from "@react-native-picker/picker";
 import { useState } from "react";
-import { StyleSheet, Text, View } from "react-native";
+import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { TextInput } from "react-native-paper";
 import { moderateScale, verticalScale } from "react-native-size-matters";
 
@@ -20,83 +20,102 @@ const PropertyDetail = () => {
     { label: "Commercial", value: PropertyType.Commercial },
   ];
 
+  // const residentialTypeOptions = [
+  //   {}
+  // ]
+
   return (
     <View style={styles.container}>
-      <View style={styles.headerSection}>
-        <Text style={styles.title}>Add property Details</Text>
-        <Text style={styles.subtitle}>
-          Set up your property to start managing tenants
-        </Text>
-      </View>
+      {/* Property Details Section */}
+      <View style={styles.propertySection}>
+        <View style={styles.headerSection}>
+          <Text style={styles.title}>Add Property Details</Text>
+          <Text style={styles.subtitle}>
+            Set up your property to start managing tenants.
+          </Text>
+        </View>
 
-      {propertyDetailFields.map((propertyDetailField) => {
-        const fieldName = propertyDetailField.name as keyof Property;
+        {propertyDetailFields.map((propertyDetailField) => {
+          const fieldName = propertyDetailField.name as keyof Property;
 
-        if (
-          propertyDetailField.type === PropertyFieldType.Text ||
-          propertyDetailField.type === PropertyFieldType.Number
-        ) {
-          return (
-            <View key={propertyDetailField.name} style={styles.inputContainer}>
-              <TextInput
-                label={propertyDetailField.label}
-                value={String(propertyDetails[fieldName] || "")}
-                onChangeText={(text) =>
-                  setPropertyDetails((prev) => ({
-                    ...prev,
-                    [fieldName]:
-                      propertyDetailField.type === PropertyFieldType.Number
-                        ? Number(text)
-                        : text,
-                  }))
-                }
-                keyboardType={
-                  propertyDetailField.type === PropertyFieldType.Number
-                    ? "numeric"
-                    : "default"
-                }
-                style={styles.textInput}
-                contentStyle={styles.textInputContent}
-                theme={{
-                  colors: {
-                    primary: "#2F61D5",
-                    onSurfaceVariant: "#6B7280",
-                    error: "#FF4444",
-                  },
-                }}
-              />
-            </View>
-          );
-        } else if (propertyDetailField.type === PropertyFieldType.Select) {
-          return (
-            <View key={propertyDetailField.name} style={styles.inputContainer}>
-              <Text style={styles.pickerLabel}>
-                {propertyDetailField.label}
-              </Text>
-              <Picker
-                selectedValue={propertyDetails[fieldName]}
-                onValueChange={(value) =>
-                  setPropertyDetails((prev) => ({
-                    ...prev,
-                    [fieldName]: value,
-                  }))
-                }
-                style={styles.picker}
+          if (
+            propertyDetailField.type === PropertyFieldType.Text ||
+            propertyDetailField.type === PropertyFieldType.Number
+          ) {
+            return (
+              <View
+                key={propertyDetailField.name}
+                style={styles.inputContainer}
               >
-                {propertyTypeOptions.map((option) => (
-                  <Picker.Item
-                    key={option.value}
-                    label={option.label}
-                    value={option.value}
-                  />
-                ))}
-              </Picker>
-            </View>
-          );
-        }
+                <TextInput
+                  label={propertyDetailField.label}
+                  value={String(propertyDetails[fieldName] || "")}
+                  onChangeText={(text) =>
+                    setPropertyDetails((prev) => ({
+                      ...prev,
+                      [fieldName]:
+                        propertyDetailField.type === PropertyFieldType.Number
+                          ? Number(text)
+                          : text,
+                    }))
+                  }
+                  keyboardType={
+                    propertyDetailField.type === PropertyFieldType.Number
+                      ? "numeric"
+                      : "default"
+                  }
+                  style={styles.textInput}
+                  contentStyle={styles.textInputContent}
+                  mode="outlined"
+                  theme={{
+                    colors: {
+                      primary: "#6366F1",
+                      outline: "#E5E7EB",
+                      onSurfaceVariant: "#9CA3AF",
+                      error: "#FF4444",
+                    },
+                  }}
+                />
+              </View>
+            );
+          } else if (propertyDetailField.type === PropertyFieldType.Select) {
+            return (
+              <View
+                key={propertyDetailField.name}
+                style={styles.inputContainer}
+              >
+                <View style={styles.pickerContainer}>
+                  <Picker
+                    selectedValue={propertyDetails[fieldName]}
+                    onValueChange={(value) =>
+                      setPropertyDetails((prev) => ({
+                        ...prev,
+                        [fieldName]: value,
+                      }))
+                    }
+                    style={styles.picker}
+                  >
+                    {propertyTypeOptions.map((option) => (
+                      <Picker.Item
+                        key={option.value}
+                        label={option.label}
+                        value={option.value}
+                      />
+                    ))}
+                  </Picker>
+                </View>
+              </View>
+            );
+          }
 
-        return null;
-      })}
+          return null;
+        })}
+
+        {/* Next Button */}
+        <TouchableOpacity style={styles.nextButton}>
+          <Text style={styles.nextButtonText}>Next</Text>
+        </TouchableOpacity>
+      </View>
     </View>
   );
 };
@@ -106,37 +125,57 @@ export default PropertyDetail;
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    padding: moderateScale(16),
+  },
+  propertySection: {
+    flex: 1,
+    paddingTop: verticalScale(20),
   },
   headerSection: {
     marginBottom: verticalScale(24),
   },
   title: {
-    fontSize: moderateScale(20),
+    fontSize: moderateScale(24),
     fontWeight: "700",
     color: "#1F2937",
+    marginBottom: verticalScale(8),
   },
   subtitle: {
-    fontSize: moderateScale(14),
+    fontSize: moderateScale(16),
     color: "#6B7280",
-    marginTop: verticalScale(4),
+    lineHeight: moderateScale(22),
   },
   inputContainer: {
-    marginBottom: verticalScale(16),
+    marginBottom: verticalScale(20),
   },
   textInput: {
     backgroundColor: "#FFFFFF",
+    fontSize: moderateScale(16),
   },
   textInputContent: {
-    paddingVertical: verticalScale(4),
+    paddingVertical: verticalScale(8),
   },
-  pickerLabel: {
-    fontSize: moderateScale(14),
-    marginBottom: verticalScale(6),
-    color: "#374151",
+  pickerContainer: {
+    borderWidth: 1,
+    borderColor: "#E5E7EB",
+    borderRadius: moderateScale(8),
+    backgroundColor: "#FFFFFF",
+    overflow: "hidden",
   },
   picker: {
-    backgroundColor: "#F3F4F6",
-    borderRadius: moderateScale(8),
+    backgroundColor: "#FFFFFF",
+    color: "#1F2937",
+  },
+  nextButton: {
+    backgroundColor: "#2F61D5",
+    paddingVertical: verticalScale(16),
+    borderRadius: moderateScale(12),
+    alignItems: "center",
+    marginTop: verticalScale(20),
+    marginBottom: verticalScale(40),
+  },
+  nextButtonText: {
+    color: "#FFFFFF",
+    fontSize: moderateScale(16),
+    fontWeight: "600",
   },
 });
