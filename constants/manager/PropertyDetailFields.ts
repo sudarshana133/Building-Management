@@ -27,9 +27,9 @@ export const propertyDetailFields = [
         type: PropertyFieldType.Select
     },
     // TODO -> Add a field to put the images url
-    {
-        name: "residentialType",
-        label: "Residential Type",
-        type: PropertyFieldType.Select
-    }
+    // {
+    //     name: "residentialType",
+    //     label: "Residential Type",
+    //     type: PropertyFieldType.Select
+    // }
 ]

@@ -1,20 +1,32 @@
 import { propertyDetailFields } from "@/constants/manager/PropertyDetailFields";
+import { PropertyDetailInfo } from "@/schemas/validation";
+import { usePropertyDetailStore } from "@/store/propertyDetailForm";
 import { Property, PropertyFieldType, PropertyType } from "@/types/property";
 import { Picker } from "@react-native-picker/picker";
 import { useState } from "react";
 import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { TextInput } from "react-native-paper";
-import { moderateScale, verticalScale } from "react-native-size-matters";
+import { moderateScale, scale, verticalScale } from "react-native-size-matters";
+import { z } from "zod";
 
-const PropertyDetail = () => {
+const PropertyDetail = ({
+  currentStep,
+  setCurrentStep,
+  totalSteps,
+}: {
+  currentStep: number;
+  setCurrentStep: React.Dispatch<React.SetStateAction<number>>;
+  totalSteps: number;
+}) => {
+  const { property, setProperty } = usePropertyDetailStore();
   const [propertyDetails, setPropertyDetails] = useState<Property>({
-    propertyName: "",
-    propertyManagerName: "",
-    propertyAddress: "",
-    numberOfUnits: 0,
-    propertyType: PropertyType.Residential,
+    propertyName: property.propertyName || "",
+    propertyManagerName: property.propertyManagerName || "",
+    propertyAddress: property.propertyAddress || "",
+    numberOfUnits: property.numberOfUnits || 0,
+    propertyType: property.propertyType || PropertyType.Residential,
   });
-  const [erros, setErrors] = useState<{
+  const [errors, setErrors] = useState<{
     propertyName?: string;
     propertyManagerName?: string;
     propertyAddress?: string;
@@ -30,7 +42,30 @@ const PropertyDetail = () => {
   // const residentialTypeOptions = [
   //   {}
   // ]
-
+  const handleNextPress = async () => {
+    if (currentStep < totalSteps) {
+      try {
+        const parsed = PropertyDetailInfo.parse(propertyDetails);
+        console.log("Valid data:", parsed);
+        setErrors({});
+        setProperty(propertyDetails);
+        setCurrentStep(currentStep + 1);
+      } catch (error) {
+        if (error instanceof z.ZodError) {
+          const formatted = error.format();
+          setErrors({
+            propertyName: formatted.propertyName?._errors[0],
+            propertyManagerName: formatted.propertyManagerName?._errors[0],
+            propertyAddress: formatted.propertyAddress?._errors[0],
+            numberOfUnits: formatted.numberOfUnits?._errors[0],
+            propertyType: formatted.propertyType?._errors[0],
+          });
+        } else {
+          console.error("Unexpected error:", error);
+        }
+      }
+    }
+  };
   return (
     <View style={styles.container}>
       {/* Property Details Section */}
@@ -57,16 +92,23 @@ const PropertyDetail = () => {
                 <TextInput
                   label={propertyDetailField.label}
                   value={String(propertyDetails[fieldName] || "")}
-                  onChangeText={(text) =>
+                  onChangeText={(text) => {
                     setPropertyDetails((prev) => ({
                       ...prev,
                       [fieldName]:
                         propertyDetailField.type === PropertyFieldType.Number
                           ? Number(text)
                           : text,
-                    }))
-                    // if(errors)
-                  }
+                    }));
+                    if (
+                      errors[propertyDetailField.name as keyof typeof errors]
+                    ) {
+                      setErrors((prev) => ({
+                        ...prev,
+                        [propertyDetailField.name]: undefined,
+                      }));
+                    }
+                  }}
                   keyboardType={
                     propertyDetailField.type === PropertyFieldType.Number
                       ? "numeric"
@@ -84,6 +126,11 @@ const PropertyDetail = () => {
                     },
                   }}
                 />
+                {errors[propertyDetailField.name as keyof typeof errors] && (
+                  <Text style={styles.errorText}>
+                    {errors[propertyDetailField.name as keyof typeof errors]}
+                  </Text>
+                )}
               </View>
             );
           } else if (propertyDetailField.type === PropertyFieldType.Select) {
@@ -98,7 +145,7 @@ const PropertyDetail = () => {
                     onValueChange={(value) =>
                       setPropertyDetails((prev) => ({
                         ...prev,
-                        [fieldName]: value,
+                        [propertyDetailField.name]: value,
                       }))
                     }
                     style={styles.picker}
@@ -120,7 +167,7 @@ const PropertyDetail = () => {
         })}
 
         {/* Next Button */}
-        <TouchableOpacity style={styles.nextButton}>
+        <TouchableOpacity style={styles.nextButton} onPress={handleNextPress}>
           <Text style={styles.nextButtonText}>Next</Text>
         </TouchableOpacity>
       </View>
@@ -185,5 +232,11 @@ const styles = StyleSheet.create({
     color: "#FFFFFF",
     fontSize: moderateScale(16),
     fontWeight: "600",
+  },
+  errorText: {
+    color: "#FF4444",
+    fontSize: moderateScale(12),
+    marginTop: verticalScale(4),
+    marginLeft: scale(4),
   },
 });

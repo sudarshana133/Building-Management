@@ -27,7 +27,13 @@ const ManagerSignup = () => {
     },
     {
       stepIndex: 2,
-      component: <PropertyDetail />,
+      component: (
+        <PropertyDetail
+          currentStep={currentStep}
+          setCurrentStep={setCurrentStep}
+          totalSteps={3}
+        />
+      ),
     },
     {
       stepIndex: 3,
