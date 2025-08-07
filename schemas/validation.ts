@@ -42,3 +42,19 @@ export const PropertyDetailInfo = z.object({
     numberOfUnits: z.number().min(1, "Number of units should be greater than 0"),
     propertyType: z.enum(["residential", "commercial"])
 })
+
+export const UnitDetailInfo = z.object({
+    unitNumber: z.string().min(1, "Unit number is required"),
+    unitType: z.string(),
+    floor: z.number().min(1, "Floor number should be greater than 0"),
+    squareFootage: z.number().min(1, "Square footage should be greater than 0"),
+    bedrooms: z.number().min(1, "Number of bedrooms should be greater than 0"),
+    bathrooms: z.number().min(1, "Number of bathrooms should be greater than 0"),
+    balcony: z.enum(["yes", "no"]),
+    furnished: z.enum(["furnished", "semi-furnished", "unfurnished"]),
+    occupancy: z.enum(["occupied", "under-maintenance"]),
+    rent: z.number(),
+    securityDeposit: z.number(),
+    maintenanceCharges: z.number(),
+    utilityMeterNumber: z.number()
+})
