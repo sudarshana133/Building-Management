@@ -14,6 +14,13 @@ const PropertyDetail = () => {
     numberOfUnits: 0,
     propertyType: PropertyType.Residential,
   });
+  const [erros, setErrors] = useState<{
+    propertyName?: string;
+    propertyManagerName?: string;
+    propertyAddress?: string;
+    numberOfUnits?: string;
+    propertyType?: string;
+  }>({});
 
   const propertyTypeOptions = [
     { label: "Residential", value: PropertyType.Residential },
@@ -58,6 +65,7 @@ const PropertyDetail = () => {
                           ? Number(text)
                           : text,
                     }))
+                    // if(errors)
                   }
                   keyboardType={
                     propertyDetailField.type === PropertyFieldType.Number

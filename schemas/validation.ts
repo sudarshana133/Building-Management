@@ -43,3 +43,10 @@ export const ManagerPersonalInfo = z.object({
     }
 })
 
+export const PropertyDetailInfo = z.object({
+    propertyName: z.string().min(3, "Property name should be of minimum 3 characters"),
+    propertyManagerName: z.string().min(3, "Property manager name should be of minimum 3 characters"),
+    propertyAddress: z.string().min(3, "Property address should be of minimum 3 characters"),
+    numberOfUnits: z.number().min(1, "Number of units should be greater than 0"),
+    propertyType: z.enum(["residential", "commercial"])
+})

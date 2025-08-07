@@ -1,3 +1,4 @@
+import { handleLoginWithEmail } from "@/api/tenant-service";
 import { User } from "@/schemas/validation";
 import { Ionicons, SimpleLineIcons } from "@expo/vector-icons";
 import { Link, useRouter } from "expo-router";
@@ -53,6 +54,7 @@ const Login = () => {
 
     setErrors({});
     // TODO -> Integrate the api
+    handleLoginWithEmail(email, password)
   };
 
   const handlePhoneLogin = async () => {
