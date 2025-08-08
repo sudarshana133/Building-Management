@@ -1,9 +1,9 @@
 import { tenantFields } from "@/constants/tenant/TenantFields";
 import { TenantPersonlInfo } from "@/schemas/validation";
-import { useTenantUserFormStore } from "@/store/tenantUserProfileForm";
 import { Gender, TenantFieldType, TenantUserInfo } from "@/types/tenant";
 import DateTimePicker from "@react-native-community/datetimepicker";
 import { BlurView } from "expo-blur";
+import { router } from "expo-router";
 import { useState } from "react";
 import {
   Dimensions,
@@ -19,28 +19,16 @@ import { moderateScale, scale, verticalScale } from "react-native-size-matters";
 import * as z from "zod";
 import ProfileSelectModal from "../../ProfileSelectModal";
 
-const TenantPersonalInfo = ({
-  currentStep,
-  setCurrentStep,
-  totalSteps,
-}: {
-  currentStep: number;
-  setCurrentStep: React.Dispatch<React.SetStateAction<number>>;
-  totalSteps: number;
-}) => {
-  const {
-    userDetails: tenantUserDetails,
-    setUserDetails: setTenantUserDetails,
-  } = useTenantUserFormStore();
+const TenantPersonalInfo = () => {
   const [userDetails, setUserDetails] = useState<TenantUserInfo>({
-    firstName: tenantUserDetails.firstName || "",
-    lastName: tenantUserDetails.lastName || "",
-    email: tenantUserDetails.email || "",
-    dob: tenantUserDetails.dob || new Date(),
-    contactNum: tenantUserDetails.contactNum || "",
-    password: tenantUserDetails.password || "",
-    confirmPassword: tenantUserDetails.confirmPassword || "",
-    gender: tenantUserDetails.gender || Gender.Male,
+    firstName: "",
+    lastName: "",
+    email: "",
+    dob: new Date(),
+    contactNum: "",
+    password: "",
+    confirmPassword: "",
+    gender: Gender.Male,
   });
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [showDatePicker, setShowDatePicker] = useState(false);
@@ -77,30 +65,28 @@ const TenantPersonalInfo = ({
   };
 
   const handleNextPress = async () => {
-    if (currentStep < totalSteps) {
-      try {
-        const parsed = TenantPersonlInfo.parse(userDetails);
-        const { confirmPassword, ...data } = parsed;
-        console.log("Valid data:", data);
-        setErrors({});
-        setTenantUserDetails(userDetails);
-        setCurrentStep(currentStep + 1);
-      } catch (error) {
-        if (error instanceof z.ZodError) {
-          const formatted = error.format();
-          setErrors({
-            firstName: formatted.firstName?._errors[0],
-            lastName: formatted.lastName?._errors[0],
-            email: formatted.email?._errors[0],
-            contactNum: formatted.contactNum?._errors[0],
-            password: formatted.password?._errors[0],
-            confirmPassword: formatted.confirmPassword?._errors[0],
-            dob: formatted.dob?._errors[0],
-            gender: formatted.gender?._errors[0],
-          });
-        } else {
-          console.error("Unexpected error:", error);
-        }
+    try {
+      const parsed = TenantPersonlInfo.parse(userDetails);
+      const { confirmPassword, ...data } = parsed;
+      setErrors({});
+      console.log(data);
+      // TODO -> call the api with a handler and store the tokens
+      router.push("/(authenticated)/tenant/(tabs)");
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        const formatted = error.format();
+        setErrors({
+          firstName: formatted.firstName?._errors[0],
+          lastName: formatted.lastName?._errors[0],
+          email: formatted.email?._errors[0],
+          contactNum: formatted.contactNum?._errors[0],
+          password: formatted.password?._errors[0],
+          confirmPassword: formatted.confirmPassword?._errors[0],
+          dob: formatted.dob?._errors[0],
+          gender: formatted.gender?._errors[0],
+        });
+      } else {
+        console.error("Unexpected error:", error);
       }
     }
   };
