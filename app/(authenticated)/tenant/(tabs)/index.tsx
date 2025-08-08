@@ -40,6 +40,7 @@ export default function Home() {
           duration="1 Year"
           rent="$500/Month"
           lateCharges="5% of rent amount after 10 days overdue"
+          isHeaderRequired={true}
         />
         {/* <MaintenanceCard
           title="Silver Birch Villa"

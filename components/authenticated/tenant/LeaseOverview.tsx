@@ -12,6 +12,7 @@ interface LeaseOverviewProps {
   duration: string;
   rent: string;
   lateCharges: string;
+  isHeaderRequired: boolean;
 }
 
 export default function LeaseOverview({
@@ -22,22 +23,25 @@ export default function LeaseOverview({
   duration,
   rent,
   lateCharges,
+  isHeaderRequired,
 }: LeaseOverviewProps) {
   return (
     <View style={styles.container}>
       {/* Header */}
-      <Surface style={styles.headerRow} elevation={0}>
-        <Surface style={styles.headerLeft} elevation={0}>
-          <Ionicons
-            name="receipt-outline"
-            size={scale(18)}
-            color="#2F61D5"
-            style={{ margin: 0, marginRight: scale(4) }}
-          />
-          <Text style={styles.header}>Lease Overview</Text>
+      {isHeaderRequired && (
+        <Surface style={styles.headerRow} elevation={0}>
+          <Surface style={styles.headerLeft} elevation={0}>
+            <Ionicons
+              name="receipt-outline"
+              size={scale(18)}
+              color="#2F61D5"
+              style={{ margin: 0, marginRight: scale(4) }}
+            />
+            <Text style={styles.header}>Lease Overview</Text>
+          </Surface>
+          <Text style={styles.viewAll}>View All</Text>
         </Surface>
-        <Text style={styles.viewAll}>View All</Text>
-      </Surface>
+      )}
 
       <Card mode="elevated" style={styles.card}>
         <View style={styles.topRow}>
