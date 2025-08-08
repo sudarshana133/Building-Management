@@ -4,6 +4,7 @@ const SignupLayout = () => {
     <Stack>
       <Stack.Screen name="index" options={{ headerTitle: "" }} />
       <Stack.Screen name="tenant/index" options={{ headerTitle: "" }} />
+      <Stack.Screen name="manager/index" options={{ headerTitle: "" }} />
     </Stack>
   );
 };

@@ -20,3 +20,13 @@ export enum Gender {
     Female = "female",
     Others = "others"
 }
+
+export interface TenantLogin {
+    success: boolean;
+    data: TenantLoginData;
+}
+
+export interface TenantLoginData {
+    accessToken: string;
+    refreshToken: string;
+}

@@ -1,6 +1,8 @@
 import { handleLoginWithEmail } from "@/api/tenant-service";
 import { User } from "@/schemas/validation";
+import { TenantLogin } from "@/types/tenant";
 import { Ionicons, SimpleLineIcons } from "@expo/vector-icons";
+import AsyncStorage from "@react-native-async-storage/async-storage";
 import { Link, useRouter } from "expo-router";
 import { useState } from "react";
 import {
@@ -17,6 +19,7 @@ import {
 } from "react-native";
 import { Button, TextInput } from "react-native-paper";
 import { scale } from "react-native-size-matters";
+import { z } from "zod";
 
 const Login = () => {
   const [tenantOrManager, setTenantOrManager] = useState<"manager" | "tenant">(
@@ -38,23 +41,39 @@ const Login = () => {
   }>({});
 
   const handleLogin = async () => {
-    const zodRes = User.safeParse({
-      email: email,
-      password: password,
-    });
+    try {
+      const parsed = User.parse({ email, password });
+      setErrors({});
 
-    if (!zodRes.success) {
-      const formattedErrors = zodRes.error.format();
-      setErrors({
-        email: formattedErrors.email?._errors[0],
-        password: formattedErrors.password?._errors[0],
-      });
-      return;
+      const loginRes: TenantLogin = await handleLoginWithEmail(
+        parsed.email,
+        parsed.password
+      );
+      const { accessToken, refreshToken } = loginRes.data;
+
+      await AsyncStorage.multiSet([
+        ["@accessToken", accessToken],
+        ["@refreshToken", refreshToken],
+      ]);
+      if (tenantOrManager === "manager") {
+        router.push("/authenticated/manager");
+      } else {
+        router.push("/authenticated/tenant");
+      }
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        const formatted = error.format();
+        setErrors({
+          email: formatted.email?._errors[0],
+          password: formatted.password?._errors[0],
+        });
+      } else {
+        console.error("Login failed:", error);
+        setErrors({
+          general: "Login failed. Please check your credentials and try again.",
+        });
+      }
     }
-
-    setErrors({});
-    // TODO -> Integrate the api
-    handleLoginWithEmail(email, password)
   };
 
   const handlePhoneLogin = async () => {
