@@ -48,7 +48,7 @@ const UnitDetails = () => {
       console.log("Valid data:", parsed);
       setErrors({});
       setUnit(unitDetails);
-      router.push("/authenticated/manager");
+      router.push("/(authenticated)/manager");
     } catch (error) {
       if (error instanceof z.ZodError) {
         const formatted = error.format();

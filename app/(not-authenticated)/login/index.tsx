@@ -56,9 +56,9 @@ const Login = () => {
         ["@refreshToken", refreshToken],
       ]);
       if (tenantOrManager === "manager") {
-        router.push("/authenticated/manager");
+        router.push("/(authenticated)/manager");
       } else {
-        router.push("/authenticated/tenant");
+        router.push("/(authenticated)/tenant");
       }
     } catch (error) {
       if (error instanceof z.ZodError) {
