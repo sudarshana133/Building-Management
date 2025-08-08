@@ -1,39 +1,8 @@
-import PropertyDetail from "@/components/non-authenticated/signup/tenant/PropertyDetail";
 import TenantPersonalInfo from "@/components/non-authenticated/signup/tenant/TenantPersonalInfo";
-import UnitDetais from "@/components/non-authenticated/signup/tenant/UnitDetails";
-import { useState } from "react";
-import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
-import { Avatar } from "react-native-paper";
+import { ScrollView, StyleSheet, Text, View } from "react-native";
 import { moderateScale, scale, verticalScale } from "react-native-size-matters";
 
 const TenantSignup = () => {
-  const [currentStep, setCurrentStep] = useState(1);
-
-  const handleStepperPress = (stepIndex: number) => {
-    if (stepIndex < currentStep) {
-      setCurrentStep(stepIndex);
-    }
-  };
-  const steps = [
-    {
-      stepIndex: 1,
-      component: (
-        <TenantPersonalInfo
-          currentStep={currentStep}
-          setCurrentStep={setCurrentStep}
-          totalSteps={3}
-        />
-      ),
-    },
-    {
-      stepIndex: 2,
-      component: <PropertyDetail />,
-    },
-    {
-      stepIndex: 3,
-      component: <UnitDetais />,
-    },
-  ];
   return (
     <View style={styles.container}>
       <ScrollView
@@ -41,54 +10,6 @@ const TenantSignup = () => {
         contentContainerStyle={styles.scrollContent}
         showsVerticalScrollIndicator={false}
       >
-        {/* Stepper Container */}
-        <View style={styles.stepperContainer}>
-          {steps.map((step, index) => (
-            <View key={step.stepIndex} style={styles.stepWrapper}>
-              <Pressable
-                onPress={() => handleStepperPress(index + 1)}
-                style={({ pressed }) => [
-                  styles.stepButton,
-                  pressed && styles.stepButtonPressed,
-                ]}
-              >
-                <Avatar.Text
-                  size={moderateScale(45)}
-                  label={step.stepIndex.toString()}
-                  style={[
-                    styles.stepAvatar,
-                    currentStep > step.stepIndex
-                      ? styles.completedStep
-                      : currentStep === step.stepIndex
-                      ? styles.activeStep
-                      : styles.inactiveStep,
-                  ]}
-                  labelStyle={[
-                    styles.stepLabel,
-                    currentStep > step.stepIndex
-                      ? styles.completedStepLabel
-                      : currentStep === step.stepIndex
-                      ? styles.activeStepLabel
-                      : styles.inactiveStepLabel,
-                  ]}
-                />
-              </Pressable>
-              {index < steps.length - 1 && (
-                <View
-                  style={[
-                    styles.stepperLine,
-                    currentStep > step.stepIndex + 1
-                      ? styles.completedStepperLine
-                      : currentStep > step.stepIndex
-                      ? styles.activeStepperLine
-                      : styles.inactiveStepperLine,
-                  ]}
-                />
-              )}
-            </View>
-          ))}
-        </View>
-
         {/* Header Section */}
         <View style={styles.headerContainer}>
           <Text style={styles.welcomeText}>Welcome! Let{`'`}s set up</Text>
@@ -98,7 +19,7 @@ const TenantSignup = () => {
 
         {/* Dynamic Component */}
         <View style={styles.componentContainer}>
-          {steps.filter((step) => step.stepIndex === currentStep)[0].component}
+          <TenantPersonalInfo />
         </View>
       </ScrollView>
     </View>
@@ -193,7 +114,7 @@ const styles = StyleSheet.create({
   },
   headerContainer: {
     paddingHorizontal: scale(20),
-    marginBottom: verticalScale(24),
+    marginVertical: verticalScale(24),
     alignItems: "center",
   },
   welcomeText: {

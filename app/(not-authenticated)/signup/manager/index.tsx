@@ -146,7 +146,7 @@ const styles = StyleSheet.create({
   stepWrapper: {
     flexDirection: "row",
     alignItems: "center",
-    flex: 1,
+    justifyContent: "center",
   },
   stepButton: {
     borderRadius: moderateScale(30),
@@ -183,7 +183,7 @@ const styles = StyleSheet.create({
     color: "#FFFFFF",
   },
   stepperLine: {
-    flex: 1,
+    width: scale(60),
     height: moderateScale(3),
     marginHorizontal: scale(12),
     borderRadius: moderateScale(2),
