@@ -1,0 +1,87 @@
+import React from "react";
+import { StyleSheet, View } from "react-native";
+import { Avatar, Badge, IconButton, Text } from "react-native-paper";
+import { scale, verticalScale } from "react-native-size-matters";
+
+interface WelcomeProps {
+  name: string;
+  email: string;
+  notifications?: number;
+  imageUrl?: string;
+}
+
+export default function Welcome({
+  name,
+  email,
+  notifications = 0,
+  imageUrl,
+}: WelcomeProps) {
+  return (
+    <View style={styles.container}>
+      <Avatar.Image
+        size={scale(48)}
+        source={
+          imageUrl
+            ? { uri: imageUrl }
+            : require("@/assets/images/dummy/avatar.png")
+        }
+      />
+      <View style={styles.textContainer}>
+        <Text variant="titleMedium" style={styles.name}>
+          Hey! {name}
+        </Text>
+        <Text variant="labelSmall" style={styles.email}>
+          {email}
+        </Text>
+      </View>
+
+      <View style={styles.notificationContainer}>
+        <IconButton
+          icon="bell"
+          size={scale(24)}
+          iconColor="#2F61D5"
+          containerColor="#E4ECFF"
+          style={styles.bell}
+        />
+        {notifications > 0 && (
+          <Badge style={styles.badge}>{notifications}</Badge>
+        )}
+      </View>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  container: {
+    paddingHorizontal: scale(16),
+    paddingTop: verticalScale(12),
+    flexDirection: "row",
+    alignItems: "center",
+  },
+  textContainer: {
+    flex: 1,
+    marginLeft: scale(12),
+  },
+  name: {
+    fontWeight: "bold",
+    color: "#202244",
+  },
+  email: {
+    color: "#8A8A8E",
+    marginTop: verticalScale(2),
+  },
+  notificationContainer: {
+    position: "relative",
+    marginLeft: scale(12),
+  },
+  bell: {
+    margin: 0,
+  },
+  badge: {
+    position: "absolute",
+    top: 2,
+    right: 2,
+    backgroundColor: "red",
+    color: "white",
+  },
+});

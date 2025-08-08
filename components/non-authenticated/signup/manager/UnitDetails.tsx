@@ -10,6 +10,7 @@ import {
   UnitDetail,
   UnitDetailFieldType,
 } from "@/types/unitdetail";
+import { useRouter } from "expo-router";
 import { useState } from "react";
 import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { RadioButton, TextInput } from "react-native-paper";
@@ -35,6 +36,7 @@ const UnitDetails = () => {
     maintenanceCharges: unit.maintenanceCharges || 0,
     utilityMeterNumber: unit.utilityMeterNumber || 0,
   });
+  const router = useRouter();
 
   const [errors, setErrors] = useState<
     Partial<Record<keyof UnitDetail, string>>
@@ -46,7 +48,7 @@ const UnitDetails = () => {
       console.log("Valid data:", parsed);
       setErrors({});
       setUnit(unitDetails);
-      console.log({ ...unitDetails, ...userDetails, ...property });
+      router.push("/(authenticated)/manager");
     } catch (error) {
       if (error instanceof z.ZodError) {
         const formatted = error.format();
@@ -170,7 +172,7 @@ const UnitDetails = () => {
       })}
 
       <TouchableOpacity style={styles.nextButton} onPress={handleNextPress}>
-        <Text style={styles.nextButtonText}>Next</Text>
+        <Text style={styles.nextButtonText}>Finish</Text>
       </TouchableOpacity>
     </View>
   );

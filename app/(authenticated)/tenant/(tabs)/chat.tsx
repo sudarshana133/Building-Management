@@ -1,10 +1,10 @@
 import { StyleSheet, Text, View } from "react-native";
-const ManagerDashboard = () => {
+const chat = () => {
   return (
     <View>
-      <Text>ManagerDashboard</Text>
+      <Text>chat</Text>
     </View>
   );
 };
-export default ManagerDashboard;
+export default chat;
 const styles = StyleSheet.create({});

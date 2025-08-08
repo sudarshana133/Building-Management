@@ -5,26 +5,34 @@ import { useEffect, useState } from "react";
 import { ActivityIndicator, View } from "react-native";
 
 export default function RootLayout() {
-  const [introStatus, setIntroStatus] = useState<{
+  const [status, setStatus] = useState<{
     isLoading: boolean;
-    isShown: boolean | null;
+    isIntroShown: boolean | null;
+    isLoggedIn: boolean;
   }>({
     isLoading: true,
-    isShown: null,
+    isIntroShown: null,
+    isLoggedIn: false,
   });
 
   useEffect(() => {
     const checkIntroStatus = async () => {
       try {
-        const introShown = await AsyncStorage.getItem("isIntroShown");
-        setIntroStatus({
+        const [introShown, accessToken] = await Promise.all([
+          AsyncStorage.getItem("isIntroShown"),
+          AsyncStorage.getItem("@accessToken"),
+        ]);
+        setStatus({
           isLoading: false,
-          isShown: introShown === "true",
+          isIntroShown: introShown === "true",
+          isLoggedIn: !!accessToken,
         });
       } catch (error) {
-        setIntroStatus({
+        console.log(error);
+        setStatus({
           isLoading: false,
-          isShown: false,
+          isIntroShown: false,
+          isLoggedIn: false,
         });
       }
     };
@@ -32,20 +40,24 @@ export default function RootLayout() {
     checkIntroStatus();
   }, []);
 
-  if (introStatus.isLoading) {
+  if (status.isLoading) {
     return (
       <View style={{ flex: 1, justifyContent: "center", alignItems: "center" }}>
         <ActivityIndicator size="large" color="#4A90E2" />
       </View>
     );
   }
-
+  console.log(status);
   return (
     <>
       <StatusBar style="dark" />
-      {introStatus.isShown ? (
+      {status.isIntroShown ? (
         <Stack screenOptions={{ headerShown: false }}>
-          <Stack.Screen name="(not-authenticated)" />
+          {status.isLoggedIn ? (
+            <Stack.Screen name="(authenticated)/index" />
+          ) : (
+            <Stack.Screen name="(non-authenticated)/index" />
+          )}
         </Stack>
       ) : (
         <Stack screenOptions={{ headerShown: false }}>
