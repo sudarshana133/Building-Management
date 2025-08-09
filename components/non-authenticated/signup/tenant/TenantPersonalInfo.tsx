@@ -1,7 +1,11 @@
+import { handleSignup } from "@/api/auth";
+import { SignUpPayload } from "@/api/auth/types";
 import { tenantFields } from "@/constants/tenant/TenantFields";
-import { TenantPersonlInfo } from "@/schemas/validation";
-import { Gender, TenantFieldType, TenantUserInfo } from "@/types/tenant";
+import { UserPersonalInfo } from "@/schemas/validation";
+import { FieldType, Gender, Role, UserInfo } from "@/types/shared/userInfo";
+import AsyncStorage from "@react-native-async-storage/async-storage";
 import DateTimePicker from "@react-native-community/datetimepicker";
+import { AxiosError } from "axios";
 import { BlurView } from "expo-blur";
 import { router } from "expo-router";
 import { useState } from "react";
@@ -20,7 +24,7 @@ import * as z from "zod";
 import ProfileSelectModal from "../../ProfileSelectModal";
 
 const TenantPersonalInfo = () => {
-  const [userDetails, setUserDetails] = useState<TenantUserInfo>({
+  const [userDetails, setUserDetails] = useState<UserInfo>({
     firstName: "",
     lastName: "",
     email: "",
@@ -44,6 +48,7 @@ const TenantPersonalInfo = () => {
     confirmPassword?: string;
     dob?: string;
     gender?: string;
+    general?: string;
   }>({});
 
   const handleDateChange = (event: any, selectedDate?: Date) => {
@@ -66,11 +71,18 @@ const TenantPersonalInfo = () => {
 
   const handleNextPress = async () => {
     try {
-      const parsed = TenantPersonlInfo.parse(userDetails);
-      const { confirmPassword, ...data } = parsed;
+      UserPersonalInfo.parse(userDetails); // validation first
       setErrors({});
-      console.log(data);
-      // TODO -> call the api with a handler and store the tokens
+
+      const signupRes: SignUpPayload = await handleSignup(
+        userDetails,
+        Role.Tenant
+      );
+      const { accessToken, refreshToken } = signupRes.data;
+      await AsyncStorage.multiSet([
+        ["@accessToken", accessToken],
+        ["@refreshToken", refreshToken],
+      ]);
       router.push("/(authenticated)/tenant/(tabs)");
     } catch (error) {
       if (error instanceof z.ZodError) {
@@ -85,8 +97,8 @@ const TenantPersonalInfo = () => {
           dob: formatted.dob?._errors[0],
           gender: formatted.gender?._errors[0],
         });
-      } else {
-        console.error("Unexpected error:", error);
+      } else if (error instanceof AxiosError) {
+        setErrors({ general: error.message });
       }
     }
   };
@@ -124,7 +136,7 @@ const TenantPersonalInfo = () => {
       {/* Scrollable Form Fields */}
       <View style={styles.formContainer}>
         {tenantFields.map((tenantField, index) => {
-          if (tenantField.type === TenantFieldType.Text) {
+          if (tenantField.type === FieldType.Text) {
             const isPassword = tenantField.name
               .toLowerCase()
               .includes("password");
@@ -138,7 +150,7 @@ const TenantPersonalInfo = () => {
                 <TextInput
                   label={tenantField.label}
                   value={String(
-                    userDetails[tenantField.name as keyof TenantUserInfo] || ""
+                    userDetails[tenantField.name as keyof UserInfo] || ""
                   )}
                   onChangeText={(text) => {
                     setUserDetails((prev) => ({
@@ -183,7 +195,7 @@ const TenantPersonalInfo = () => {
                 )}
               </View>
             );
-          } else if (tenantField.type === TenantFieldType.Date) {
+          } else if (tenantField.type === FieldType.Date) {
             return (
               <View key={tenantField.name} style={styles.inputContainer}>
                 <TouchableOpacity onPress={() => setShowDatePicker(true)}>
@@ -228,7 +240,7 @@ const TenantPersonalInfo = () => {
                 )}
               </View>
             );
-          } else if (tenantField.type === TenantFieldType.Radio) {
+          } else if (tenantField.type === FieldType.Radio) {
             return (
               <View key={tenantField.name} style={styles.inputContainer}>
                 <RadioButton.Group
@@ -258,6 +270,9 @@ const TenantPersonalInfo = () => {
           }
           return null;
         })}
+        {errors.general && (
+          <Text style={styles.errorText}>{errors.general}</Text>
+        )}
       </View>
 
       {/* Fixed Button at Bottom */}
@@ -269,7 +284,7 @@ const TenantPersonalInfo = () => {
           onPress={handleNextPress}
           contentStyle={styles.buttonContent}
         >
-          Next
+          Signup
         </Button>
       </View>
 

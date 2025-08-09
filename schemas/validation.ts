@@ -5,18 +5,7 @@ export const User = z.object({
     password: z.string().min(1, "Password is required")
 })
 
-export const TenantPersonlInfo = z.object({
-    firstName: z.string().min(1),
-    lastName: z.string().min(1),
-    dob: z.date().optional(),
-    gender: z.enum(["male", "female"]).optional(),
-    phoneNum: z.string(),
-    email: z.email(),
-    password: z.string(),
-    confirmPassword: z.string()
-})
-
-export const ManagerPersonalInfo = z.object({
+export const UserPersonalInfo = z.object({
     firstName: z.string().min(1),
     lastName: z.string().min(1),
     dob: z.date().optional(),

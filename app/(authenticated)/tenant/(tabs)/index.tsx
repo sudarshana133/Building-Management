@@ -3,10 +3,22 @@ import DueDateCard from "@/components/authenticated/tenant/DueDateCard";
 import LeaseOverview from "@/components/authenticated/tenant/LeaseOverview";
 import LeaseSummary from "@/components/authenticated/tenant/LeaseSummary";
 import RentSummary from "@/components/authenticated/tenant/RentSummary";
+import AsyncStorage from "@react-native-async-storage/async-storage";
+import { useEffect } from "react";
 import { ScrollView, StyleSheet } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 export default function Home() {
+  useEffect(() => {
+    (async () => {
+      const [accessToken, refreshToken] = await Promise.all([
+        AsyncStorage.getItem("@accessToken"),
+        AsyncStorage.getItem("@refreshToken"),
+      ]);
+      console.log("Access token ", accessToken);
+      console.log("Refresh token ", refreshToken);
+    })();
+  });
   return (
     <SafeAreaView style={styles.safe}>
       <ScrollView

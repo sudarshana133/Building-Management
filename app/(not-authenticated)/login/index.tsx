@@ -1,6 +1,6 @@
-import { handleLoginWithEmail } from "@/api/tenant-service";
+import { handleLoginWithEmail } from "@/api/auth/index";
+import { LoginPayload } from "@/api/auth/types";
 import { User } from "@/schemas/validation";
-import { TenantLogin } from "@/types/tenant";
 import { Ionicons, SimpleLineIcons } from "@expo/vector-icons";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { Link, useRouter } from "expo-router";
@@ -45,7 +45,7 @@ const Login = () => {
       const parsed = User.parse({ email, password });
       setErrors({});
 
-      const loginRes: TenantLogin = await handleLoginWithEmail(
+      const loginRes: LoginPayload = await handleLoginWithEmail(
         parsed.email,
         parsed.password
       );

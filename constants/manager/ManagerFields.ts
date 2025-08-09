@@ -1,44 +1,44 @@
-import { ManagerFieldType } from "@/types/manager";
+import { FieldType } from "@/types/shared/userInfo";
 
 export const managerFields = [
     {
         name: "firstName",
         label: "First Name",
-        type: ManagerFieldType.Text
+        type: FieldType.Text
     },
     {
         name: "lastName",
         label: "Last Name",
-        type: ManagerFieldType.Text
+        type: FieldType.Text
     },
     {
         name: "dob",
         label: "Date of Birth",
-        type: ManagerFieldType.Date
+        type: FieldType.Date
     },
     {
         name: "gender",
         label: "Gender",
-        type: ManagerFieldType.Radio
+        type: FieldType.Radio
     },
     {
         name: "contactNum",
         label: "Contact Number",
-        type: ManagerFieldType.Text
+        type: FieldType.Text
     },
     {
         name: "email",
         label: "Email Address",
-        type: ManagerFieldType.Text
+        type: FieldType.Text
     },
     {
         name: "password",
         label: "Password",
-        type: ManagerFieldType.Text
+        type: FieldType.Text
     },
     {
         name: "confirmPassword",
         label: "Confirm Password",
-        type: ManagerFieldType.Text
+        type: FieldType.Text
     }
 ] 

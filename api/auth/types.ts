@@ -1,0 +1,24 @@
+export interface LoginPayload {
+    success: boolean;
+    data: LoginPayloadData;
+}
+
+export interface LoginPayloadData {
+    accessToken: string;
+    refreshToken: string;
+}
+export interface SignUpPayload {
+    success: boolean;
+    data: SignUpPayloadData;
+}
+
+export interface SignUpPayloadData {
+    accessToken: string;
+    refreshToken: string;
+}
+
+export interface AuthApiError {
+    success: boolean;
+    message: string;
+    timestamp?: string;
+}

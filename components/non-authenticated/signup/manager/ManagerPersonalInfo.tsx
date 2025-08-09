@@ -1,7 +1,7 @@
 import { managerFields } from "@/constants/manager/ManagerFields";
-import { ManagerPersonalInfo as ManagerInfo } from "@/schemas/validation";
+import { UserPersonalInfo } from "@/schemas/validation";
 import { useManagerUserFormStore } from "@/store/managerUserProfileForm";
-import { Gender, ManagerFieldType, ManagerUserInfo } from "@/types/manager";
+import { FieldType, Gender, UserInfo } from "@/types/shared/userInfo";
 import DateTimePicker from "@react-native-community/datetimepicker";
 import { BlurView } from "expo-blur";
 import { useState } from "react";
@@ -32,7 +32,7 @@ const ManagerPersonalInfo = ({
     userDetails: managerUserDetails,
     setUserDetails: setManagerUserDetails,
   } = useManagerUserFormStore();
-  const [userDetails, setUserDetails] = useState<ManagerUserInfo>({
+  const [userDetails, setUserDetails] = useState<UserInfo>({
     firstName: managerUserDetails.firstName || "",
     lastName: managerUserDetails.lastName || "",
     email: managerUserDetails.email || "",
@@ -79,7 +79,7 @@ const ManagerPersonalInfo = ({
   const handleNextPress = async () => {
     if (currentStep < totalSteps) {
       try {
-        const parsed = ManagerInfo.parse(userDetails);
+        const parsed = UserPersonalInfo.parse(userDetails);
         const { confirmPassword, ...data } = parsed;
         console.log("Valid data:", data);
         setErrors({});
@@ -138,7 +138,7 @@ const ManagerPersonalInfo = ({
       {/* Scrollable Form Fields */}
       <View style={styles.formContainer}>
         {managerFields.map((managerField, index) => {
-          if (managerField.type === ManagerFieldType.Text) {
+          if (managerField.type === FieldType.Text) {
             const isPassword = managerField.name
               .toLowerCase()
               .includes("password");
@@ -152,8 +152,7 @@ const ManagerPersonalInfo = ({
                 <TextInput
                   label={managerField.label}
                   value={String(
-                    userDetails[managerField.name as keyof ManagerUserInfo] ||
-                      ""
+                    userDetails[managerField.name as keyof UserInfo] || ""
                   )}
                   onChangeText={(text) => {
                     setUserDetails((prev) => ({
@@ -198,7 +197,7 @@ const ManagerPersonalInfo = ({
                 )}
               </View>
             );
-          } else if (managerField.type === ManagerFieldType.Date) {
+          } else if (managerField.type === FieldType.Date) {
             return (
               <View key={managerField.name} style={styles.inputContainer}>
                 <TouchableOpacity onPress={() => setShowDatePicker(true)}>
@@ -243,7 +242,7 @@ const ManagerPersonalInfo = ({
                 )}
               </View>
             );
-          } else if (managerField.type === ManagerFieldType.Radio) {
+          } else if (managerField.type === FieldType.Radio) {
             return (
               <View key={managerField.name} style={styles.inputContainer}>
                 <RadioButton.Group
