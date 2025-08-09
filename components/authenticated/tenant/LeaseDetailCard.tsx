@@ -1,14 +1,15 @@
 import { ApartmentData } from "@/app/(authenticated)/tenant/[leaseId]";
 import { MaterialCommunityIcons } from "@expo/vector-icons";
+import { router } from "expo-router";
 import React from "react";
 import { StyleSheet, TouchableOpacity, View } from "react-native";
 import {
-    Avatar,
-    Card,
-    Divider,
-    IconButton,
-    Surface,
-    Text,
+  Avatar,
+  Card,
+  Divider,
+  IconButton,
+  Surface,
+  Text,
 } from "react-native-paper";
 import { moderateScale, scale, verticalScale } from "react-native-size-matters";
 
@@ -35,6 +36,15 @@ const LeaseDetailCard = ({ data }: { data: ApartmentData }) => {
       <Text style={styles.detailValue}>{value}</Text>
     </View>
   );
+
+  const handleMaintenancePress = () => {
+    router.push(`/(authenticated)/tenant/maintenance/${data.lease.id}`);
+  };
+
+  const handleDocumentsPress = () => {
+    // Navigate to documents page
+    router.push(`/(authenticated)/tenant/documents/${data.lease.id}`);
+  };
 
   return (
     <Card style={styles.card} elevation={2}>
@@ -139,7 +149,10 @@ const LeaseDetailCard = ({ data }: { data: ApartmentData }) => {
 
       {/* Bottom Action Buttons */}
       <View style={styles.bottomActions}>
-        <TouchableOpacity style={styles.actionButton}>
+        <TouchableOpacity
+          style={styles.actionButton}
+          onPress={handleMaintenancePress}
+        >
           <MaterialCommunityIcons
             name="tools"
             size={moderateScale(20)}
@@ -150,7 +163,10 @@ const LeaseDetailCard = ({ data }: { data: ApartmentData }) => {
 
         <View style={styles.actionDivider} />
 
-        <TouchableOpacity style={styles.actionButton}>
+        <TouchableOpacity
+          style={styles.actionButton}
+          onPress={handleDocumentsPress}
+        >
           <MaterialCommunityIcons
             name="file-document"
             size={moderateScale(20)}
