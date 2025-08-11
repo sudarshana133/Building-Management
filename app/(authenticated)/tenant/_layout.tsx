@@ -25,6 +25,9 @@ const TenantLayout = () => {
           headerTitleStyle: { color: theme.colors.primary },
         }}
       />
+      <Stack.Screen
+        name="chat/[chatId]"
+      />
     </Stack>
   );
 };
