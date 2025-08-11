@@ -1,7 +1,7 @@
 import DropDown from "@/components/ui/DropDown";
 import React, { useState } from "react";
-import { ScrollView, StyleSheet, View } from "react-native";
-import { Button, RadioButton, Text, TextInput } from "react-native-paper";
+import { Animated, ScrollView, StyleSheet, View } from "react-native";
+import { Button, Card, RadioButton, Text, TextInput } from "react-native-paper";
 import { moderateScale, scale, verticalScale } from "react-native-size-matters";
 
 const AddMaintenance = () => {
@@ -27,12 +27,11 @@ const AddMaintenance = () => {
   const [selectedService, setSelectedService] = useState("");
   const [priority, setPriority] = useState("high");
   const [description, setDescription] = useState("");
-
   const [isLoading, setIsLoading] = useState(false);
-
+  const [expandedDropdown, setExpandedDropdown] = useState<string | null>(null);
+  const [formHeight] = useState(new Animated.Value(0));
   // --- Functions ---
   const searchProperties = async (searchTerm: string) => {
-    // This mock API search function remains for the property dropdown
     setIsLoading(true);
     try {
       await new Promise((resolve) => setTimeout(resolve, 1000));
@@ -57,9 +56,59 @@ const AddMaintenance = () => {
     };
     console.log("--- Maintenance Request Submitted ---");
     console.log(JSON.stringify(maintenanceRequest, null, 2));
-    // You can now send this 'maintenanceRequest' object to your backend API
   };
 
+  const getPriorityConfig = (priorityLevel: string) => {
+    switch (priorityLevel) {
+      case "low":
+        return {
+          color: "#34A853",
+          label: "Low Priority",
+          subtitle: "Can wait a few days",
+        };
+      case "medium":
+        return {
+          color: "#FBBC05",
+          label: "Medium Priority",
+          subtitle: "Within 1-2 days",
+        };
+      case "high":
+        return {
+          color: "#EA4335",
+          label: "High Priority",
+          subtitle: "Urgent - same day",
+        };
+      default:
+        return {
+          color: "#EA4335",
+          label: "High Priority",
+          subtitle: "Urgent - same day",
+        };
+    }
+  };
+
+  const handleDropdownStateChange = (
+    dropdownId: string,
+    isExpanded: boolean
+  ) => {
+    if (isExpanded) {
+      setExpandedDropdown(dropdownId);
+      // Animate form expansion
+      Animated.timing(formHeight, {
+        toValue: 200,
+        duration: 250,
+        useNativeDriver: false,
+      }).start();
+    } else {
+      setExpandedDropdown(null);
+      // Animate form contraction
+      Animated.timing(formHeight, {
+        toValue: 0,
+        duration: 250,
+        useNativeDriver: false,
+      }).start();
+    }
+  };
   // --- Render ---
   return (
     <ScrollView
@@ -68,86 +117,129 @@ const AddMaintenance = () => {
       contentContainerStyle={styles.contentContainer}
     >
       {/* Property Dropdown */}
-      <Text style={styles.label}>Property</Text>
-      <DropDown
-        data={propertyList}
-        onSelectItem={(item) => setSelectedProperty(item)}
-        renderItem={(item) => (
-          <Text style={styles.dropdownItemText}>{item}</Text>
-        )}
-        keyExtractor={(item) => item.toString()}
-        isSearchable
-        placeholder="Select a property"
-        enableApiSearch
-        onSearch={searchProperties}
-        isLoading={isLoading}
-        searchDebounceMs={500}
-        style={styles.dropdown}
-      />
+      <View style={styles.fieldContainer}>
+        <Text style={styles.label}>Property</Text>
+        <DropDown
+          data={propertyList}
+          onSelectItem={(item) => setSelectedProperty(item)}
+          renderItem={(item) => (
+            <Text style={styles.dropdownItemText}>{item}</Text>
+          )}
+          keyExtractor={(item) => item.toString()}
+          isSearchable
+          placeholder={selectedProperty || "Silver Birch Villa"}
+          enableApiSearch
+          onSearch={searchProperties}
+          isLoading={isLoading}
+          searchDebounceMs={500}
+          style={styles.dropdown}
+          onExpandStateChange={(isExpanded) =>
+            handleDropdownStateChange("property", isExpanded)
+          }
+        />
+        {/* Dynamic spacing for property dropdown */}
+        <Animated.View
+          style={[
+            styles.dropdownSpacer,
+            {
+              height: expandedDropdown === "property" ? formHeight : 0,
+              opacity: expandedDropdown === "property" ? 1 : 0,
+            },
+          ]}
+        />
+      </View>
 
       {/* Service Category Dropdown */}
-      <Text style={styles.label}>Service Category</Text>
-      <DropDown
-        data={serviceCategories}
-        onSelectItem={(item) => setSelectedService(item)}
-        renderItem={(item) => (
-          <Text style={styles.dropdownItemText}>{item}</Text>
-        )}
-        keyExtractor={(item) => item.toString()}
-        placeholder="Select a service category"
-        style={styles.dropdown}
-      />
+      <View style={styles.fieldContainer}>
+        <Text style={styles.label}>Service Category</Text>
+        <DropDown
+          data={serviceCategories}
+          onSelectItem={(item) => setSelectedService(item)}
+          renderItem={(item) => (
+            <Text style={styles.dropdownItemText}>{item}</Text>
+          )}
+          keyExtractor={(item) => item.toString()}
+          placeholder={selectedService || "Service Category"}
+          style={styles.dropdown}
+          onExpandStateChange={(isExpanded) =>
+            handleDropdownStateChange("service", isExpanded)
+          }
+        />
+        {/* Dynamic spacing for service dropdown */}
+        <Animated.View
+          style={[
+            styles.dropdownSpacer,
+            {
+              height: expandedDropdown === "service" ? formHeight : 0,
+              opacity: expandedDropdown === "service" ? 1 : 0,
+            },
+          ]}
+        />
+      </View>
 
       {/* Priority Level */}
-      <Text style={styles.label}>Priority Level</Text>
-      <RadioButton.Group
-        onValueChange={(newValue) => setPriority(newValue)}
-        value={priority}
-      >
-        <View style={styles.radioItemContainer}>
-          <RadioButton.Item
-            label="Low Priority"
-            value="low"
-            color="#34A853"
-            style={styles.radioButton}
-            labelStyle={styles.radioLabel}
-          />
-          <Text>Can wait a few days</Text>
+      <View style={styles.fieldContainer}>
+        <Text style={styles.sectionTitle}>Priority Level</Text>
+        <View style={styles.priorityContainer}>
+          {["low", "medium", "high"].map((priorityLevel) => {
+            const config = getPriorityConfig(priorityLevel);
+            const isSelected = priority === priorityLevel;
+
+            return (
+              <Card
+                key={priorityLevel}
+                style={[
+                  styles.priorityCard,
+                  isSelected && styles.selectedPriorityCard,
+                ]}
+                mode="outlined"
+              >
+                <Card.Content style={styles.priorityContent}>
+                  <View style={styles.priorityRow}>
+                    <View style={styles.priorityIndicator}>
+                      <View
+                        style={[
+                          styles.priorityDot,
+                          { backgroundColor: config.color },
+                        ]}
+                      />
+                      <View style={styles.priorityTextContainer}>
+                        <Text style={styles.priorityLabel}>{config.label}</Text>
+                        <Text style={styles.prioritySubtitle}>
+                          {config.subtitle}
+                        </Text>
+                      </View>
+                    </View>
+                    <RadioButton
+                      value={priorityLevel}
+                      status={isSelected ? "checked" : "unchecked"}
+                      onPress={() => setPriority(priorityLevel)}
+                      color={config.color}
+                    />
+                  </View>
+                </Card.Content>
+              </Card>
+            );
+          })}
         </View>
-        <View style={styles.radioItemContainer}>
-          <RadioButton.Item
-            label="Medium Priority"
-            value="medium"
-            color="#FBBC05"
-            style={styles.radioButton}
-            labelStyle={styles.radioLabel}
-          />
-          <Text>Within 1-2 days</Text>
-        </View>
-        <View style={styles.radioItemContainer}>
-          <RadioButton.Item
-            label="High Priority"
-            value="high"
-            color="#EA4335"
-            style={styles.radioButton}
-            labelStyle={styles.radioLabel}
-          />
-          <Text>Urgent - same day</Text>
-        </View>
-      </RadioButton.Group>
+      </View>
 
       {/* Description */}
-      <Text style={styles.label}>Description</Text>
-      <TextInput
-        value={description}
-        onChangeText={setDescription}
-        mode="outlined"
-        multiline
-        numberOfLines={5}
-        style={styles.textInput}
-        outlineStyle={styles.textInputOutline}
-        placeholder="Be as detailed as possible to help us understand your needs"
-      />
+      <View style={styles.fieldContainer}>
+        <Text style={styles.sectionTitle}>Description</Text>
+        <TextInput
+          value={description}
+          onChangeText={setDescription}
+          mode="outlined"
+          multiline
+          numberOfLines={6}
+          style={styles.textInput}
+          outlineStyle={styles.textInputOutline}
+          placeholder="Add Description"
+          placeholderTextColor="#98A2B3"
+          textColor="#101828"
+        />
+      </View>
 
       {/* Submit Button */}
       <Button
@@ -155,6 +247,7 @@ const AddMaintenance = () => {
         style={styles.submitButton}
         labelStyle={styles.submitButtonText}
         onPress={handleSubmit}
+        buttonColor="#3366FF"
       >
         Add Maintenance
       </Button>
@@ -164,68 +257,115 @@ const AddMaintenance = () => {
 
 export default AddMaintenance;
 
-// --- Styles ---
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: "#F4F6F8",
+    backgroundColor: "#F9FAFB",
   },
   contentContainer: {
     padding: scale(16),
+    paddingBottom: verticalScale(32),
+  },
+  fieldContainer: {
+    marginBottom: verticalScale(24),
+    position: "relative",
+  },
+  dropdownSpacer: {
+    width: "100%",
   },
   label: {
     fontSize: moderateScale(14),
-    fontWeight: "600",
+    fontWeight: "500",
     color: "#344054",
     marginBottom: verticalScale(8),
   },
-  dropdown: {
-    backgroundColor: "#FFFFFF",
-    borderColor: "#D0D5DD",
-    borderWidth: 1,
-    borderRadius: moderateScale(8),
+  sectionTitle: {
+    fontSize: moderateScale(16),
+    fontWeight: "600",
+    color: "#3366FF",
     marginBottom: verticalScale(16),
   },
-  dropdownItemText: {
-    paddingHorizontal: scale(4),
-    paddingVertical: verticalScale(4),
-    fontSize: moderateScale(14),
-  },
-  radioItemContainer: {
+  dropdown: {
     backgroundColor: "#FFFFFF",
     borderRadius: moderateScale(8),
-    borderWidth: 1,
-    borderColor: "#D0D5DD",
-    marginBottom: verticalScale(10),
-    overflow: "hidden", // Ensures RadioButton.Item respects the border radius
+    elevation: 0,
+    shadowOpacity: 0,
   },
-  radioButton: {
-    paddingVertical: verticalScale(4),
-  },
-  radioLabel: {
+  dropdownItemText: {
     fontSize: moderateScale(14),
     color: "#101828",
-    fontWeight: "500",
+    paddingHorizontal: scale(4),
+    paddingVertical: verticalScale(4),
+  },
+  priorityContainer: {
+    gap: verticalScale(12),
+  },
+  priorityCard: {
+    backgroundColor: "#FFFFFF",
+    borderRadius: moderateScale(12),
+    borderWidth: 1,
+    borderColor: "#E4E7EC",
+    elevation: 0,
+    shadowOpacity: 0,
+  },
+  selectedPriorityCard: {
+    borderColor: "#3366FF",
+    borderWidth: 2,
+  },
+  priorityContent: {
+    paddingVertical: verticalScale(16),
+    paddingHorizontal: scale(16),
+  },
+  priorityRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+  },
+  priorityIndicator: {
+    flexDirection: "row",
+    alignItems: "center",
+    flex: 1,
+  },
+  priorityDot: {
+    width: moderateScale(8),
+    height: moderateScale(8),
+    borderRadius: moderateScale(4),
+    marginRight: scale(12),
+  },
+  priorityTextContainer: {
+    flex: 1,
+  },
+  priorityLabel: {
+    fontSize: moderateScale(16),
+    fontWeight: "600",
+    color: "#101828",
+    marginBottom: verticalScale(2),
+  },
+  prioritySubtitle: {
+    fontSize: moderateScale(14),
+    color: "#667085",
+    fontWeight: "400",
   },
   textInput: {
     backgroundColor: "#FFFFFF",
     fontSize: moderateScale(14),
-    minHeight: verticalScale(100),
+    minHeight: verticalScale(120),
+    textAlignVertical: "top",
   },
   textInputOutline: {
     borderRadius: moderateScale(8),
     borderColor: "#D0D5DD",
   },
   submitButton: {
-    marginTop: verticalScale(24),
+    marginTop: verticalScale(8),
     borderRadius: moderateScale(8),
-    backgroundColor: "#1A73E8",
-    paddingVertical: verticalScale(6),
-    elevation: 2,
+    paddingVertical: verticalScale(8),
+    elevation: 0,
+    shadowOpacity: 0,
   },
   submitButtonText: {
     fontSize: moderateScale(16),
-    fontWeight: "bold",
+    fontWeight: "600",
     color: "#FFFFFF",
   },
 });
