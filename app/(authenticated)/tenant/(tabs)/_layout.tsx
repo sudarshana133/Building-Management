@@ -1,12 +1,14 @@
-import { Ionicons } from "@expo/vector-icons";
+import { AntDesign, Ionicons } from "@expo/vector-icons";
 import FontAwesome from "@expo/vector-icons/FontAwesome";
-import { Tabs } from "expo-router";
+import { Tabs, useRouter } from "expo-router";
+import { TouchableOpacity } from "react-native";
 import {
   MD3LightTheme as DefaultTheme,
   PaperProvider,
 } from "react-native-paper";
+import { scale } from "react-native-size-matters";
 
-const theme = {
+export const theme = {
   ...DefaultTheme,
   colors: {
     ...DefaultTheme.colors,
@@ -18,6 +20,11 @@ const theme = {
 };
 
 export default function TabLayout() {
+  const router = useRouter();
+
+  const handleAddMaintenance = () => {
+    router.push("/(authenticated)/tenant/addMaintenance");
+  };
   return (
     <PaperProvider theme={theme}>
       <Tabs screenOptions={{ tabBarActiveTintColor: "#2F61D5" }}>
@@ -46,6 +53,14 @@ export default function TabLayout() {
             title: "Maintenance",
             tabBarIcon: ({ color }) => (
               <Ionicons name="settings" size={24} color={color} />
+            ),
+            headerRight: () => (
+              <TouchableOpacity
+                style={{ marginRight: scale(20) }}
+                onPress={handleAddMaintenance}
+              >
+                <AntDesign name="plus" size={24} color="black" />
+              </TouchableOpacity>
             ),
           }}
         />

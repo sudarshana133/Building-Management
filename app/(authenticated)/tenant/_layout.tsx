@@ -1,4 +1,5 @@
 import { Stack } from "expo-router";
+import { theme } from "./(tabs)/_layout";
 const TenantLayout = () => {
   return (
     <Stack>
@@ -6,7 +7,7 @@ const TenantLayout = () => {
         name="[leaseId]"
         options={{
           headerTitle: "Lease Details",
-          headerTitleStyle: { color: "#2F61D5" },
+          headerTitleStyle: { color: theme.colors.primary },
         }}
       />
       <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
@@ -14,7 +15,14 @@ const TenantLayout = () => {
         name="maintenance/[leaseId]"
         options={{
           headerTitle: "Maintenance Detail",
-          headerTitleStyle: { color: "#2F61D5" },
+          headerTitleStyle: { color: theme.colors.primary },
+        }}
+      />
+      <Stack.Screen
+        name="addMaintenance/index"
+        options={{
+          headerTitle: "Add Maintenance",
+          headerTitleStyle: { color: theme.colors.primary },
         }}
       />
     </Stack>

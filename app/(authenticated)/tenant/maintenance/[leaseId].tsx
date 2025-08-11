@@ -1,5 +1,5 @@
 import MaintenanceImageCarousel from "@/components/authenticated/tenant/MaintenanceImageCarousel";
-import MaintenanceRequest from "@/components/authenticated/tenant/MaintenanceRequest";
+import MaintenanceRequest from "@/components/authenticated/tenant/MaintenanceRequestDetail";
 import { useLocalSearchParams } from "expo-router";
 import { ScrollView, StyleSheet } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
