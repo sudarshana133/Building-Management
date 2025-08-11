@@ -6,9 +6,10 @@ import {
   Text,
   TouchableOpacity,
   View,
-  ViewStyle
+  ViewStyle,
 } from "react-native";
 import { ActivityIndicator, TextInput } from "react-native-paper";
+import { moderateScale, scale, verticalScale } from "react-native-size-matters";
 
 interface DropDownProps<T> {
   data: T[];
@@ -22,6 +23,7 @@ interface DropDownProps<T> {
   searchDebounceMs?: number; // Debounce delay for search
   enableApiSearch?: boolean; // Enable API search functionality
   style?: ViewStyle;
+  onExpandStateChange?: (isExpanded: boolean) => void;
 }
 
 const DropDown = <T,>({
@@ -36,6 +38,7 @@ const DropDown = <T,>({
   searchDebounceMs = 500,
   enableApiSearch = false,
   style,
+  onExpandStateChange,
 }: DropDownProps<T>) => {
   const [isExpanded, setIsExpanded] = useState(false);
   const [searchTerm, setSearchTerm] = useState("");
@@ -81,36 +84,40 @@ const DropDown = <T,>({
 
   const animateDropdown = useCallback(
     (expand: boolean) => {
+      // Notify parent about expansion state
+      if (onExpandStateChange) {
+        onExpandStateChange(expand);
+      }
+
       if (expand) {
         Animated.parallel([
           Animated.timing(animatedHeight, {
             toValue: 1,
-            duration: 200,
+            duration: 250,
             useNativeDriver: false,
           }),
           Animated.timing(animatedOpacity, {
             toValue: 1,
-            duration: 150,
-            useNativeDriver: false, // Keep consistent with height animation
+            duration: 200,
+            useNativeDriver: false,
           }),
         ]).start();
       } else {
-        // When closing, fade out and collapse together
         Animated.parallel([
           Animated.timing(animatedOpacity, {
             toValue: 0,
-            duration: 150,
+            duration: 200,
             useNativeDriver: false,
           }),
           Animated.timing(animatedHeight, {
             toValue: 0,
-            duration: 200,
+            duration: 250,
             useNativeDriver: false,
           }),
         ]).start();
       }
     },
-    [animatedHeight, animatedOpacity]
+    [animatedHeight, animatedOpacity, onExpandStateChange]
   );
 
   const toggleDropdown = useCallback(() => {
@@ -166,7 +173,7 @@ const DropDown = <T,>({
           {
             height: animatedHeight.interpolate({
               inputRange: [0, 1],
-              outputRange: [0, 200],
+              outputRange: [0, 220],
             }),
             opacity: animatedOpacity,
           },
@@ -216,14 +223,14 @@ const styles = StyleSheet.create({
   container: {
     position: "relative",
     width: "100%",
-    zIndex: 1000,
   },
   inputContainer: {
     width: "100%",
   },
   textInput: {
     width: "100%",
-    backgroundColor: "#fff",
+    backgroundColor: "#FFFFFF",
+    fontSize: moderateScale(14),
   },
   dropdownListContainer: {
     position: "absolute",
@@ -231,40 +238,39 @@ const styles = StyleSheet.create({
     left: 0,
     right: 0,
     borderWidth: 1,
-    borderColor: "#ccc",
-    borderRadius: 8,
-    backgroundColor: "#fff",
+    borderColor: "#E4E7EC",
+    borderRadius: moderateScale(8),
+    backgroundColor: "#FFFFFF",
     elevation: 5,
     shadowColor: "#000",
     shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.25,
-    shadowRadius: 3.84,
-    zIndex: 1001,
+    shadowOpacity: 0.15,
+    shadowRadius: 4,
     overflow: "hidden",
   },
   loaderContainer: {
-    padding: 20,
+    padding: verticalScale(20),
     alignItems: "center",
     justifyContent: "center",
     flexDirection: "row",
   },
   loadingText: {
-    marginLeft: 10,
-    color: "#666",
-    fontSize: 14,
+    marginLeft: scale(10),
+    color: "#667085",
+    fontSize: moderateScale(14),
   },
   item: {
-    paddingVertical: 12,
-    paddingHorizontal: 16,
+    paddingVertical: verticalScale(12),
+    paddingHorizontal: scale(16),
     borderBottomWidth: 1,
-    borderBottomColor: "#eee",
+    borderBottomColor: "#F2F4F7",
   },
   emptyContainer: {
-    padding: 16,
+    padding: scale(16),
     alignItems: "center",
   },
   emptyText: {
-    color: "#666",
-    fontSize: 14,
+    color: "#667085",
+    fontSize: moderateScale(14),
   },
 });
