@@ -1,6 +1,6 @@
 import { FieldType } from "@/types/shared/userInfo";
 
-export const tenantFields = [
+export const fields = [
     {
         name: "firstName",
         label: "First Name",

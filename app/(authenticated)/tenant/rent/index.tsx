@@ -1,0 +1,345 @@
+import RentCard, {
+  PayStatus,
+} from "@/components/authenticated/tenant/RentCard";
+import { MaterialIcons } from "@expo/vector-icons";
+import { useMemo, useState } from "react";
+import { ScrollView, StyleSheet, Text, View } from "react-native";
+import { Button, Card, Chip, Searchbar } from "react-native-paper";
+import { moderateScale, scale, verticalScale } from "react-native-size-matters";
+import { theme } from "../(tabs)/_layout";
+
+interface RentItem {
+  id: string;
+  propertyName: string;
+  unitId: string;
+  status: PayStatus;
+  amount: number;
+  dueDate: Date;
+}
+
+type FilterType = "All" | PayStatus;
+
+const RentPayment = () => {
+  const [rentItems, setRentItems] = useState<RentItem[]>([
+    {
+      id: "1",
+      propertyName: "Sunset Apartments",
+      unitId: "To Lease-001 • Unit 3B",
+      status: "Paid",
+      amount: 1200,
+      dueDate: new Date("2025-01-01"),
+    },
+    {
+      id: "2",
+      propertyName: "Sunset Apartments",
+      unitId: "To Lease-001 • Unit 3B",
+      status: "Pending",
+      amount: 1200,
+      dueDate: new Date("2025-01-01"),
+    },
+    {
+      id: "3",
+      propertyName: "Sunset Apartments",
+      unitId: "To Lease-001 • Unit 3B",
+      status: "Overdue",
+      amount: 1200,
+      dueDate: new Date("2025-01-01"),
+    },
+    {
+      id: "4",
+      propertyName: "Sunset Apartments",
+      unitId: "To Lease-001 • Unit 3B",
+      status: "Paid",
+      amount: 1200,
+      dueDate: new Date("2025-01-01"),
+    },
+    {
+      id: "5",
+      propertyName: "Sunset Apartments",
+      unitId: "To Lease-001 • Unit 3B",
+      status: "Pending",
+      amount: 1200,
+      dueDate: new Date("2025-01-01"),
+    },
+  ]);
+
+  const [activeFilter, setActiveFilter] = useState<FilterType>("All");
+  const [searchQuery, setSearchQuery] = useState("");
+
+  const filterOptions: FilterType[] = ["All", "Paid", "Pending", "Overdue"];
+
+  // Calculate total pending rent
+  const totalPendingRent = useMemo(() => {
+    return rentItems
+      .filter((item) => item.status === "Pending")
+      .reduce((sum, item) => sum + item.amount, 0);
+  }, [rentItems]);
+
+  // Filter rent items based on active filter and search query
+  const filteredRentItems = useMemo(() => {
+    let filtered = rentItems;
+
+    // Apply status filter
+    if (activeFilter !== "All") {
+      filtered = filtered.filter((item) => item.status === activeFilter);
+    }
+
+    // Apply search filter
+    if (searchQuery.trim()) {
+      filtered = filtered.filter(
+        (item) =>
+          item.propertyName.toLowerCase().includes(searchQuery.toLowerCase()) ||
+          item.unitId.toLowerCase().includes(searchQuery.toLowerCase())
+      );
+    }
+
+    return filtered;
+  }, [rentItems, activeFilter, searchQuery]);
+
+  const getChipStyle = (filter: FilterType) => {
+    const isActive = activeFilter === filter;
+    return {
+      backgroundColor: isActive ? theme.colors.primary : "#F5F5F5",
+      borderColor: isActive ? theme.colors.primary : "#E0E0E0",
+    };
+  };
+
+  const getChipTextStyle = (filter: FilterType) => {
+    const isActive = activeFilter === filter;
+    return {
+      color: isActive ? "white" : "#666",
+      fontWeight: (isActive ? "600" : "500") as "600" | "500",
+    };
+  };
+
+  return (
+    <View style={styles.container}>
+      {/* Summary Card */}
+      <Card style={styles.summaryCard}>
+        <Card.Content style={styles.summaryContent}>
+          <View style={styles.summaryHeader}>
+            <Text style={styles.summaryTitle}>Total Pending Rent</Text>
+            <View style={styles.monthSelector}>
+              <Text style={styles.monthText}>This Month</Text>
+              <MaterialIcons
+                name="keyboard-arrow-down"
+                size={scale(20)}
+                color={theme.colors.primary}
+              />
+            </View>
+          </View>
+
+          <Text style={styles.summaryAmount}>
+            ${totalPendingRent.toLocaleString()}
+          </Text>
+          <Text style={styles.summaryDue}>Due: Jan 1, 2025</Text>
+
+          <View style={styles.summaryButtons}>
+            <Button
+              mode="outlined"
+              style={styles.setupButton}
+              labelStyle={styles.setupButtonText}
+              onPress={() => {}}
+            >
+              Setup AutoPay
+            </Button>
+            <Button
+              mode="contained"
+              style={styles.payNowButton}
+              labelStyle={styles.payNowButtonText}
+              onPress={() => {}}
+            >
+              Pay Now
+            </Button>
+          </View>
+        </Card.Content>
+      </Card>
+
+      {/* Filter Chips */}
+      <View style={styles.filterContainer}>
+        {filterOptions.map((filter) => (
+          <Chip
+            key={filter}
+            style={[styles.filterChip, getChipStyle(filter)]}
+            textStyle={[styles.filterChipText, getChipTextStyle(filter)]}
+            onPress={() => setActiveFilter(filter)}
+            rippleColor={"transparent"}
+          >
+            {filter}
+          </Chip>
+        ))}
+      </View>
+
+      {/* Search Bar */}
+      <View style={styles.searchContainer}>
+        <Searchbar
+          placeholder="Search Rent Payment"
+          onChangeText={setSearchQuery}
+          value={searchQuery}
+          style={styles.searchBar}
+          inputStyle={styles.searchInput}
+          iconColor="#666"
+          placeholderTextColor="#999"
+          right={() => (
+            <MaterialIcons
+              name="calendar-today"
+              size={scale(20)}
+              color={theme.colors.primary}
+              style={styles.calendarIcon}
+            />
+          )}
+        />
+      </View>
+
+      {/* Rent Cards */}
+      <ScrollView
+        style={styles.scrollView}
+        showsVerticalScrollIndicator={false}
+      >
+        {filteredRentItems.map((item) => (
+          <RentCard
+            key={item.id}
+            propertyName={item.propertyName}
+            unitId={item.unitId}
+            status={item.status}
+            amount={item.amount}
+            dueDate={item.dueDate}
+          />
+        ))}
+        {filteredRentItems.length === 0 && (
+          <View style={styles.emptyState}>
+            <Text style={styles.emptyText}>No rent payments found</Text>
+          </View>
+        )}
+      </ScrollView>
+    </View>
+  );
+};
+
+export default RentPayment;
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    backgroundColor: "#F5F5F5",
+  },
+  summaryCard: {
+    marginHorizontal: scale(16),
+    marginTop: verticalScale(16),
+    marginBottom: verticalScale(12),
+    backgroundColor: "white",
+    borderRadius: scale(12),
+    elevation: 2,
+  },
+  summaryContent: {
+    padding: scale(20),
+  },
+  summaryHeader: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    marginBottom: verticalScale(16),
+  },
+  summaryTitle: {
+    fontSize: moderateScale(16),
+    color: "#666",
+    fontWeight: "500",
+  },
+  monthSelector: {
+    flexDirection: "row",
+    alignItems: "center",
+  },
+  monthText: {
+    fontSize: moderateScale(14),
+    color: theme.colors.primary,
+    fontWeight: "600",
+    marginRight: scale(4),
+  },
+  summaryAmount: {
+    fontSize: moderateScale(32),
+    fontWeight: "700",
+    color: "#333",
+    marginBottom: verticalScale(4),
+  },
+  summaryDue: {
+    fontSize: moderateScale(14),
+    color: "#666",
+    marginBottom: verticalScale(20),
+  },
+  summaryButtons: {
+    flexDirection: "row",
+    gap: scale(12),
+  },
+  setupButton: {
+    flex: 1,
+    borderRadius: scale(8),
+    justifyContent: "center",
+    backgroundColor: "#F5F5F5",
+    borderColor: "#E0E0E0",
+  },
+  setupButtonText: {
+    color: theme.colors.primary,
+    fontSize: moderateScale(14),
+    fontWeight: "800",
+  },
+  payNowButton: {
+    flex: 1,
+    borderRadius: scale(8),
+    justifyContent: "center",
+    backgroundColor: theme.colors.primary,
+  },
+  payNowButtonText: {
+    color: "white",
+    fontSize: moderateScale(14),
+    fontWeight: "600",
+  },
+  filterContainer: {
+    flexDirection: "row",
+    paddingHorizontal: scale(16),
+    marginBottom: verticalScale(16),
+    gap: scale(8),
+    flexWrap: "wrap",
+  },
+  filterChip: {
+    height: verticalScale(36),
+    borderRadius: scale(18),
+    paddingHorizontal: scale(16),
+    justifyContent: "center",
+    alignItems: "center",
+  },
+  filterChipText: {
+    fontSize: moderateScale(14),
+    textAlign: "center",
+    lineHeight: verticalScale(20),
+  },
+  searchContainer: {
+    paddingHorizontal: scale(16),
+    marginBottom: verticalScale(8),
+  },
+  searchBar: {
+    backgroundColor: "white",
+    borderRadius: scale(12),
+    elevation: 1,
+  },
+  searchInput: {
+    fontSize: moderateScale(14),
+  },
+  calendarIcon: {
+    marginRight: scale(12),
+  },
+  scrollView: {
+    flex: 1,
+    paddingTop: verticalScale(8),
+  },
+  emptyState: {
+    flex: 1,
+    justifyContent: "center",
+    alignItems: "center",
+    paddingVertical: verticalScale(40),
+  },
+  emptyText: {
+    fontSize: moderateScale(16),
+    color: "#999",
+    textAlign: "center",
+  },
+});

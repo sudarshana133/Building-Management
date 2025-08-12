@@ -19,7 +19,7 @@ const TenantSignup = () => {
 
         {/* Dynamic Component */}
         <View style={styles.componentContainer}>
-          <TenantPersonalInfo />
+          <TenantPersonalInfo isPasswordFieldToBeShown />
         </View>
       </ScrollView>
     </View>
