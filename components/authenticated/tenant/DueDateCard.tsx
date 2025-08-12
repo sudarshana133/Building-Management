@@ -1,3 +1,4 @@
+import { router } from "expo-router";
 import React from "react";
 import { StyleSheet, View } from "react-native";
 import { Card, Text, TouchableRipple } from "react-native-paper";
@@ -10,7 +11,13 @@ interface DueDateProps {
 
 export default function DueDateCard({ amount, dueDate }: DueDateProps) {
   return (
-    <Card style={styles.card} mode="elevated">
+    <Card
+      style={styles.card}
+      mode="elevated"
+      onPress={() => {
+        router.push("/(authenticated)/tenant/rent");
+      }}
+    >
       <View style={styles.cardContent}>
         <Text style={styles.title}>Sunset Apartments</Text>
         <Text style={styles.amount}>${amount}</Text>

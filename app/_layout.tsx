@@ -53,7 +53,7 @@ export default function RootLayout() {
       <StatusBar style="dark" />
       {status.isIntroShown ? (
         <Stack screenOptions={{ headerShown: false }}>
-          {status.isLoggedIn ? (
+          {!status.isLoggedIn ? (
             <Stack.Screen name="(authenticated)/index" />
           ) : (
             <Stack.Screen name="(not-authenticated)" />

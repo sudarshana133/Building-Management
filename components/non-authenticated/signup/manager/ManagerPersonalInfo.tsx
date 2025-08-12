@@ -1,6 +1,6 @@
 import { managerFields } from "@/constants/manager/ManagerFields";
 import { UserPersonalInfo } from "@/schemas/validation";
-import { useManagerUserFormStore } from "@/store/managerUserProfileForm";
+import { useUserFormStore } from "@/store/userProfileForm";
 import { FieldType, Gender, UserInfo } from "@/types/shared/userInfo";
 import DateTimePicker from "@react-native-community/datetimepicker";
 import { BlurView } from "expo-blur";
@@ -31,7 +31,7 @@ const ManagerPersonalInfo = ({
   const {
     userDetails: managerUserDetails,
     setUserDetails: setManagerUserDetails,
-  } = useManagerUserFormStore();
+  } = useUserFormStore();
   const [userDetails, setUserDetails] = useState<UserInfo>({
     firstName: managerUserDetails.firstName || "",
     lastName: managerUserDetails.lastName || "",

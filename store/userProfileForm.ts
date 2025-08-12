@@ -2,7 +2,7 @@ import { Gender, UserInfo } from "@/types/shared/userInfo";
 
 import { create } from "zustand";
 
-interface ManagerUserInfoState {
+interface UserInfoState {
     userDetails: UserInfo;
     setUserDetails: (details: Partial<UserInfo>) => void;
     reset: () => void;
@@ -19,7 +19,7 @@ const initialState: UserInfo = {
     dob: undefined,
 };
 
-export const useManagerUserFormStore = create<ManagerUserInfoState>((set) => ({
+export const useUserFormStore = create<UserInfoState>((set) => ({
     userDetails: initialState,
     setUserDetails: (details) =>
         set((state) => ({ userDetails: { ...state.userDetails, ...details } })),
