@@ -1,3 +1,4 @@
+import EmptyStateScreen from "@/components/ui/EmptyStateScreen";
 import { router } from "expo-router";
 import {
   Dimensions,
@@ -108,8 +109,22 @@ const Chat = () => {
     );
   };
 
-  return (
+  return data.length > 0 ? (
     <ScrollView>{data.map((item, idx) => renderItem(item, idx))}</ScrollView>
+  ) : (
+    <View
+      style={{
+        flex: 1,
+        justifyContent: "center",
+        alignItems: "center",
+      }}
+    >
+      <EmptyStateScreen
+        image={require("@/assets/images/tenant/NoMessage.png")}
+        title="No Messages Yet"
+        subtitle="Check back later or send a message to get started."
+      />
+    </View>
   );
 };
 

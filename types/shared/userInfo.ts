@@ -1,7 +1,7 @@
 export interface UserInfo {
     firstName: string;
     lastName: string;
-    dob?: Date;
+    dob: Date;
     gender?: Gender;
     contactNum: string;
     email: string;
@@ -20,6 +20,6 @@ export enum FieldType {
 }
 
 export enum Role {
-    Manager = "manager",
-    Tenant = "tenant"
+    Manager = "MANAGER",
+    Tenant = "TENANT"
 }

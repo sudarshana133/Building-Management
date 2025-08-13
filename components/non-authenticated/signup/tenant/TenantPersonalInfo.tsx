@@ -40,7 +40,7 @@ const TenantPersonalInfo = ({
     contactNum: tenantUserDetails?.contactNum || "",
     password: "",
     confirmPassword: "",
-    gender: tenantUserDetails?.gender || Gender.Male,
+    gender: Gender.Male,
   });
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [showDatePicker, setShowDatePicker] = useState(false);
@@ -84,11 +84,11 @@ const TenantPersonalInfo = ({
         : UserContactInfo;
       schema.parse(userDetails);
       setErrors({});
+
       if (isPasswordFieldToBeShown) {
-        const signupRes: SignUpPayload = await handleSignup(
-          userDetails,
-          Role.Tenant
-        );
+        const { confirmPassword, ...data } = userDetails;
+        const signupRes: SignUpPayload = await handleSignup(data, Role.Tenant);
+        console.log(signupRes);
         const { accessToken, refreshToken } = signupRes.data;
         await AsyncStorage.multiSet([
           ["@accessToken", accessToken],

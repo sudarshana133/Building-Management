@@ -1,4 +1,4 @@
-import { theme } from "@/app/(authenticated)/tenant/(tabs)/_layout";
+import { theme } from "@/app/_layout";
 import { MaterialIcons } from "@expo/vector-icons";
 import React from "react";
 import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
@@ -162,7 +162,7 @@ const styles = StyleSheet.create({
     backgroundColor: "white",
     borderRadius: scale(12),
     elevation: 2,
-    marginBottom: scale(20)
+    marginBottom: scale(20),
   },
   cardContent: {
     padding: scale(20),

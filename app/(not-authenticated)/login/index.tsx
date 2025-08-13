@@ -1,6 +1,7 @@
 import { handleLoginWithEmail } from "@/api/auth/index";
 import { LoginPayload } from "@/api/auth/types";
 import { User } from "@/schemas/validation";
+import { Role } from "@/types/shared/userInfo";
 import { Ionicons, SimpleLineIcons } from "@expo/vector-icons";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { Link, useRouter } from "expo-router";
@@ -22,9 +23,7 @@ import { scale } from "react-native-size-matters";
 import { z } from "zod";
 
 const Login = () => {
-  const [tenantOrManager, setTenantOrManager] = useState<"manager" | "tenant">(
-    "tenant"
-  );
+  const [tenantOrManager, setTenantOrManager] = useState<Role>(Role.Tenant);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [phone, setPhone] = useState("");
@@ -47,7 +46,8 @@ const Login = () => {
 
       const loginRes: LoginPayload = await handleLoginWithEmail(
         parsed.email,
-        parsed.password
+        parsed.password,
+        tenantOrManager
       );
       const { accessToken, refreshToken } = loginRes.data;
 
@@ -55,10 +55,10 @@ const Login = () => {
         ["@accessToken", accessToken],
         ["@refreshToken", refreshToken],
       ]);
-      if (tenantOrManager === "manager") {
+      if (tenantOrManager === Role.Manager) {
         router.push("/(authenticated)/manager");
       } else {
-        router.push("/(authenticated)/tenant");
+        router.push("/(authenticated)/tenant/index");
       }
     } catch (error) {
       if (error instanceof z.ZodError) {
@@ -131,14 +131,16 @@ const Login = () => {
                 <TouchableOpacity
                   style={[
                     styles.userTypeButton,
-                    tenantOrManager === "tenant" && styles.userTypeButtonActive,
+                    tenantOrManager === Role.Tenant &&
+                      styles.userTypeButtonActive,
                   ]}
-                  onPress={() => setTenantOrManager("tenant")}
+                  onPress={() => setTenantOrManager(Role.Tenant)}
                 >
                   <Text
                     style={[
                       styles.userTypeText,
-                      tenantOrManager === "tenant" && styles.userTypeTextActive,
+                      tenantOrManager === Role.Tenant &&
+                        styles.userTypeTextActive,
                     ]}
                   >
                     Tenant
@@ -147,15 +149,15 @@ const Login = () => {
                 <TouchableOpacity
                   style={[
                     styles.userTypeButton,
-                    tenantOrManager === "manager" &&
+                    tenantOrManager === Role.Manager &&
                       styles.userTypeButtonActive,
                   ]}
-                  onPress={() => setTenantOrManager("manager")}
+                  onPress={() => setTenantOrManager(Role.Manager)}
                 >
                   <Text
                     style={[
                       styles.userTypeText,
-                      tenantOrManager === "manager" &&
+                      tenantOrManager === Role.Manager &&
                         styles.userTypeTextActive,
                     ]}
                   >
@@ -375,7 +377,7 @@ const Login = () => {
                 </Text>
                 <Link
                   href={
-                    tenantOrManager === "tenant"
+                    tenantOrManager === Role.Tenant
                       ? "/(not-authenticated)/signup/tenant"
                       : "/(not-authenticated)/signup/manager"
                   }
