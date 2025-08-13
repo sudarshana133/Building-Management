@@ -1,5 +1,6 @@
+import { router } from "expo-router";
 import React from "react";
-import { StyleSheet, View } from "react-native";
+import { Pressable, StyleSheet, View } from "react-native";
 import { Avatar, Badge, IconButton, Text } from "react-native-paper";
 import { scale, verticalScale } from "react-native-size-matters";
 
@@ -38,7 +39,12 @@ export default function Welcome({
       </View>
 
       {isNotificationIconRequired && (
-        <View style={styles.notificationContainer}>
+        <Pressable
+          style={styles.notificationContainer}
+          onPress={() => {
+            router.push("/(authenticated)/tenant/notifications");
+          }}
+        >
           <IconButton
             icon="bell"
             size={scale(24)}
@@ -49,7 +55,7 @@ export default function Welcome({
           {notifications > 0 && (
             <Badge style={styles.badge}>{notifications}</Badge>
           )}
-        </View>
+        </Pressable>
       )}
     </View>
   );

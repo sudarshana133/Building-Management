@@ -1,12 +1,13 @@
+import { theme } from "@/app/_layout";
 import RentCard, {
   PayStatus,
 } from "@/components/authenticated/tenant/RentCard";
+import EmptyStateScreen from "@/components/ui/EmptyStateScreen";
 import { MaterialIcons } from "@expo/vector-icons";
 import { useMemo, useState } from "react";
 import { ScrollView, StyleSheet, Text, View } from "react-native";
 import { Button, Card, Chip, Searchbar } from "react-native-paper";
 import { moderateScale, scale, verticalScale } from "react-native-size-matters";
-import { theme } from "../(tabs)/_layout";
 
 interface RentItem {
   id: string;
@@ -114,104 +115,122 @@ const RentPayment = () => {
 
   return (
     <View style={styles.container}>
-      {/* Summary Card */}
-      <Card style={styles.summaryCard}>
-        <Card.Content style={styles.summaryContent}>
-          <View style={styles.summaryHeader}>
-            <Text style={styles.summaryTitle}>Total Pending Rent</Text>
-            <View style={styles.monthSelector}>
-              <Text style={styles.monthText}>This Month</Text>
-              <MaterialIcons
-                name="keyboard-arrow-down"
-                size={scale(20)}
-                color={theme.colors.primary}
-              />
-            </View>
+      {rentItems.length > 0 ? (
+        <>
+          {/* Summary Card */}
+          <Card style={styles.summaryCard}>
+            <Card.Content style={styles.summaryContent}>
+              <View style={styles.summaryHeader}>
+                <Text style={styles.summaryTitle}>Total Pending Rent</Text>
+                <View style={styles.monthSelector}>
+                  <Text style={styles.monthText}>This Month</Text>
+                  <MaterialIcons
+                    name="keyboard-arrow-down"
+                    size={scale(20)}
+                    color={theme.colors.primary}
+                  />
+                </View>
+              </View>
+
+              <Text style={styles.summaryAmount}>
+                ${totalPendingRent.toLocaleString()}
+              </Text>
+              <Text style={styles.summaryDue}>Due: Jan 1, 2025</Text>
+
+              <View style={styles.summaryButtons}>
+                <Button
+                  mode="outlined"
+                  style={styles.setupButton}
+                  labelStyle={styles.setupButtonText}
+                  onPress={() => {}}
+                >
+                  Setup AutoPay
+                </Button>
+                <Button
+                  mode="contained"
+                  style={styles.payNowButton}
+                  labelStyle={styles.payNowButtonText}
+                  onPress={() => {}}
+                >
+                  Pay Now
+                </Button>
+              </View>
+            </Card.Content>
+          </Card>
+
+          {/* Filter Chips */}
+          <View style={styles.filterContainer}>
+            {filterOptions.map((filter) => (
+              <Chip
+                key={filter}
+                style={[styles.filterChip, getChipStyle(filter)]}
+                textStyle={[styles.filterChipText, getChipTextStyle(filter)]}
+                onPress={() => setActiveFilter(filter)}
+                rippleColor={"transparent"}
+              >
+                {filter}
+              </Chip>
+            ))}
           </View>
 
-          <Text style={styles.summaryAmount}>
-            ${totalPendingRent.toLocaleString()}
-          </Text>
-          <Text style={styles.summaryDue}>Due: Jan 1, 2025</Text>
-
-          <View style={styles.summaryButtons}>
-            <Button
-              mode="outlined"
-              style={styles.setupButton}
-              labelStyle={styles.setupButtonText}
-              onPress={() => {}}
-            >
-              Setup AutoPay
-            </Button>
-            <Button
-              mode="contained"
-              style={styles.payNowButton}
-              labelStyle={styles.payNowButtonText}
-              onPress={() => {}}
-            >
-              Pay Now
-            </Button>
-          </View>
-        </Card.Content>
-      </Card>
-
-      {/* Filter Chips */}
-      <View style={styles.filterContainer}>
-        {filterOptions.map((filter) => (
-          <Chip
-            key={filter}
-            style={[styles.filterChip, getChipStyle(filter)]}
-            textStyle={[styles.filterChipText, getChipTextStyle(filter)]}
-            onPress={() => setActiveFilter(filter)}
-            rippleColor={"transparent"}
-          >
-            {filter}
-          </Chip>
-        ))}
-      </View>
-
-      {/* Search Bar */}
-      <View style={styles.searchContainer}>
-        <Searchbar
-          placeholder="Search Rent Payment"
-          onChangeText={setSearchQuery}
-          value={searchQuery}
-          style={styles.searchBar}
-          inputStyle={styles.searchInput}
-          iconColor="#666"
-          placeholderTextColor="#999"
-          right={() => (
-            <MaterialIcons
-              name="calendar-today"
-              size={scale(20)}
-              color={theme.colors.primary}
-              style={styles.calendarIcon}
+          {/* Search Bar */}
+          <View style={styles.searchContainer}>
+            <Searchbar
+              placeholder="Search Rent Payment"
+              onChangeText={setSearchQuery}
+              value={searchQuery}
+              style={styles.searchBar}
+              inputStyle={styles.searchInput}
+              iconColor="#666"
+              placeholderTextColor="#999"
+              right={() => (
+                <MaterialIcons
+                  name="calendar-today"
+                  size={scale(20)}
+                  color={theme.colors.primary}
+                  style={styles.calendarIcon}
+                />
+              )}
             />
-          )}
-        />
-      </View>
-
-      {/* Rent Cards */}
-      <ScrollView
-        style={styles.scrollView}
-        showsVerticalScrollIndicator={false}
-      >
-        {filteredRentItems.map((item) => (
-          <RentCard
-            key={item.id}
-            propertyName={item.propertyName}
-            unitId={item.unitId}
-            status={item.status}
-            amount={item.amount}
-            dueDate={item.dueDate}
-          />
-        ))}
-        {filteredRentItems.length === 0 && (
-          <View style={styles.emptyState}>
-            <Text style={styles.emptyText}>No rent payments found</Text>
           </View>
-        )}
-      </ScrollView>
+
+          {/* Rent Cards */}
+          <ScrollView
+            style={styles.scrollView}
+            showsVerticalScrollIndicator={false}
+          >
+            {filteredRentItems.map((item) => (
+              <RentCard
+                key={item.id}
+                propertyName={item.propertyName}
+                unitId={item.unitId}
+                status={item.status}
+                amount={item.amount}
+                dueDate={item.dueDate}
+              />
+            ))}
+            {filteredRentItems.length === 0 && (
+              <View style={styles.emptyState}>
+                <Text style={styles.emptyText}>No rent payments found</Text>
+              </View>
+            )}
+          </ScrollView>
+        </>
+      ) : (
+        <View
+          style={{
+            flex: 1,
+            justifyContent: "center",
+            alignItems: "center",
+          }}
+        >
+          <EmptyStateScreen
+            image={require("@/assets/images/tenant/NoRentPayment.png")}
+            title="No Payment Records Found"
+            subtitle="You haven't made any rent payments yet. Start by making your first payment."
+          />
+        </View>
+      )}
     </View>
   );
 };

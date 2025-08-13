@@ -6,9 +6,9 @@ import {
   MaterialCommunityIcons,
   MaterialIcons,
 } from "@expo/vector-icons";
+import AsyncStorage from "@react-native-async-storage/async-storage";
 import { Route, router } from "expo-router";
 import React, { JSX } from "react";
-import { Alert } from "react-native";
 
 export interface ProfileItem {
   icon: JSX.Element;
@@ -30,20 +30,10 @@ const handleNavigation = (route: string) => {
   router.push(route as Route);
 };
 
-const showDialog = (config: any) => {
-  Alert.alert(config.title, config.message, [
-    {
-      text: config.cancelText || "Cancel",
-      style: "cancel",
-    },
-    {
-      text: config.confirmText || "OK",
-      onPress: config.onConfirm || (() => {}),
-    },
-  ]);
-};
-
-export const profileItems: ProfileItem[] = [
+// Updated to work with custom modal
+export const createProfileItems = (
+  showCustomModal: (config: any) => void
+): ProfileItem[] => [
   {
     icon: <AntDesign name="contacts" size={24} color="black" />,
     title: "Contact Information",
@@ -56,7 +46,7 @@ export const profileItems: ProfileItem[] = [
     title: "Change Password",
     type: "navigation",
     route: "ChangePassword",
-    onClick: () => handleNavigation("ChangePassword"),
+    onClick: () => handleNavigation("/(authenticated)/tenant/changePassword"),
   },
   {
     icon: <Ionicons name="notifications-outline" size={24} color="black" />,
@@ -101,16 +91,18 @@ export const profileItems: ProfileItem[] = [
       title: "Logout",
       message: "Are you sure you want to Logout From this Account?",
       confirmText: "Logout",
-      onConfirm: () => {
-        console.log("Logging out");
-      },
+      cancelText: "Cancel",
     },
     onClick: () => {
-      showDialog({
+      showCustomModal({
         title: "Logout",
-        message: "Are you sure you want to Logout From this Account?",
+        description: "Are you sure you want to Logout From this Account?",
         confirmText: "Logout",
-        onConfirm: () => console.log("Opening terms and conditions"),
+        cancelText: "Cancel",
+        onConfirm: async () => {
+          await AsyncStorage.multiRemove(["@accessToken", "@refreshToken"]);
+          router.push("/(not-authenticated)/login");
+        },
       });
     },
   },

@@ -1,5 +1,5 @@
+import { theme } from "@/app/_layout";
 import { Stack } from "expo-router";
-import { theme } from "./(tabs)/_layout";
 const TenantLayout = () => {
   return (
     <Stack
@@ -49,6 +49,18 @@ const TenantLayout = () => {
       <Stack.Screen
         name="rent/index"
         options={{ headerTitle: "Rent Payment" }}
+      />
+      <Stack.Screen
+        name="notifications/index"
+        options={{ headerTitle: "Notifications" }}
+      />
+      <Stack.Screen
+        name="termsAndConditions/index"
+        options={{ headerTitle: "Terms & Conditions" }}
+      />
+      <Stack.Screen
+        name="changePassword/index"
+        options={{ headerShown: false }}
       />
     </Stack>
   );

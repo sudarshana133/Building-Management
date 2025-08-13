@@ -1,11 +1,12 @@
+import { theme } from "@/app/_layout";
 import MaintenanceCard from "@/components/authenticated/tenant/MaintenanceCard";
+import EmptyStateScreen from "@/components/ui/EmptyStateScreen";
 import { maintenanceData } from "@/dummy/maintenance";
 import React, { useState } from "react";
 import { FlatList, StyleSheet, View } from "react-native";
 
 import { Chip, Searchbar, Surface, Text } from "react-native-paper";
 import { moderateScale, scale, verticalScale } from "react-native-size-matters";
-import { theme } from "./_layout";
 
 interface MaintenanceRequest {
   id: string;
@@ -57,64 +58,82 @@ const Maintenance = () => {
 
   return (
     <View style={styles.container}>
-      {/* Stats Section */}
-      <View style={styles.statsContainer}>
-        <View style={styles.statsRow}>
-          {renderStatsCard(
-            "Open",
-            stats.openRequests,
-            "Open Maintenance Request"
-          )}
-          {renderStatsCard("In Progress", stats.inProgress, "In Progress")}
+      {maintenanceRequests.length > 0 ? (
+        <>
+          {/* Stats Section */}
+          <View style={styles.statsContainer}>
+            <View style={styles.statsRow}>
+              {renderStatsCard(
+                "Open",
+                stats.openRequests,
+                "Open Maintenance Request"
+              )}
+              {renderStatsCard("In Progress", stats.inProgress, "In Progress")}
+            </View>
+            <View style={styles.statsRow}>
+              {renderStatsCard("Submitted", stats.submitted, "Submitted")}
+              {renderStatsCard("Resolved", stats.resolved, "Resolved")}
+            </View>
+          </View>
+
+          {/* Filter Chips */}
+          <View style={styles.filtersContent}>
+            {categories.map((category: string) => (
+              <Chip
+                key={category}
+                mode={selectedFilter === category ? "flat" : "outlined"}
+                onPress={() => setSelectedFilter(category)}
+                style={[
+                  styles.filterChip,
+                  selectedFilter === category && styles.selectedChip,
+                ]}
+                textStyle={[
+                  styles.chipText,
+                  selectedFilter === category && styles.selectedChipText,
+                ]}
+              >
+                {category}
+              </Chip>
+            ))}
+          </View>
+
+          {/* Search Bar */}
+          <View style={styles.searchContainer}>
+            <Searchbar
+              placeholder="Search Maintenance"
+              onChangeText={setSearchQuery}
+              value={searchQuery}
+              style={styles.searchBar}
+              inputStyle={styles.searchInput}
+              iconColor={theme.colors.primary}
+              elevation={5}
+            />
+          </View>
+
+          {/* Maintenance Cards List */}
+          <FlatList
+            data={filteredRequests}
+            renderItem={renderMaintenanceCard}
+            keyExtractor={(item) => item.id}
+            showsVerticalScrollIndicator={false}
+            contentContainerStyle={styles.listContainer}
+          />
+        </>
+      ) : (
+        <View
+          style={{
+            flex: 1,
+            justifyContent: "center",
+            alignItems: "center",
+          }}
+        >
+          <EmptyStateScreen
+            image={require("@/assets/images/tenant/NoRentPayment.png")}
+            title="No maintenance Requests"
+            subtitle="All good for now! Create a new request if something needs attention."
+          />
         </View>
-        <View style={styles.statsRow}>
-          {renderStatsCard("Submitted", stats.submitted, "Submitted")}
-          {renderStatsCard("Resolved", stats.resolved, "Resolved")}
-        </View>
-      </View>
-
-      {/* Filter Chips */}
-      <View style={styles.filtersContent}>
-        {categories.map((category: string) => (
-          <Chip
-            key={category}
-            mode={selectedFilter === category ? "flat" : "outlined"}
-            onPress={() => setSelectedFilter(category)}
-            style={[
-              styles.filterChip,
-              selectedFilter === category && styles.selectedChip,
-            ]}
-            textStyle={[
-              styles.chipText,
-              selectedFilter === category && styles.selectedChipText,
-            ]}
-          >
-            {category}
-          </Chip>
-        ))}
-      </View>
-
-      {/* Search Bar */}
-      <View style={styles.searchContainer}>
-        <Searchbar
-          placeholder="Search Maintenance"
-          onChangeText={setSearchQuery}
-          value={searchQuery}
-          style={styles.searchBar}
-          inputStyle={styles.searchInput}
-          iconColor={theme.colors.primary}
-          elevation={5}
-        />
-      </View>
-
-      {/* Maintenance Cards List */}
-      <FlatList
-        data={filteredRequests}
-        renderItem={renderMaintenanceCard}
-        keyExtractor={(item) => item.id}
-        showsVerticalScrollIndicator={false}
-        contentContainerStyle={styles.listContainer}
-      />
+      )}
     </View>
   );
 };
