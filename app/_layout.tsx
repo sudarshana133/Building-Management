@@ -1,4 +1,5 @@
 import EmptyStateScreen from "@/components/ui/EmptyStateScreen";
+import { theme } from "@/styles/theme";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import NetInfo from "@react-native-community/netinfo";
 import { Stack } from "expo-router";
@@ -6,21 +7,7 @@ import { StatusBar } from "expo-status-bar";
 import { useEffect, useState } from "react";
 import { ActivityIndicator, View } from "react-native";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
-import {
-  MD3LightTheme as DefaultTheme,
-  PaperProvider,
-} from "react-native-paper";
-
-export const theme = {
-  ...DefaultTheme,
-  colors: {
-    ...DefaultTheme.colors,
-    primary: "#2F61D5",
-    background: "#F6F6F9",
-    surface: "#FFFFFF",
-    onSurface: "#1A1A3C",
-  },
-};
+import { PaperProvider } from "react-native-paper";
 
 export default function RootLayout() {
   const [status, setStatus] = useState<{
@@ -112,7 +99,7 @@ export default function RootLayout() {
           <StatusBar style="dark" />
           {status.isIntroShown ? (
             <Stack screenOptions={{ headerShown: false }}>
-              {status.isLoggedIn ? (
+              {!status.isLoggedIn ? (
                 <Stack.Screen name="(authenticated)/index" />
               ) : (
                 <Stack.Screen name="(not-authenticated)" />

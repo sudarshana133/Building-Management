@@ -1,6 +1,6 @@
+import LeaseOverview from "@/components/authenticated/shared/LeaseOverview";
 import Welcome from "@/components/authenticated/shared/Welcome";
 import DueDateCard from "@/components/authenticated/tenant/DueDateCard";
-import LeaseOverview from "@/components/authenticated/tenant/LeaseOverview";
 import LeaseSummary from "@/components/authenticated/tenant/LeaseSummary";
 import MaintenanceCard from "@/components/authenticated/tenant/MaintenanceCard";
 import RentSummary from "@/components/authenticated/tenant/RentSummary";

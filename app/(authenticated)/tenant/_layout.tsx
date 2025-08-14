@@ -1,4 +1,4 @@
-import { theme } from "@/app/_layout";
+import { theme } from "@/styles/theme";
 import { Stack } from "expo-router";
 const TenantLayout = () => {
   return (

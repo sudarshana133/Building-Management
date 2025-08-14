@@ -1,7 +1,7 @@
-import { theme } from "@/app/_layout";
 import MaintenanceCard from "@/components/authenticated/tenant/MaintenanceCard";
 import EmptyStateScreen from "@/components/ui/EmptyStateScreen";
 import { maintenanceData } from "@/dummy/maintenance";
+import { theme } from "@/styles/theme";
 import React, { useState } from "react";
 import { FlatList, StyleSheet, View } from "react-native";
 

@@ -1,6 +1,6 @@
-import { theme } from "@/app/_layout";
 import { passwordUpdateFields } from "@/constants/tenant/PasswordUpdateItems";
 import { PasswordUpdateInfo } from "@/schemas/validation";
+import { theme } from "@/styles/theme";
 import { PasswordUpdateField } from "@/types/passwordUpdate";
 import { FieldType } from "@/types/shared/userInfo";
 import { useState } from "react";

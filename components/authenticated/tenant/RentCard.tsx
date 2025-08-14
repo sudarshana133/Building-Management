@@ -1,4 +1,4 @@
-import { theme } from "@/app/_layout";
+import { theme } from "@/styles/theme";
 import { MaterialIcons } from "@expo/vector-icons";
 import React from "react";
 import { StyleSheet, Text, TouchableOpacity, View } from "react-native";

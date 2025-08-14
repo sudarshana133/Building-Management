@@ -1,4 +1,4 @@
-import { theme } from "@/app/_layout";
+import { theme } from "@/styles/theme";
 import React from "react";
 import { Image, StyleSheet, View } from "react-native";
 import { Button, Text } from "react-native-paper";

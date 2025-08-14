@@ -1,4 +1,4 @@
-import { theme } from "@/app/_layout";
+import { theme } from "@/styles/theme";
 import { Ionicons, Octicons } from "@expo/vector-icons";
 import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { GestureHandlerRootView } from "react-native-gesture-handler";

@@ -1,5 +1,6 @@
-import LeaseOverview from "@/components/authenticated/tenant/LeaseOverview";
+import LeaseOverview from "@/components/authenticated/shared/LeaseOverview";
 import EmptyStateScreen from "@/components/ui/EmptyStateScreen";
+import { Lease } from "@/types/shared/lease";
 import { Ionicons } from "@expo/vector-icons";
 import { router } from "expo-router";
 import { useEffect, useState } from "react";
@@ -8,17 +9,7 @@ import { TextInput } from "react-native-paper";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { moderateScale, scale, verticalScale } from "react-native-size-matters";
 
-interface Lease {
-  id: string;
-  address: string;
-  landlord: string;
-  leaseTerm: string;
-  duration: string;
-  rent: string;
-  lateCharges: string;
-}
-
-const Lease = () => {
+const Leases = () => {
   const [search, setSearch] = useState("");
   const [leases, setLeases] = useState<Lease[]>([]);
   const leaseDetails = {
@@ -132,7 +123,7 @@ const Lease = () => {
   );
 };
 
-export default Lease;
+export default Leases;
 
 const styles = StyleSheet.create({
   safe: {

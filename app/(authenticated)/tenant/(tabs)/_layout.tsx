@@ -1,4 +1,4 @@
-import { theme } from "@/app/_layout";
+import { theme } from "@/styles/theme";
 import { AntDesign, Ionicons } from "@expo/vector-icons";
 import FontAwesome from "@expo/vector-icons/FontAwesome";
 import { Tabs, useRouter } from "expo-router";

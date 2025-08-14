@@ -1,8 +1,8 @@
-import { theme } from "@/app/_layout";
 import RentCard, {
   PayStatus,
 } from "@/components/authenticated/tenant/RentCard";
 import EmptyStateScreen from "@/components/ui/EmptyStateScreen";
+import { theme } from "@/styles/theme";
 import { MaterialIcons } from "@expo/vector-icons";
 import { useMemo, useState } from "react";
 import { ScrollView, StyleSheet, Text, View } from "react-native";
