@@ -1,5 +1,7 @@
+import { Role } from "@/types/shared/userInfo"; // Adjust import path as needed
 import { Ionicons } from "@expo/vector-icons";
-import { useRouter } from "expo-router";
+import AsyncStorage from "@react-native-async-storage/async-storage";
+import { useLocalSearchParams, useRouter } from "expo-router";
 import { useEffect, useRef, useState } from "react";
 import {
   StyleSheet,
@@ -14,9 +16,13 @@ import { scale } from "react-native-size-matters";
 
 const OTP = () => {
   const router = useRouter();
+  const { phoneNumber, userType, countryCode, phoneOnly } = useLocalSearchParams();
+  
   const [otp, setOtp] = useState(["", "", "", "", "", ""]);
   const [timer, setTimer] = useState(28); // 28 seconds as shown in image
   const [canResend, setCanResend] = useState(false);
+  const [isVerifying, setIsVerifying] = useState(false);
+  const [isResending, setIsResending] = useState(false);
   const inputRefs = useRef([]);
 
   // Timer countdown effect
@@ -57,22 +63,73 @@ const OTP = () => {
   const isOtpComplete = otp.every((digit) => digit !== "");
 
   // Handle verify OTP
-  const handleVerifyOtp = () => {
-    if (isOtpComplete) {
+  const handleVerifyOtp = async () => {
+    if (!isOtpComplete) return;
+    
+    setIsVerifying(true);
+    try {
       const otpCode = otp.join("");
-      console.log("OTP Verified:", otpCode);
-      // Handle OTP verification logic here
+      console.log("Verifying OTP:", otpCode, "for phone:", phoneNumber);
+      
+      // TODO: Call your API to verify OTP and get tokens
+      // const loginRes = await verifyOtpAndLogin(phoneNumber, otpCode, userType);
+      // const { accessToken, refreshToken } = loginRes.data;
+
+      // Simulate API call for demonstration
+      await new Promise(resolve => setTimeout(resolve, 1500));
+      
+      // Mock tokens for demonstration (replace with actual API response)
+      const mockTokens = {
+        accessToken: "mock_access_token_" + Date.now(),
+        refreshToken: "mock_refresh_token_" + Date.now()
+      };
+
+      await AsyncStorage.multiSet([
+        ["@accessToken", mockTokens.accessToken],
+        ["@refreshToken", mockTokens.refreshToken],
+      ]);
+
+      // Navigate based on user type
+      if (userType === Role.Manager) {
+        router.replace("/(authenticated)/manager");
+      } else {
+        router.replace("/(authenticated)/tenant/index");
+      }
+    } catch (error) {
+      console.error("OTP verification failed:", error);
+      // You might want to show an error message to the user
+      alert("OTP verification failed. Please try again.");
+      // Clear OTP inputs on error
+      setOtp(["", "", "", "", "", ""]);
+      inputRefs.current[0]?.focus();
+    } finally {
+      setIsVerifying(false);
     }
   };
 
   // Handle resend OTP
-  const handleResendOtp = () => {
-    if (canResend) {
+  const handleResendOtp = async () => {
+    if (!canResend || isResending) return;
+    
+    setIsResending(true);
+    try {
+      // TODO: Call your API to resend OTP
+      // await sendOtpToPhone(phoneNumber);
+      console.log("Resending OTP to:", phoneNumber);
+      
+      // Simulate API call
+      await new Promise(resolve => setTimeout(resolve, 1000));
+      
       setTimer(28);
       setCanResend(false);
       setOtp(["", "", "", "", "", ""]);
       inputRefs.current[0]?.focus();
-      console.log("OTP Resent");
+      console.log("OTP Resent successfully");
+    } catch (error) {
+      console.error("Failed to resend OTP:", error);
+      alert("Failed to resend OTP. Please try again.");
+    } finally {
+      setIsResending(false);
     }
   };
 
@@ -81,6 +138,28 @@ const OTP = () => {
     const mins = Math.floor(seconds / 60);
     const secs = seconds % 60;
     return `${mins}:${secs.toString().padStart(2, "0")}`;
+  };
+
+  // Format phone number for display
+  const formatPhoneNumber = (phone) => {
+    if (!phone) return "252-547-0328"; // Fallback to your original hardcoded number
+    
+    const phoneStr = phone.toString();
+    
+    // Simple formatting based on common patterns
+    if (phoneStr.startsWith('+1') && phoneStr.length === 12) {
+      // US/Canada: +1 (555) 123-4567
+      return phoneStr.replace(/(\+1)(\d{3})(\d{3})(\d{4})/, "$1 ($2) $3-$4");
+    } else if (phoneStr.startsWith('+44') && phoneStr.length >= 12) {
+      // UK: +44 20 1234 5678
+      return phoneStr.replace(/(\+44)(\d{2})(\d{4})(\d{4})/, "$1 $2 $3 $4");
+    } else if (phoneStr.startsWith('+91') && phoneStr.length === 13) {
+      // India: +91 98765 43210
+      return phoneStr.replace(/(\+91)(\d{5})(\d{5})/, "$1 $2 $3");
+    }
+    
+    // Default formatting - just return as is
+    return phoneStr;
   };
 
   return (
@@ -103,7 +182,14 @@ const OTP = () => {
           <Text style={styles.subtitle}>
             Enter the code received on your phone
           </Text>
-          <Text style={styles.phoneNumber}>252-547-0328</Text>
+          <Text style={styles.phoneNumber}>
+            {formatPhoneNumber(phoneNumber)}
+          </Text>
+          {userType && (
+            <Text style={styles.userTypeText}>
+              Logging in as {userType === Role.Manager ? 'Manager' : 'Tenant'}
+            </Text>
+          )}
         </View>
 
         {/* OTP Input Section */}
@@ -121,6 +207,7 @@ const OTP = () => {
                 maxLength={1}
                 selectTextOnFocus
                 textAlign="center"
+                editable={!isVerifying}
               />
             ))}
           </View>
@@ -136,30 +223,34 @@ const OTP = () => {
           mode="contained"
           style={[
             styles.verifyButton,
-            !isOtpComplete && styles.verifyButtonDisabled,
+            (!isOtpComplete || isVerifying) && styles.verifyButtonDisabled,
           ]}
           labelStyle={[
             styles.verifyButtonText,
-            !isOtpComplete && styles.verifyButtonTextDisabled,
+            (!isOtpComplete || isVerifying) && styles.verifyButtonTextDisabled,
           ]}
-          buttonColor={isOtpComplete ? "#8B7ECC" : "#E0E0E0"}
-          disabled={!isOtpComplete}
+          buttonColor={isOtpComplete && !isVerifying ? "#8B7ECC" : "#E0E0E0"}
+          disabled={!isOtpComplete || isVerifying}
           onPress={handleVerifyOtp}
+          loading={isVerifying}
         >
-          Verify OTP
+          {isVerifying ? "Verifying..." : "Verify OTP"}
         </Button>
 
         {/* Resend Section */}
         <View style={styles.resendSection}>
           <Text style={styles.resendText}>Didn{`'`}t receive yet? </Text>
-          <TouchableOpacity onPress={handleResendOtp} disabled={!canResend}>
+          <TouchableOpacity 
+            onPress={handleResendOtp} 
+            disabled={!canResend || isResending}
+          >
             <Text
               style={[
                 styles.resendLink,
-                !canResend && styles.resendLinkDisabled,
+                (!canResend || isResending) && styles.resendLinkDisabled,
               ]}
             >
-              Resend OTP
+              {isResending ? "Resending..." : "Resend OTP"}
             </Text>
           </TouchableOpacity>
         </View>
@@ -214,6 +305,12 @@ const styles = StyleSheet.create({
     fontSize: scale(18),
     color: "#4A90E2",
     fontWeight: "600",
+    marginBottom: scale(4),
+  },
+  userTypeText: {
+    fontSize: scale(14),
+    color: "#7F8C8D",
+    fontStyle: "italic",
   },
   otpSection: {
     alignItems: "center",

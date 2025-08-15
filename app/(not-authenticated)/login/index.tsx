@@ -6,9 +6,11 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import { Link, useRouter } from "expo-router";
 import { useState } from "react";
 import {
+  FlatList,
   Image,
   Keyboard,
   KeyboardAvoidingView,
+  Modal,
   Platform,
   ScrollView,
   StyleSheet,
@@ -18,8 +20,27 @@ import {
   View,
 } from "react-native";
 import { Button, TextInput } from "react-native-paper";
-import { scale } from "react-native-size-matters";
+import { moderateScale, scale, verticalScale } from "react-native-size-matters";
 import { z } from "zod";
+
+// Country data for phone input
+const COUNTRIES = [
+  { name: 'United States', code: 'US', dialCode: '+1', flag: '🇺🇸' },
+  { name: 'United Kingdom', code: 'GB', dialCode: '+44', flag: '🇬🇧' },
+  { name: 'Canada', code: 'CA', dialCode: '+1', flag: '🇨🇦' },
+  { name: 'India', code: 'IN', dialCode: '+91', flag: '🇮🇳' },
+  { name: 'Australia', code: 'AU', dialCode: '+61', flag: '🇦🇺' },
+  { name: 'Germany', code: 'DE', dialCode: '+49', flag: '🇩🇪' },
+  { name: 'France', code: 'FR', dialCode: '+33', flag: '🇫🇷' },
+  { name: 'Japan', code: 'JP', dialCode: '+81', flag: '🇯🇵' },
+  { name: 'China', code: 'CN', dialCode: '+86', flag: '🇨🇳' },
+  { name: 'Brazil', code: 'BR', dialCode: '+55', flag: '🇧🇷' },
+  { name: 'Mexico', code: 'MX', dialCode: '+52', flag: '🇲🇽' },
+  { name: 'Russia', code: 'RU', dialCode: '+7', flag: '🇷🇺' },
+  { name: 'South Korea', code: 'KR', dialCode: '+82', flag: '🇰🇷' },
+  { name: 'Italy', code: 'IT', dialCode: '+39', flag: '🇮🇹' },
+  { name: 'Spain', code: 'ES', dialCode: '+34', flag: '🇪🇸' },
+].sort((a, b) => a.name.localeCompare(b.name));
 
 const Login = () => {
   const [tenantOrManager, setTenantOrManager] = useState<"manager" | "tenant">(
@@ -28,6 +49,8 @@ const Login = () => {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [phone, setPhone] = useState("");
+  const [selectedCountry, setSelectedCountry] = useState(COUNTRIES[0]); // Default to first country
+  const [isCountryModalVisible, setIsCountryModalVisible] = useState(false);
   const [isEmailOrPhone, setIsEmailOrPhone] = useState<"email" | "phone">(
     "email"
   );
@@ -82,8 +105,50 @@ const Login = () => {
       return;
     }
     setErrors({});
-    // TODO -> Implement OTP flow
+    
+    try {
+      // Combine country code with phone number
+      const fullPhoneNumber = selectedCountry.dialCode + phone;
+      
+      // TODO: Call your API to send OTP
+      console.log('Sending OTP to:', fullPhoneNumber);
+      console.log('Selected country:', selectedCountry);
+      
+      // Navigate to OTP screen with phone number and user type
+      router.push({
+        pathname: "./otp",
+        params: { 
+          phoneNumber: fullPhoneNumber,
+          userType: tenantOrManager,
+          countryCode: selectedCountry.dialCode,
+          phoneOnly: phone
+        }
+      });
+    } catch (error) {
+      console.error("Failed to send OTP:", error);
+      setErrors({ 
+        general: "Failed to send OTP. Please try again." 
+      });
+    }
   };
+
+  const handleCountrySelect = (country) => {
+    setSelectedCountry(country);
+    setIsCountryModalVisible(false);
+  };
+
+  const renderCountryItem = ({ item }) => (
+    <TouchableOpacity
+      style={styles.countryItem}
+      onPress={() => handleCountrySelect(item)}
+    >
+      <Text style={styles.countryFlag}>{item.flag}</Text>
+      <View style={styles.countryInfo}>
+        <Text style={styles.countryName}>{item.name}</Text>
+        <Text style={styles.countryDialCode}>{item.dialCode}</Text>
+      </View>
+    </TouchableOpacity>
+  );
 
   return (
     <KeyboardAvoidingView
@@ -291,45 +356,65 @@ const Login = () => {
                 </>
               ) : (
                 <>
-                  {/* Phone Input */}
-                  <TextInput
-                    value={phone}
-                    onChangeText={(text) => {
-                      setPhone(text);
-                      if (errors.phone) {
-                        setErrors((prev) => ({ ...prev, phone: undefined }));
-                      }
-                    }}
-                    label="Contact Number"
-                    mode="outlined"
-                    style={[
-                      styles.textInput,
-                      errors.phone && styles.errorInput,
-                    ]}
-                    outlineStyle={styles.inputOutline}
-                    keyboardType="phone-pad"
-                    autoComplete="tel"
-                    returnKeyType="done"
-                    onSubmitEditing={handlePhoneLogin}
-                    error={!!errors.phone}
-                    theme={{
-                      colors: {
-                        primary: "#4A90E2",
-                        outline: errors.phone ? "#FF4444" : "#E0E0E0",
-                        error: "#FF4444",
-                      },
-                    }}
-                  />
-                  {errors.phone && (
-                    <View style={styles.errorContainer}>
-                      <SimpleLineIcons
-                        name="exclamation"
-                        size={12}
-                        color="#FF4444"
+                  {/* Enhanced Phone Input with Country Code */}
+                  <View style={styles.phoneSection}>
+                    <Text style={styles.phoneLabel}>Contact Number</Text>
+                    <View style={styles.phoneInputContainer}>
+                      {/* Country Code Selector */}
+                      <TouchableOpacity
+                        style={[
+                          styles.countryCodeContainer,
+                          errors.phone && styles.errorInput
+                        ]}
+                        onPress={() => setIsCountryModalVisible(true)}
+                      >
+                        <Text style={styles.flagIcon}>{selectedCountry.flag}</Text>
+                        <Text style={styles.countryCode}>{selectedCountry.dialCode}</Text>
+                        <Ionicons name="chevron-down" size={16} color="#666" />
+                      </TouchableOpacity>
+
+                      {/* Phone Number Input */}
+                      <TextInput
+                        value={phone}
+                        onChangeText={(text) => {
+                          setPhone(text);
+                          if (errors.phone) {
+                            setErrors((prev) => ({ ...prev, phone: undefined }));
+                          }
+                        }}
+                        label=""
+                        mode="outlined"
+                        style={[
+                          styles.phoneInput,
+                          errors.phone && styles.errorInput,
+                        ]}
+                        outlineStyle={styles.inputOutline}
+                        keyboardType="phone-pad"
+                        autoComplete="tel"
+                        returnKeyType="done"
+                        onSubmitEditing={handlePhoneLogin}
+                        error={!!errors.phone}
+                        placeholder="Enter phone number"
+                        theme={{
+                          colors: {
+                            primary: "#4A90E2",
+                            outline: errors.phone ? "#FF4444" : "#E0E0E0",
+                            error: "#FF4444",
+                          },
+                        }}
                       />
-                      <Text style={styles.errorText}>{errors.phone}</Text>
                     </View>
-                  )}
+                    {errors.phone && (
+                      <View style={styles.errorContainer}>
+                        <SimpleLineIcons
+                          name="exclamation"
+                          size={12}
+                          color="#FF4444"
+                        />
+                        <Text style={styles.errorText}>{errors.phone}</Text>
+                      </View>
+                    )}
+                  </View>
 
                   {/* Switch to Email */}
                   <View style={styles.switchContainer}>
@@ -386,6 +471,38 @@ const Login = () => {
               </View>
             </View>
           </View>
+
+          {/* Country Selection Modal */}
+          <Modal
+            visible={isCountryModalVisible}
+            animationType="slide"
+            transparent={true}
+            onRequestClose={() => setIsCountryModalVisible(false)}
+          >
+            <View style={styles.modalOverlay}>
+              <View style={styles.modalContent}>
+                {/* Modal Header */}
+                <View style={styles.modalHeader}>
+                  <Text style={styles.modalTitle}>Select Country</Text>
+                  <TouchableOpacity
+                    onPress={() => setIsCountryModalVisible(false)}
+                    style={styles.closeButton}
+                  >
+                    <Ionicons name="close" size={24} color="#333" />
+                  </TouchableOpacity>
+                </View>
+
+                {/* Countries List */}
+                <FlatList
+                  data={COUNTRIES}
+                  renderItem={renderCountryItem}
+                  keyExtractor={(item) => item.code}
+                  showsVerticalScrollIndicator={false}
+                  style={styles.countriesList}
+                />
+              </View>
+            </View>
+          </Modal>
         </ScrollView>
       </TouchableWithoutFeedback>
     </KeyboardAvoidingView>
@@ -502,11 +619,20 @@ const styles = StyleSheet.create({
     borderColor: "#E0E0E0",
     borderRadius: scale(8),
   },
+  // Enhanced phone input styles
+  phoneSection: {
+    marginBottom: scale(16),
+  },
+  phoneLabel: {
+    fontSize: moderateScale(14),
+    fontWeight: '500',
+    color: '#344054',
+    marginBottom: verticalScale(8),
+  },
   phoneInputContainer: {
     flexDirection: "row",
     alignItems: "flex-end",
-    marginBottom: scale(16),
-    gap: scale(12),
+    gap: scale(8),
   },
   countryCodeContainer: {
     flexDirection: "row",
@@ -518,19 +644,78 @@ const styles = StyleSheet.create({
     paddingHorizontal: scale(12),
     paddingVertical: scale(16),
     gap: scale(8),
+    minWidth: scale(100),
   },
   flagIcon: {
-    width: scale(24),
-    height: scale(16),
-    borderRadius: 2,
+    fontSize: moderateScale(20),
   },
   countryCode: {
     fontSize: scale(16),
     fontWeight: "500",
     color: "#2C3E50",
+    flex: 1,
   },
   phoneInput: {
     flex: 1,
+    backgroundColor: "#FFFFFF",
+  },
+  // Modal styles
+  modalOverlay: {
+    flex: 1,
+    backgroundColor: 'rgba(0, 0, 0, 0.5)',
+    justifyContent: 'flex-end',
+  },
+  modalContent: {
+    backgroundColor: '#FFFFFF',
+    borderTopLeftRadius: moderateScale(20),
+    borderTopRightRadius: moderateScale(20),
+    maxHeight: '80%',
+    paddingBottom: verticalScale(20),
+  },
+  modalHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingHorizontal: scale(20),
+    paddingVertical: verticalScale(20),
+    borderBottomWidth: 1,
+    borderBottomColor: '#E0E0E0',
+  },
+  modalTitle: {
+    fontSize: moderateScale(18),
+    fontWeight: '600',
+    color: '#2C3E50',
+  },
+  closeButton: {
+    padding: scale(4),
+  },
+  countriesList: {
+    flex: 1,
+  },
+  countryItem: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingHorizontal: scale(20),
+    paddingVertical: verticalScale(12),
+    borderBottomWidth: 1,
+    borderBottomColor: '#F0F0F0',
+  },
+  countryFlag: {
+    fontSize: moderateScale(24),
+    marginRight: scale(12),
+  },
+  countryInfo: {
+    flex: 1,
+  },
+  countryName: {
+    fontSize: moderateScale(16),
+    fontWeight: '500',
+    color: '#2C3E50',
+    marginBottom: verticalScale(2),
+  },
+  countryDialCode: {
+    fontSize: moderateScale(14),
+    color: '#666',
   },
   switchContainer: {
     flexDirection: "row",
@@ -596,5 +781,6 @@ const styles = StyleSheet.create({
   },
   errorInput: {
     marginBottom: scale(8),
+    borderColor: "#FF4444",
   },
 });
