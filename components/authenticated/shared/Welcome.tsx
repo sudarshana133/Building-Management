@@ -1,5 +1,6 @@
+import { router } from "expo-router";
 import React from "react";
-import { StyleSheet, View } from "react-native";
+import { Pressable, StyleSheet, View } from "react-native";
 import { Avatar, Badge, IconButton, Text } from "react-native-paper";
 import { scale, verticalScale } from "react-native-size-matters";
 
@@ -8,6 +9,7 @@ interface WelcomeProps {
   email: string;
   notifications?: number;
   imageUrl?: string;
+  isNotificationIconRequired?: boolean;
 }
 
 export default function Welcome({
@@ -15,6 +17,7 @@ export default function Welcome({
   email,
   notifications = 0,
   imageUrl,
+  isNotificationIconRequired = true,
 }: WelcomeProps) {
   return (
     <View style={styles.container}>
@@ -35,18 +38,25 @@ export default function Welcome({
         </Text>
       </View>
 
-      <View style={styles.notificationContainer}>
-        <IconButton
-          icon="bell"
-          size={scale(24)}
-          iconColor="#2F61D5"
-          containerColor="#E4ECFF"
-          style={styles.bell}
-        />
-        {notifications > 0 && (
-          <Badge style={styles.badge}>{notifications}</Badge>
-        )}
-      </View>
+      {isNotificationIconRequired && (
+        <Pressable
+          style={styles.notificationContainer}
+          onPress={() => {
+            router.push("/(authenticated)/tenant/notifications");
+          }}
+        >
+          <IconButton
+            icon="bell"
+            size={scale(24)}
+            iconColor="#2F61D5"
+            containerColor="#E4ECFF"
+            style={styles.bell}
+          />
+          {notifications > 0 && (
+            <Badge style={styles.badge}>{notifications}</Badge>
+          )}
+        </Pressable>
+      )}
     </View>
   );
 }

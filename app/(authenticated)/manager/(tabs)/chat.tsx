@@ -1,10 +1,10 @@
 import { StyleSheet, Text, View } from "react-native";
-const UnitDetais = () => {
+const Chat = () => {
   return (
     <View>
-      <Text>UnitDetais</Text>
+      <Text>Chat</Text>
     </View>
   );
 };
-export default UnitDetais;
+export default Chat;
 const styles = StyleSheet.create({});

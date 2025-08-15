@@ -1,8 +1,13 @@
+import EmptyStateScreen from "@/components/ui/EmptyStateScreen";
+import { theme } from "@/styles/theme";
 import AsyncStorage from "@react-native-async-storage/async-storage";
+import NetInfo from "@react-native-community/netinfo";
 import { Stack } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { useEffect, useState } from "react";
 import { ActivityIndicator, View } from "react-native";
+import { GestureHandlerRootView } from "react-native-gesture-handler";
+import { PaperProvider } from "react-native-paper";
 
 export default function RootLayout() {
   const [status, setStatus] = useState<{
@@ -15,6 +20,17 @@ export default function RootLayout() {
     isLoggedIn: false,
   });
 
+  const [isConnected, setIsConnected] = useState<boolean | null>(null);
+
+  // Check network status
+  useEffect(() => {
+    const unsubscribe = NetInfo.addEventListener((state) => {
+      setIsConnected(state.isConnected);
+    });
+    return () => unsubscribe();
+  }, []);
+
+  // Check intro and auth status
   useEffect(() => {
     const checkIntroStatus = async () => {
       try {
@@ -36,34 +52,66 @@ export default function RootLayout() {
         });
       }
     };
-
     checkIntroStatus();
   }, []);
 
-  if (status.isLoading) {
+  const refreshConnection = async () => {
+    const state = await NetInfo.refresh();
+    setIsConnected(state.isConnected);
+    // Optionally, you could also show a brief loading indicator
+  };
+  // If not connected, render offline screen immediately
+  if (isConnected === false) {
+    return (
+      <PaperProvider theme={theme}>
+        <GestureHandlerRootView style={{ flex: 1, backgroundColor: "#F6F6F9" }}>
+          <StatusBar style="dark" />
+          <View
+            style={{ flex: 1, justifyContent: "center", alignItems: "center" }}
+          >
+            <EmptyStateScreen
+              image={require("@/assets/images/NoInternet.png")}
+              title="No Internet Found"
+              subtitle="Oh no! Lost Internet Please retry"
+              isButtonRequired={true}
+              onPress={refreshConnection}
+            />
+          </View>
+        </GestureHandlerRootView>
+      </PaperProvider>
+    );
+  }
+
+  // Show loading while data is loading and we don't have connectivity status yet
+  if (status.isLoading || isConnected === null) {
     return (
       <View style={{ flex: 1, justifyContent: "center", alignItems: "center" }}>
         <ActivityIndicator size="large" color="#4A90E2" />
       </View>
     );
   }
-  console.log(status);
+
+  // Main app content
   return (
     <>
-      <StatusBar style="dark" />
-      {status.isIntroShown ? (
-        <Stack screenOptions={{ headerShown: false }}>
-          {status.isLoggedIn ? (
-            <Stack.Screen name="(authenticated)/index" />
+      <PaperProvider theme={theme}>
+        <GestureHandlerRootView>
+          <StatusBar style="dark" />
+          {status.isIntroShown ? (
+            <Stack screenOptions={{ headerShown: false }}>
+              {!status.isLoggedIn ? (
+                <Stack.Screen name="(authenticated)/index" />
+              ) : (
+                <Stack.Screen name="(not-authenticated)" />
+              )}
+            </Stack>
           ) : (
-            <Stack.Screen name="(not-authenticated)" />
+            <Stack screenOptions={{ headerShown: false }}>
+              <Stack.Screen name="index" />
+            </Stack>
           )}
-        </Stack>
-      ) : (
-        <Stack screenOptions={{ headerShown: false }}>
-          <Stack.Screen name="index" />
-        </Stack>
-      )}
+        </GestureHandlerRootView>
+      </PaperProvider>
     </>
   );
 }

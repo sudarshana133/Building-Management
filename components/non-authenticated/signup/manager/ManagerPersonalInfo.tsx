@@ -1,9 +1,11 @@
+import { handleSignup } from "@/api/auth";
 import { managerFields } from "@/constants/manager/ManagerFields";
-import { ManagerPersonalInfo as ManagerInfo } from "@/schemas/validation";
-import { useManagerUserFormStore } from "@/store/managerUserProfileForm";
-import { Gender, ManagerFieldType, ManagerUserInfo } from "@/types/manager";
+import { UserPersonalInfo } from "@/schemas/validation";
+import { FieldType, Gender, Role, UserInfo } from "@/types/shared/userInfo";
 import DateTimePicker from "@react-native-community/datetimepicker";
+import { AxiosError } from "axios";
 import { BlurView } from "expo-blur";
+import { router } from "expo-router";
 import { useState } from "react";
 import {
   Dimensions,
@@ -19,28 +21,16 @@ import { moderateScale, scale, verticalScale } from "react-native-size-matters";
 import * as z from "zod";
 import ProfileSelectModal from "../../ProfileSelectModal";
 
-const ManagerPersonalInfo = ({
-  currentStep,
-  setCurrentStep,
-  totalSteps,
-}: {
-  currentStep: number;
-  setCurrentStep: React.Dispatch<React.SetStateAction<number>>;
-  totalSteps: number;
-}) => {
-  const {
-    userDetails: managerUserDetails,
-    setUserDetails: setManagerUserDetails,
-  } = useManagerUserFormStore();
-  const [userDetails, setUserDetails] = useState<ManagerUserInfo>({
-    firstName: managerUserDetails.firstName || "",
-    lastName: managerUserDetails.lastName || "",
-    email: managerUserDetails.email || "",
-    dob: managerUserDetails.dob || new Date(),
-    contactNum: managerUserDetails.contactNum || "",
-    password: managerUserDetails.password || "",
-    confirmPassword: managerUserDetails.confirmPassword || "",
-    gender: managerUserDetails.gender || Gender.Male,
+const ManagerPersonalInfo = () => {
+  const [userDetails, setUserDetails] = useState<UserInfo>({
+    firstName: "",
+    lastName: "",
+    email: "",
+    dob: new Date(),
+    contactNum: "",
+    password: "",
+    confirmPassword: "",
+    gender: Gender.Male,
   });
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [showDatePicker, setShowDatePicker] = useState(false);
@@ -56,7 +46,9 @@ const ManagerPersonalInfo = ({
     confirmPassword?: string;
     dob?: string;
     gender?: string;
+    general?: string;
   }>({});
+  const [isLoading, setIsLoading] = useState(false);
 
   const handleDateChange = (event: any, selectedDate?: Date) => {
     setShowDatePicker(false);
@@ -76,45 +68,38 @@ const ManagerPersonalInfo = ({
     }
   };
 
-  const handleNextPress = async () => {
-    if (currentStep < totalSteps) {
-      try {
-        const parsed = ManagerInfo.parse(userDetails);
-        const { confirmPassword, ...data } = parsed;
-        console.log("Valid data:", data);
-        setErrors({});
-        setManagerUserDetails(userDetails);
-        setCurrentStep(currentStep + 1);
-      } catch (error) {
-        if (error instanceof z.ZodError) {
-          const formatted = error.format();
-          setErrors({
-            firstName: formatted.firstName?._errors[0],
-            lastName: formatted.lastName?._errors[0],
-            email: formatted.email?._errors[0],
-            contactNum: formatted.contactNum?._errors[0],
-            password: formatted.password?._errors[0],
-            confirmPassword: formatted.confirmPassword?._errors[0],
-            dob: formatted.dob?._errors[0],
-            gender: formatted.gender?._errors[0],
-          });
-        } else {
-          console.error("Unexpected error:", error);
-        }
+  const handleSignupPress = async () => {
+    try {
+      setIsLoading(true);
+      const parsed = UserPersonalInfo.parse(userDetails);
+      const { confirmPassword, ...data } = parsed;
+      setErrors({});
+      await handleSignup(data, Role.Manager);
+      router.push("/(not-authenticated)/login");
+    } catch (error) {
+      console.log(error);
+      if (error instanceof z.ZodError) {
+        const formatted = error.format();
+        setErrors({
+          firstName: formatted.firstName?._errors[0],
+          lastName: formatted.lastName?._errors[0],
+          email: formatted.email?._errors[0],
+          contactNum: formatted.contactNum?._errors[0],
+          password: formatted.password?._errors[0],
+          confirmPassword: formatted.confirmPassword?._errors[0],
+          dob: formatted.dob?._errors[0],
+          gender: formatted.gender?._errors[0],
+        });
+      } else if (error instanceof AxiosError) {
+        setErrors({ general: error.message });
       }
+    } finally {
+      setIsLoading(false);
     }
   };
 
   return (
     <View style={styles.container}>
-      {/* Header Section */}
-      <View style={styles.headerSection}>
-        <Text style={styles.titleText}>Personal Information</Text>
-        <Text style={styles.subtitleText}>
-          Tell us about yourself to get started.
-        </Text>
-      </View>
-
       {/* Profile Image Section */}
       <View style={styles.profileSection}>
         <TouchableOpacity
@@ -138,7 +123,7 @@ const ManagerPersonalInfo = ({
       {/* Scrollable Form Fields */}
       <View style={styles.formContainer}>
         {managerFields.map((managerField, index) => {
-          if (managerField.type === ManagerFieldType.Text) {
+          if (managerField.type === FieldType.Text) {
             const isPassword = managerField.name
               .toLowerCase()
               .includes("password");
@@ -152,8 +137,7 @@ const ManagerPersonalInfo = ({
                 <TextInput
                   label={managerField.label}
                   value={String(
-                    userDetails[managerField.name as keyof ManagerUserInfo] ||
-                      ""
+                    userDetails[managerField.name as keyof UserInfo] || ""
                   )}
                   onChangeText={(text) => {
                     setUserDetails((prev) => ({
@@ -198,7 +182,7 @@ const ManagerPersonalInfo = ({
                 )}
               </View>
             );
-          } else if (managerField.type === ManagerFieldType.Date) {
+          } else if (managerField.type === FieldType.Date) {
             return (
               <View key={managerField.name} style={styles.inputContainer}>
                 <TouchableOpacity onPress={() => setShowDatePicker(true)}>
@@ -243,7 +227,7 @@ const ManagerPersonalInfo = ({
                 )}
               </View>
             );
-          } else if (managerField.type === ManagerFieldType.Radio) {
+          } else if (managerField.type === FieldType.Radio) {
             return (
               <View key={managerField.name} style={styles.inputContainer}>
                 <RadioButton.Group
@@ -273,18 +257,22 @@ const ManagerPersonalInfo = ({
           }
           return null;
         })}
+        {errors.general && (
+          <Text style={styles.errorText}>{errors.general}</Text>
+        )}
       </View>
-
       {/* Fixed Button at Bottom */}
       <View style={styles.buttonContainer}>
         <Button
           mode="contained"
           style={styles.button}
           labelStyle={styles.buttonLabel}
-          onPress={handleNextPress}
+          onPress={handleSignupPress}
           contentStyle={styles.buttonContent}
+          loading={isLoading}
+          disabled={isLoading}
         >
-          Next
+          Signup
         </Button>
       </View>
 
@@ -316,22 +304,6 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: "transparent",
-  },
-  headerSection: {
-    marginBottom: verticalScale(24),
-    alignItems: "flex-start",
-  },
-  titleText: {
-    fontSize: moderateScale(22),
-    fontWeight: "700",
-    color: "#1F2937",
-    marginBottom: verticalScale(8),
-  },
-  subtitleText: {
-    fontSize: moderateScale(16),
-    color: "#6B7280",
-    fontWeight: "400",
-    lineHeight: moderateScale(22),
   },
   profileSection: {
     alignItems: "center",
@@ -449,7 +421,7 @@ const styles = StyleSheet.create({
   errorText: {
     color: "#FF4444",
     fontSize: moderateScale(12),
-    marginTop: verticalScale(4),
+    marginVertical: verticalScale(4),
     marginLeft: scale(4),
   },
 });

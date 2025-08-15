@@ -1,7 +1,12 @@
-import { tenantFields } from "@/constants/tenant/TenantFields";
-import { TenantPersonlInfo } from "@/schemas/validation";
-import { Gender, TenantFieldType, TenantUserInfo } from "@/types/tenant";
+import { handleSignup } from "@/api/auth";
+import { SignUpPayload } from "@/api/auth/types";
+import { fields } from "@/constants/tenant/TenantFields";
+import { UserContactInfo, UserSignupInfo } from "@/schemas/validation";
+import { useUserFormStore } from "@/store/userProfileForm";
+import { FieldType, Gender, Role, UserInfo } from "@/types/shared/userInfo";
+import AsyncStorage from "@react-native-async-storage/async-storage";
 import DateTimePicker from "@react-native-community/datetimepicker";
+import { AxiosError } from "axios";
 import { BlurView } from "expo-blur";
 import { router } from "expo-router";
 import { useState } from "react";
@@ -19,13 +24,20 @@ import { moderateScale, scale, verticalScale } from "react-native-size-matters";
 import * as z from "zod";
 import ProfileSelectModal from "../../ProfileSelectModal";
 
-const TenantPersonalInfo = () => {
-  const [userDetails, setUserDetails] = useState<TenantUserInfo>({
-    firstName: "",
-    lastName: "",
-    email: "",
-    dob: new Date(),
-    contactNum: "",
+const TenantPersonalInfo = ({
+  isHeaderRequired,
+  isPasswordFieldToBeShown,
+}: {
+  isHeaderRequired?: boolean;
+  isPasswordFieldToBeShown?: boolean;
+}) => {
+  const { userDetails: tenantUserDetails } = useUserFormStore();
+  const [userDetails, setUserDetails] = useState<UserInfo>({
+    firstName: tenantUserDetails?.firstName || "",
+    lastName: tenantUserDetails?.lastName || "",
+    email: tenantUserDetails?.email || "",
+    dob: tenantUserDetails?.dob || new Date(),
+    contactNum: tenantUserDetails?.contactNum || "",
     password: "",
     confirmPassword: "",
     gender: Gender.Male,
@@ -44,6 +56,7 @@ const TenantPersonalInfo = () => {
     confirmPassword?: string;
     dob?: string;
     gender?: string;
+    general?: string;
   }>({});
 
   const handleDateChange = (event: any, selectedDate?: Date) => {
@@ -64,14 +77,28 @@ const TenantPersonalInfo = () => {
     }
   };
 
-  const handleNextPress = async () => {
+  const handlePress = async () => {
     try {
-      const parsed = TenantPersonlInfo.parse(userDetails);
-      const { confirmPassword, ...data } = parsed;
+      const schema = isPasswordFieldToBeShown
+        ? UserSignupInfo
+        : UserContactInfo;
+      schema.parse(userDetails);
       setErrors({});
-      console.log(data);
-      // TODO -> call the api with a handler and store the tokens
-      router.push("/(authenticated)/tenant/(tabs)");
+
+      if (isPasswordFieldToBeShown) {
+        const { confirmPassword, ...data } = userDetails;
+        const signupRes: SignUpPayload = await handleSignup(data, Role.Tenant);
+        console.log(signupRes);
+        const { accessToken, refreshToken } = signupRes.data;
+        await AsyncStorage.multiSet([
+          ["@accessToken", accessToken],
+          ["@refreshToken", refreshToken],
+        ]);
+        router.push("/(authenticated)/tenant/(tabs)");
+      } else {
+        // TODO -> call the edit user details api
+        console.log(userDetails);
+      }
     } catch (error) {
       if (error instanceof z.ZodError) {
         const formatted = error.format();
@@ -85,8 +112,8 @@ const TenantPersonalInfo = () => {
           dob: formatted.dob?._errors[0],
           gender: formatted.gender?._errors[0],
         });
-      } else {
-        console.error("Unexpected error:", error);
+      } else if (error instanceof AxiosError) {
+        setErrors({ general: error.message });
       }
     }
   };
@@ -94,12 +121,14 @@ const TenantPersonalInfo = () => {
   return (
     <View style={styles.container}>
       {/* Header Section */}
-      <View style={styles.headerSection}>
-        <Text style={styles.titleText}>Personal Information</Text>
-        <Text style={styles.subtitleText}>
-          Tell us about yourself to get started.
-        </Text>
-      </View>
+      {isHeaderRequired && (
+        <View style={styles.headerSection}>
+          <Text style={styles.titleText}>Personal Information</Text>
+          <Text style={styles.subtitleText}>
+            Tell us about yourself to get started.
+          </Text>
+        </View>
+      )}
 
       {/* Profile Image Section */}
       <View style={styles.profileSection}>
@@ -123,8 +152,8 @@ const TenantPersonalInfo = () => {
 
       {/* Scrollable Form Fields */}
       <View style={styles.formContainer}>
-        {tenantFields.map((tenantField, index) => {
-          if (tenantField.type === TenantFieldType.Text) {
+        {fields.map((tenantField, index) => {
+          if (tenantField.type === FieldType.Text) {
             const isPassword = tenantField.name
               .toLowerCase()
               .includes("password");
@@ -133,12 +162,16 @@ const TenantPersonalInfo = () => {
               ? isConfirmPasswordVisible
               : isPasswordVisible;
 
+            if (isPassword && !isPasswordFieldToBeShown) {
+              return null;
+            }
+
             return (
               <View key={tenantField.name} style={styles.inputContainer}>
                 <TextInput
                   label={tenantField.label}
                   value={String(
-                    userDetails[tenantField.name as keyof TenantUserInfo] || ""
+                    userDetails[tenantField.name as keyof UserInfo] || ""
                   )}
                   onChangeText={(text) => {
                     setUserDetails((prev) => ({
@@ -183,7 +216,7 @@ const TenantPersonalInfo = () => {
                 )}
               </View>
             );
-          } else if (tenantField.type === TenantFieldType.Date) {
+          } else if (tenantField.type === FieldType.Date) {
             return (
               <View key={tenantField.name} style={styles.inputContainer}>
                 <TouchableOpacity onPress={() => setShowDatePicker(true)}>
@@ -228,7 +261,7 @@ const TenantPersonalInfo = () => {
                 )}
               </View>
             );
-          } else if (tenantField.type === TenantFieldType.Radio) {
+          } else if (tenantField.type === FieldType.Radio) {
             return (
               <View key={tenantField.name} style={styles.inputContainer}>
                 <RadioButton.Group
@@ -258,6 +291,9 @@ const TenantPersonalInfo = () => {
           }
           return null;
         })}
+        {errors.general && (
+          <Text style={styles.errorText}>{errors.general}</Text>
+        )}
       </View>
 
       {/* Fixed Button at Bottom */}
@@ -266,10 +302,10 @@ const TenantPersonalInfo = () => {
           mode="contained"
           style={styles.button}
           labelStyle={styles.buttonLabel}
-          onPress={handleNextPress}
+          onPress={handlePress}
           contentStyle={styles.buttonContent}
         >
-          Next
+          {isPasswordFieldToBeShown ? "Signup" : "Edit"}
         </Button>
       </View>
 

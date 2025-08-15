@@ -1,7 +1,8 @@
+import LeaseOverview from "@/components/authenticated/shared/LeaseOverview";
 import Welcome from "@/components/authenticated/shared/Welcome";
 import DueDateCard from "@/components/authenticated/tenant/DueDateCard";
-import LeaseOverview from "@/components/authenticated/tenant/LeaseOverview";
 import LeaseSummary from "@/components/authenticated/tenant/LeaseSummary";
+import MaintenanceCard from "@/components/authenticated/tenant/MaintenanceCard";
 import RentSummary from "@/components/authenticated/tenant/RentSummary";
 import { ScrollView, StyleSheet } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -42,19 +43,19 @@ export default function Home() {
           lateCharges="5% of rent amount after 10 days overdue"
           isHeaderRequired={true}
         />
-        {/* <MaintenanceCard
+        <MaintenanceCard
           title="Silver Birch Villa"
           status="In Progress"
           category="Plumbing"
           description="Water dripping from under the kitchen sink. Getting worse daily."
           images={[
-            "https://i.imgur.com/MeW25wM.jpg",
-            "https://i.imgur.com/MeW25wM.jpg",
-            "https://i.imgur.com/MeW25wM.jpg",
+            require("@/assets/images/dummy/dripping-water.png"),
+            require("@/assets/images/dummy/dripping-water.png"),
+            require("@/assets/images/dummy/dripping-water.png"),
           ]}
           submittedDate="Jan 15, 2025"
           managerUpdate="Plumber scheduled for tomorrow 2PM"
-        /> */}
+        />
       </ScrollView>
     </SafeAreaView>
   );

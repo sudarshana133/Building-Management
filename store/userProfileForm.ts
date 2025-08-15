@@ -1,14 +1,14 @@
-import { ManagerUserInfo } from "@/types/manager";
-import { Gender } from "@/types/tenant";
+import { Gender, UserInfo } from "@/types/shared/userInfo";
+
 import { create } from "zustand";
 
-interface ManagerUserInfoState {
-    userDetails: ManagerUserInfo;
-    setUserDetails: (details: Partial<ManagerUserInfo>) => void;
+interface UserInfoState {
+    userDetails: UserInfo;
+    setUserDetails: (details: Partial<UserInfo>) => void;
     reset: () => void;
 }
 
-const initialState: ManagerUserInfo = {
+const initialState: UserInfo = {
     firstName: "",
     lastName: "",
     email: "",
@@ -19,7 +19,7 @@ const initialState: ManagerUserInfo = {
     dob: undefined,
 };
 
-export const useManagerUserFormStore = create<ManagerUserInfoState>((set) => ({
+export const useUserFormStore = create<UserInfoState>((set) => ({
     userDetails: initialState,
     setUserDetails: (details) =>
         set((state) => ({ userDetails: { ...state.userDetails, ...details } })),

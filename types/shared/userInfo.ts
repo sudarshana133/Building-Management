@@ -1,22 +1,25 @@
-export interface ManagerUserInfo {
+export interface UserInfo {
     firstName: string;
     lastName: string;
-    dob?: Date;
+    dob: Date;
     gender?: Gender;
     contactNum: string;
     email: string;
     password: string;
     confirmPassword: string;
-};
-
-export enum ManagerFieldType {
+}
+export enum Gender {
+    Male = "male",
+    Female = "female",
+    Others = "others"
+}
+export enum FieldType {
     Text = "text",
     Date = "date",
     Radio = "radio"
 }
 
-export enum Gender {
-    Male = "male",
-    Female = "female",
-    Others = "others"
+export enum Role {
+    Manager = "MANAGER",
+    Tenant = "TENANT"
 }

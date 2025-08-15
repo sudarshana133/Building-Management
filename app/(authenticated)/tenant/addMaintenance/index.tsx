@@ -1,5 +1,5 @@
 import DropDown from "@/components/ui/DropDown";
-import React, { useCallback, useMemo, useState } from "react";
+import React, { useState } from "react";
 import { Animated, ScrollView, StyleSheet, View } from "react-native";
 import { Button, Card, RadioButton, Text, TextInput } from "react-native-paper";
 import { moderateScale, scale, verticalScale } from "react-native-size-matters";
@@ -16,13 +16,12 @@ const AddMaintenance = () => {
     "Birch Wood Villa",
     "Elm Street Condo",
   ]);
-  
-  const serviceCategories = useMemo(() => [
+  const [serviceCategories] = useState([
     "Plumbing",
     "Electrical",
     "Appliance Repair",
     "General Maintenance",
-  ], []);
+  ]);
 
   const [selectedProperty, setSelectedProperty] = useState("");
   const [selectedService, setSelectedService] = useState("");
@@ -30,16 +29,12 @@ const AddMaintenance = () => {
   const [description, setDescription] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const [expandedDropdown, setExpandedDropdown] = useState<string | null>(null);
-  
-  // Use separate animated values for each dropdown
-  const [propertyDropdownHeight] = useState(new Animated.Value(0));
-  const [serviceDropdownHeight] = useState(new Animated.Value(0));
-
+  const [formHeight] = useState(new Animated.Value(0));
   // --- Functions ---
-  const searchProperties = useCallback(async (searchTerm: string) => {
+  const searchProperties = async (searchTerm: string) => {
     setIsLoading(true);
     try {
-      await new Promise((resolve) => setTimeout(resolve, 300)); // Reduced from 1000ms
+      await new Promise((resolve) => setTimeout(resolve, 1000));
       const mockApiResults = [
         `${searchTerm} Estates`,
         `${searchTerm} Complex`,
@@ -50,9 +45,9 @@ const AddMaintenance = () => {
     } finally {
       setIsLoading(false);
     }
-  }, []);
+  };
 
-  const handleSubmit = useCallback(() => {
+  const handleSubmit = () => {
     const maintenanceRequest = {
       property: selectedProperty,
       serviceCategory: selectedService,
@@ -61,106 +56,72 @@ const AddMaintenance = () => {
     };
     console.log("--- Maintenance Request Submitted ---");
     console.log(JSON.stringify(maintenanceRequest, null, 2));
-  }, [selectedProperty, selectedService, priority, description]);
+  };
 
-  const priorityConfigs = useMemo(() => ({
-    low: {
-      color: "#34A853",
-      label: "Low Priority",
-      subtitle: "Can wait a few days",
-    },
-    medium: {
-      color: "#FBBC05",
-      label: "Medium Priority",
-      subtitle: "Within 1-2 days",
-    },
-    high: {
-      color: "#EA4335",
-      label: "High Priority",
-      subtitle: "Urgent - same day",
-    },
-  }), []);
+  const getPriorityConfig = (priorityLevel: string) => {
+    switch (priorityLevel) {
+      case "low":
+        return {
+          color: "#34A853",
+          label: "Low Priority",
+          subtitle: "Can wait a few days",
+        };
+      case "medium":
+        return {
+          color: "#FBBC05",
+          label: "Medium Priority",
+          subtitle: "Within 1-2 days",
+        };
+      case "high":
+        return {
+          color: "#EA4335",
+          label: "High Priority",
+          subtitle: "Urgent - same day",
+        };
+      default:
+        return {
+          color: "#EA4335",
+          label: "High Priority",
+          subtitle: "Urgent - same day",
+        };
+    }
+  };
 
-  const getPriorityConfig = useCallback((priorityLevel: string) => {
-    return priorityConfigs[priorityLevel as keyof typeof priorityConfigs] || priorityConfigs.high;
-  }, [priorityConfigs]);
-
-  const handleDropdownStateChange = useCallback((
+  const handleDropdownStateChange = (
     dropdownId: string,
     isExpanded: boolean
   ) => {
-    const animatedValue = dropdownId === "property" ? propertyDropdownHeight : serviceDropdownHeight;
-    const targetHeight = isExpanded ? 150 : 0; // Reduced from 200
-    
     if (isExpanded) {
       setExpandedDropdown(dropdownId);
+      // Animate form expansion
+      Animated.timing(formHeight, {
+        toValue: 200,
+        duration: 250,
+        useNativeDriver: false,
+      }).start();
     } else {
       setExpandedDropdown(null);
+      // Animate form contraction
+      Animated.timing(formHeight, {
+        toValue: 0,
+        duration: 250,
+        useNativeDriver: false,
+      }).start();
     }
-
-    // Faster, smoother animation
-    Animated.timing(animatedValue, {
-      toValue: targetHeight,
-      duration: 200, // Reduced from 250ms
-      useNativeDriver: false,
-    }).start();
-  }, [propertyDropdownHeight, serviceDropdownHeight]);
-
-  const renderPriorityCard = useCallback((priorityLevel: string) => {
-    const config = getPriorityConfig(priorityLevel);
-    const isSelected = priority === priorityLevel;
-
-    return (
-      <Card
-        key={priorityLevel}
-        style={[
-          styles.priorityCard,
-          isSelected && styles.selectedPriorityCard,
-        ]}
-        mode="outlined"
-      >
-        <Card.Content style={styles.priorityContent}>
-          <View style={styles.priorityRow}>
-            <View style={styles.priorityIndicator}>
-              <View
-                style={[
-                  styles.priorityDot,
-                  { backgroundColor: config.color },
-                ]}
-              />
-              <View style={styles.priorityTextContainer}>
-                <Text style={styles.priorityLabel}>{config.label}</Text>
-                <Text style={styles.prioritySubtitle}>
-                  {config.subtitle}
-                </Text>
-              </View>
-            </View>
-            <RadioButton
-              value={priorityLevel}
-              status={isSelected ? "checked" : "unchecked"}
-              onPress={() => setPriority(priorityLevel)}
-              color={config.color}
-            />
-          </View>
-        </Card.Content>
-      </Card>
-    );
-  }, [priority, getPriorityConfig]);
-
+  };
   // --- Render ---
   return (
     <ScrollView
       style={styles.container}
       showsVerticalScrollIndicator={false}
       contentContainerStyle={styles.contentContainer}
-      keyboardShouldPersistTaps="handled"
     >
       {/* Property Dropdown */}
       <View style={styles.fieldContainer}>
         <Text style={styles.label}>Property</Text>
         <DropDown
           data={propertyList}
-          onSelectItem={setSelectedProperty}
+          onSelectItem={(item) => setSelectedProperty(item)}
           renderItem={(item) => (
             <Text style={styles.dropdownItemText}>{item}</Text>
           )}
@@ -170,7 +131,7 @@ const AddMaintenance = () => {
           enableApiSearch
           onSearch={searchProperties}
           isLoading={isLoading}
-          searchDebounceMs={300} // Reduced from 500ms
+          searchDebounceMs={500}
           style={styles.dropdown}
           onExpandStateChange={(isExpanded) =>
             handleDropdownStateChange("property", isExpanded)
@@ -181,7 +142,7 @@ const AddMaintenance = () => {
           style={[
             styles.dropdownSpacer,
             {
-              height: propertyDropdownHeight,
+              height: expandedDropdown === "property" ? formHeight : 0,
               opacity: expandedDropdown === "property" ? 1 : 0,
             },
           ]}
@@ -193,7 +154,7 @@ const AddMaintenance = () => {
         <Text style={styles.label}>Service Category</Text>
         <DropDown
           data={serviceCategories}
-          onSelectItem={setSelectedService}
+          onSelectItem={(item) => setSelectedService(item)}
           renderItem={(item) => (
             <Text style={styles.dropdownItemText}>{item}</Text>
           )}
@@ -209,7 +170,7 @@ const AddMaintenance = () => {
           style={[
             styles.dropdownSpacer,
             {
-              height: serviceDropdownHeight,
+              height: expandedDropdown === "service" ? formHeight : 0,
               opacity: expandedDropdown === "service" ? 1 : 0,
             },
           ]}
@@ -220,7 +181,46 @@ const AddMaintenance = () => {
       <View style={styles.fieldContainer}>
         <Text style={styles.sectionTitle}>Priority Level</Text>
         <View style={styles.priorityContainer}>
-          {["low", "medium", "high"].map(renderPriorityCard)}
+          {["low", "medium", "high"].map((priorityLevel) => {
+            const config = getPriorityConfig(priorityLevel);
+            const isSelected = priority === priorityLevel;
+
+            return (
+              <Card
+                key={priorityLevel}
+                style={[
+                  styles.priorityCard,
+                  isSelected && styles.selectedPriorityCard,
+                ]}
+                mode="outlined"
+              >
+                <Card.Content style={styles.priorityContent}>
+                  <View style={styles.priorityRow}>
+                    <View style={styles.priorityIndicator}>
+                      <View
+                        style={[
+                          styles.priorityDot,
+                          { backgroundColor: config.color },
+                        ]}
+                      />
+                      <View style={styles.priorityTextContainer}>
+                        <Text style={styles.priorityLabel}>{config.label}</Text>
+                        <Text style={styles.prioritySubtitle}>
+                          {config.subtitle}
+                        </Text>
+                      </View>
+                    </View>
+                    <RadioButton
+                      value={priorityLevel}
+                      status={isSelected ? "checked" : "unchecked"}
+                      onPress={() => setPriority(priorityLevel)}
+                      color={config.color}
+                    />
+                  </View>
+                </Card.Content>
+              </Card>
+            );
+          })}
         </View>
       </View>
 

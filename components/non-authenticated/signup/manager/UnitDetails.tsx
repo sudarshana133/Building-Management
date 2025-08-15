@@ -1,7 +1,5 @@
 import { unitDetailFields } from "@/constants/manager/UnitDetailFields";
 import { UnitDetailInfo } from "@/schemas/validation";
-import { useManagerUserFormStore } from "@/store/managerUserProfileForm";
-import { usePropertyDetailStore } from "@/store/propertyDetailForm";
 import { useUnitDetailStore } from "@/store/unitDetailForm";
 import {
   Balcony,
@@ -19,8 +17,6 @@ import { z } from "zod";
 
 const UnitDetails = () => {
   const { unit, setUnit } = useUnitDetailStore();
-  const { userDetails } = useManagerUserFormStore();
-  const { property } = usePropertyDetailStore();
   const [unitDetails, setUnitDetails] = useState<UnitDetail>({
     unitNumber: unit.unitNumber || "",
     unitType: unit.unitType || "",

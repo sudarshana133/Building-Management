@@ -1,19 +1,17 @@
-import LeaseOverview from "@/components/authenticated/tenant/LeaseOverview";
+import LeaseOverview from "@/components/authenticated/shared/LeaseOverview";
+import EmptyStateScreen from "@/components/ui/EmptyStateScreen";
+import { Lease } from "@/types/shared/lease";
 import { Ionicons } from "@expo/vector-icons";
 import { router } from "expo-router";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Pressable, ScrollView, StyleSheet, View } from "react-native";
 import { TextInput } from "react-native-paper";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { moderateScale, scale, verticalScale } from "react-native-size-matters";
 
-const Lease = () => {
+const Leases = () => {
   const [search, setSearch] = useState("");
-
-  const handleFilterPress = () => {
-    // Handle filter functionality
-    console.log("Filter pressed");
-  };
+  const [leases, setLeases] = useState<Lease[]>([]);
   const leaseDetails = {
     id: "Lease-001",
     address: "789 Maple Street, Denver, CO 80202, USA",
@@ -23,80 +21,109 @@ const Lease = () => {
     rent: "$500/Month",
     lateCharges: "5% of rent amount after 10 days overdue",
   };
+  useEffect(() => {
+    (async () => {
+      try {
+        // TODO -> get leases from api later
+        const random = Math.random();
+        if (random < 0.8) {
+          throw new Error("Demo error");
+        }
+        setLeases(Array.from({ length: 10 }).map(() => leaseDetails));
+      } catch (error) {
+        setLeases([]);
+      }
+    })();
+  }, []);
+
   return (
     <SafeAreaView style={styles.safe}>
-      <ScrollView
-        contentContainerStyle={styles.container}
-        showsVerticalScrollIndicator={false}
-      >
-        {/* Search Container */}
-        <View style={styles.searchContainer}>
-          <TextInput
-            label=""
-            placeholder="Search by ID or Property"
-            value={search}
-            onChangeText={setSearch}
-            mode="outlined"
-            style={styles.searchInput}
-            left={
-              <TextInput.Icon
-                icon={() => (
-                  <Ionicons
-                    name="search"
-                    size={moderateScale(20)}
-                    color="#9CA3AF"
-                  />
-                )}
-              />
-            }
-            outlineStyle={styles.searchOutline}
-            contentStyle={styles.searchContent}
-            placeholderTextColor="#9CA3AF"
-            theme={{
-              colors: {
-                outline: "#E5E7EB",
-                onSurfaceVariant: "#9CA3AF",
-              },
-            }}
-          />
-          {/* <TouchableOpacity
+      {leases.length > 0 ? (
+        <ScrollView
+          contentContainerStyle={styles.container}
+          showsVerticalScrollIndicator={false}
+        >
+          {/* Search Container */}
+          <View style={styles.searchContainer}>
+            <TextInput
+              label=""
+              placeholder="Search by ID or Property"
+              value={search}
+              onChangeText={setSearch}
+              mode="outlined"
+              style={styles.searchInput}
+              left={
+                <TextInput.Icon
+                  icon={() => (
+                    <Ionicons
+                      name="search"
+                      size={moderateScale(20)}
+                      color="#9CA3AF"
+                    />
+                  )}
+                />
+              }
+              outlineStyle={styles.searchOutline}
+              contentStyle={styles.searchContent}
+              placeholderTextColor="#9CA3AF"
+              theme={{
+                colors: {
+                  outline: "#E5E7EB",
+                  onSurfaceVariant: "#9CA3AF",
+                },
+              }}
+            />
+            {/* <TouchableOpacity
             style={styles.filterButton}
             onPress={handleFilterPress}
             activeOpacity={0.7}
           >
             <Ionicons name="filter" size={moderateScale(20)} color="#6B7280" />
           </TouchableOpacity> */}
+          </View>
+          {leases.map((lease, index) => (
+            <Pressable
+              key={index}
+              onPress={() => {
+                router.push({
+                  pathname: "/(authenticated)/tenant/[leaseId]",
+                  params: { leaseId: leaseDetails.id },
+                });
+              }}
+            >
+              <LeaseOverview
+                // image="https://i.imgur.com/RIj7FVo.png"
+                address={leaseDetails.address}
+                landlord={leaseDetails.landlord}
+                leaseTerm={leaseDetails.leaseTerm}
+                duration={leaseDetails.duration}
+                rent={leaseDetails.rent}
+                lateCharges={leaseDetails.lateCharges}
+                isHeaderRequired={false}
+              />
+            </Pressable>
+          ))}
+        </ScrollView>
+      ) : (
+        <View
+          style={{
+            flex: 1,
+            justifyContent: "center",
+            alignItems: "center",
+          }}
+        >
+          <EmptyStateScreen
+            image={require("@/assets/images/tenant/NoLeaseFound.png")}
+            title="No Lease Available"
+            subtitle="Once a lease is assigned to your unit, it will appear here."
+          />
         </View>
-
-        {/* Lease Overview Items */}
-        {Array.from({ length: 10 }).map((_, index) => (
-          <Pressable
-            key={index}
-            onPress={() => {
-              router.push({
-                pathname: "/(authenticated)/tenant/[leaseId]",
-                params: { leaseId: leaseDetails.id },
-              });
-            }}
-          >
-            <LeaseOverview
-              // image="https://i.imgur.com/RIj7FVo.png"
-              address={leaseDetails.address}
-              landlord={leaseDetails.landlord}
-              leaseTerm={leaseDetails.leaseTerm}
-              duration={leaseDetails.duration}
-              rent={leaseDetails.rent}
-              lateCharges={leaseDetails.lateCharges}
-              isHeaderRequired={false}
-            />
-          </Pressable>
-        ))}
-      </ScrollView>
+      )}
     </SafeAreaView>
   );
 };
 
-export default Lease;
+export default Leases;
 
 const styles = StyleSheet.create({
   safe: {

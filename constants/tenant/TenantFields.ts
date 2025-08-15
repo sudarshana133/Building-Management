@@ -1,44 +1,44 @@
-import { TenantFieldType } from "@/types/tenant";
+import { FieldType } from "@/types/shared/userInfo";
 
-export const tenantFields = [
+export const fields = [
     {
         name: "firstName",
         label: "First Name",
-        type: TenantFieldType.Text
+        type: FieldType.Text
     },
     {
         name: "lastName",
         label: "Last Name",
-        type: TenantFieldType.Text
+        type: FieldType.Text
     },
     {
         name: "dob",
         label: "Date of Birth",
-        type: TenantFieldType.Date
+        type: FieldType.Date
     },
     {
         name: "gender",
         label: "Gender",
-        type: TenantFieldType.Radio
+        type: FieldType.Radio
     },
     {
         name: "contactNum",
         label: "Contact Number",
-        type: TenantFieldType.Text
+        type: FieldType.Text
     },
     {
         name: "email",
         label: "Email Address",
-        type: TenantFieldType.Text
+        type: FieldType.Text
     },
     {
         name: "password",
         label: "Password",
-        type: TenantFieldType.Text
+        type: FieldType.Text
     },
     {
         name: "confirmPassword",
         label: "Confirm Password",
-        type: TenantFieldType.Text
+        type: FieldType.Text
     }
 ] 

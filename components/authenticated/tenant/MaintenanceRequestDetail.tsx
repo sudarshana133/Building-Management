@@ -1,3 +1,4 @@
+import { getStatusColor } from "@/utils/status";
 import React, { useState } from "react";
 import { StyleSheet, View } from "react-native";
 import {
@@ -47,7 +48,7 @@ export interface MaintenanceRequestData {
   }[];
 }
 
-const MaintenanceRequest = () => {
+const MaintenanceRequestDetail = () => {
   const [newMessage, setNewMessage] = useState("");
 
   const maintenanceData: MaintenanceRequestData = {
@@ -113,21 +114,6 @@ const MaintenanceRequest = () => {
         timestamp: "Jan 15, 2025 • 2:30 pm",
       },
     ],
-  };
-
-  const getStatusColor = (status: string) => {
-    switch (status) {
-      case "In Progress":
-        return "#9C27B0";
-      case "Completed":
-        return "#4CAF50";
-      case "Pending":
-        return "#FF9800";
-      case "Cancelled":
-        return "#F44336";
-      default:
-        return "#666";
-    }
   };
 
   const getTimelineIcon = (type: string) => {
@@ -338,7 +324,7 @@ const MaintenanceRequest = () => {
   );
 };
 
-export default MaintenanceRequest;
+export default MaintenanceRequestDetail;
 
 const styles = StyleSheet.create({
   container: {
