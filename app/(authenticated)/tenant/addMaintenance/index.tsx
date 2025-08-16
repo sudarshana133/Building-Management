@@ -1,6 +1,6 @@
 import DropDown from "@/components/ui/DropDown";
 import React, { useState } from "react";
-import { Animated, ScrollView, StyleSheet, View } from "react-native";
+import { ScrollView, StyleSheet, View } from "react-native";
 import { Button, Card, RadioButton, Text, TextInput } from "react-native-paper";
 import { moderateScale, scale, verticalScale } from "react-native-size-matters";
 
@@ -27,25 +27,6 @@ const AddMaintenance = () => {
   const [selectedService, setSelectedService] = useState("");
   const [priority, setPriority] = useState("high");
   const [description, setDescription] = useState("");
-  const [isLoading, setIsLoading] = useState(false);
-  const [expandedDropdown, setExpandedDropdown] = useState<string | null>(null);
-  const [formHeight] = useState(new Animated.Value(0));
-  // --- Functions ---
-  const searchProperties = async (searchTerm: string) => {
-    setIsLoading(true);
-    try {
-      await new Promise((resolve) => setTimeout(resolve, 1000));
-      const mockApiResults = [
-        `${searchTerm} Estates`,
-        `${searchTerm} Complex`,
-      ].filter((item) => item.toLowerCase().includes(searchTerm.toLowerCase()));
-      setPropertyList((prevList) => [...prevList, ...mockApiResults]);
-    } catch (error) {
-      console.error("Failed to search properties:", error);
-    } finally {
-      setIsLoading(false);
-    }
-  };
 
   const handleSubmit = () => {
     const maintenanceRequest = {
@@ -87,29 +68,22 @@ const AddMaintenance = () => {
     }
   };
 
-  const handleDropdownStateChange = (
-    dropdownId: string,
-    isExpanded: boolean
-  ) => {
-    if (isExpanded) {
-      setExpandedDropdown(dropdownId);
-      // Animate form expansion
-      Animated.timing(formHeight, {
-        toValue: 200,
-        duration: 250,
-        useNativeDriver: false,
-      }).start();
-    } else {
-      setExpandedDropdown(null);
-      // Animate form contraction
-      Animated.timing(formHeight, {
-        toValue: 0,
-        duration: 250,
-        useNativeDriver: false,
-      }).start();
+  const searchProperties = async (searchTerm: string) => {
+    try {
+      // Mock API call - replace with your actual API
+      await new Promise((resolve) => setTimeout(resolve, 500));
+      const mockResults = [
+        `${searchTerm} Estates`,
+        `${searchTerm} Complex`,
+        "Silver Birch Villa",
+        "Oak Ridge Apartment",
+      ].filter((item) => item.toLowerCase().includes(searchTerm.toLowerCase()));
+      return mockResults;
+    } catch (error) {
+      return [];
     }
   };
-  // --- Render ---
+
   return (
     <ScrollView
       style={styles.container}
@@ -121,31 +95,12 @@ const AddMaintenance = () => {
         <Text style={styles.label}>Property</Text>
         <DropDown
           data={propertyList}
-          onSelectItem={(item) => setSelectedProperty(item)}
-          renderItem={(item) => (
-            <Text style={styles.dropdownItemText}>{item}</Text>
-          )}
-          keyExtractor={(item) => item.toString()}
-          isSearchable
-          placeholder={selectedProperty || "Silver Birch Villa"}
-          enableApiSearch
+          isSearchable={true}
+          onSelecteItem={(item: string) => setSelectedProperty(item)}
+          label="label"
+          placeholder="Select Property"
+          searchPlaceholder="Search Property"
           onSearch={searchProperties}
-          isLoading={isLoading}
-          searchDebounceMs={500}
-          style={styles.dropdown}
-          onExpandStateChange={(isExpanded) =>
-            handleDropdownStateChange("property", isExpanded)
-          }
-        />
-        {/* Dynamic spacing for property dropdown */}
-        <Animated.View
-          style={[
-            styles.dropdownSpacer,
-            {
-              height: expandedDropdown === "property" ? formHeight : 0,
-              opacity: expandedDropdown === "property" ? 1 : 0,
-            },
-          ]}
         />
       </View>
 
@@ -154,26 +109,11 @@ const AddMaintenance = () => {
         <Text style={styles.label}>Service Category</Text>
         <DropDown
           data={serviceCategories}
-          onSelectItem={(item) => setSelectedService(item)}
-          renderItem={(item) => (
-            <Text style={styles.dropdownItemText}>{item}</Text>
-          )}
-          keyExtractor={(item) => item.toString()}
-          placeholder={selectedService || "Service Category"}
-          style={styles.dropdown}
-          onExpandStateChange={(isExpanded) =>
-            handleDropdownStateChange("service", isExpanded)
-          }
-        />
-        {/* Dynamic spacing for service dropdown */}
-        <Animated.View
-          style={[
-            styles.dropdownSpacer,
-            {
-              height: expandedDropdown === "service" ? formHeight : 0,
-              opacity: expandedDropdown === "service" ? 1 : 0,
-            },
-          ]}
+          isSearchable={false}
+          onSelecteItem={(item: string) => setSelectedService(item)}
+          label="label"
+          placeholder="Select Service Category"
+          searchPlaceholder="Search Service"
         />
       </View>
 
@@ -257,6 +197,7 @@ const AddMaintenance = () => {
 
 export default AddMaintenance;
 
+// Your existing styles remain the same
 const styles = StyleSheet.create({
   container: {
     flex: 1,

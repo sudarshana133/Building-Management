@@ -81,9 +81,10 @@ const Login = () => {
       if (tenantOrManager === Role.Manager) {
         router.push("/(authenticated)/manager");
       } else {
-        router.push("/(authenticated)/tenant/index");
+        router.push("/(authenticated)/tenant");
       }
     } catch (error) {
+      console.log(JSON.stringify(error));
       if (error instanceof z.ZodError) {
         const formatted = error.format();
         setErrors({

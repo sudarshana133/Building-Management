@@ -1,5 +1,7 @@
+import { addProperty } from "@/api/manager/property";
 import { unitDetailFields } from "@/constants/manager/UnitDetailFields";
 import { UnitDetailInfo } from "@/schemas/validation";
+import { usePropertyDetailStore } from "@/store/propertyDetailForm";
 import { useUnitDetailStore } from "@/store/unitDetailForm";
 import {
   Balcony,
@@ -33,6 +35,7 @@ const UnitDetails = () => {
     utilityMeterNumber: unit.utilityMeterNumber || 0,
   });
   const router = useRouter();
+  const { property } = usePropertyDetailStore();
 
   const [errors, setErrors] = useState<
     Partial<Record<keyof UnitDetail, string>>
@@ -44,7 +47,8 @@ const UnitDetails = () => {
       console.log("Valid data:", parsed);
       setErrors({});
       setUnit(unitDetails);
-      router.push("/(authenticated)/manager");
+      await addProperty(property, unitDetails);
+      // router.push("/(authenticated)/manager");
     } catch (error) {
       if (error instanceof z.ZodError) {
         const formatted = error.format();

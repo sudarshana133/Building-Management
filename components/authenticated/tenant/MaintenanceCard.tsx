@@ -1,15 +1,16 @@
 import { getStatusColor } from "@/utils/status";
 import React from "react";
-import { Image, StyleSheet, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 import { Card, Chip, Icon, Text } from "react-native-paper";
 import { moderateScale, scale, verticalScale } from "react-native-size-matters";
+import ImageCarousel from "../shared/ImageCarousel";
 
 interface MaintenanceCardProps {
   title: string;
   status: string;
   category: string;
   description: string;
-  images: (string | number)[];
+  images: string[] | number[];
   submittedDate: string;
   managerUpdate?: string;
 }
@@ -60,25 +61,7 @@ const MaintenanceCard: React.FC<MaintenanceCardProps> = ({
 
         {/* Images Section */}
         {images && images.length > 0 && (
-          <View style={styles.imagesContainer}>
-            {images.slice(0, 3).map((imageUrl, index) => (
-              <View
-                key={index}
-                style={[
-                  styles.imageWrapper,
-                  index === 2 && styles.thirdImageWrapper,
-                ]}
-              >
-                <Image
-                  source={
-                    typeof imageUrl === "string" ? { uri: imageUrl } : imageUrl
-                  }
-                  style={styles.image}
-                  resizeMode="cover"
-                />
-              </View>
-            ))}
-          </View>
+          <ImageCarousel images={images} height={100} />
         )}
 
         {/* Submitted Date */}
@@ -150,26 +133,6 @@ const styles = StyleSheet.create({
     marginBottom: verticalScale(16),
     lineHeight: verticalScale(20),
     fontSize: moderateScale(14),
-  },
-  imagesContainer: {
-    flexDirection: "row",
-    marginBottom: verticalScale(16),
-    height: scale(100),
-    paddingRight: scale(8),
-  },
-  imageWrapper: {
-    width: scale(100),
-    height: scale(100),
-    marginRight: scale(8),
-    borderRadius: scale(8),
-    overflow: "hidden",
-  },
-  thirdImageWrapper: {
-    width: scale(80),
-  },
-  image: {
-    width: "100%",
-    height: "100%",
   },
   submittedDate: {
     color: "#666",

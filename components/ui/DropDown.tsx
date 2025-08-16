@@ -1,218 +1,157 @@
-import React, { useCallback, useEffect, useMemo, useState } from "react";
-import {
-  Animated,
-  ScrollView,
-  StyleSheet,
-  Text,
-  TouchableOpacity,
-  View,
-  ViewStyle,
-} from "react-native";
-import { ActivityIndicator, TextInput } from "react-native-paper";
+import { useDebounce } from "@/hooks/useDebounce";
+import { useEffect, useState } from "react";
+import { StyleSheet, Text, View } from "react-native";
+import { Dropdown } from "react-native-element-dropdown";
 import { moderateScale, scale, verticalScale } from "react-native-size-matters";
 
 interface DropDownProps<T> {
   data: T[];
-  isLoading?: boolean;
-  onSelectItem: (item: T) => void;
-  renderItem: (item: T) => React.ReactNode;
-  keyExtractor: (item: T) => string;
-  isSearchable?: boolean;
-  placeholder?: string;
-  onSearch?: (searchTerm: string) => Promise<void>; // New prop for API search
-  searchDebounceMs?: number; // Debounce delay for search
-  enableApiSearch?: boolean; // Enable API search functionality
-  style?: ViewStyle;
-  onExpandStateChange?: (isExpanded: boolean) => void;
+  isSearchable: boolean;
+  onSelecteItem: (item: T) => void;
+  label: string;
+  placeholder: string;
+  searchPlaceholder: string;
+  onSearch?: (searchTerm: string) => Promise<T[]>;
 }
 
 const DropDown = <T,>({
   data,
-  isLoading = false,
-  onSelectItem,
-  renderItem,
-  keyExtractor,
-  isSearchable = false,
-  placeholder = "Select an item",
+  isSearchable,
+  onSelecteItem,
+  label,
+  placeholder,
+  searchPlaceholder,
   onSearch,
-  searchDebounceMs = 500,
-  enableApiSearch = false,
-  style,
-  onExpandStateChange,
 }: DropDownProps<T>) => {
-  const [isExpanded, setIsExpanded] = useState(false);
+  const [isFocus, setIsFocus] = useState(false);
   const [searchTerm, setSearchTerm] = useState("");
-  const [isSearching, setIsSearching] = useState(false);
-  const animatedHeight = useState(new Animated.Value(0))[0];
-  const animatedOpacity = useState(new Animated.Value(0))[0];
+  const [filteredData, setFilteredData] = useState(data);
+  const [selectedValue, setSelectedValue] = useState<any>(null);
+  const [selectedLabel, setSelectedLabel] = useState<string>("");
 
-  // Debounced search effect
+  const debouncedSearchTerm = useDebounce(searchTerm, 500);
+
+  // Safe string conversion function to fix TypeScript error
+  const safeToString = (item: T): string => {
+    if (typeof item === "string") {
+      return item;
+    }
+    if (typeof item === "object" && item !== null) {
+      // Check if it has the label property
+      if (label in (item as any)) {
+        return String((item as any)[label]);
+      }
+    }
+    try {
+      return String(item);
+    } catch {
+      return "";
+    }
+  };
+
+  // Transform data to work with react-native-element-dropdown
+  const transformedData = filteredData.map((item, index) => {
+    const itemLabel = safeToString(item);
+    return {
+      label: itemLabel,
+      value: itemLabel, // Using label as value for consistency
+      originalItem: item,
+      index: index,
+    };
+  });
+
+  // Handle search
   useEffect(() => {
-    if (!enableApiSearch || !onSearch || !searchTerm.trim()) {
-      setIsSearching(false);
-      return;
+    const performSearch = async () => {
+      if (debouncedSearchTerm && onSearch) {
+        try {
+          const results = await onSearch(debouncedSearchTerm);
+          setFilteredData(results);
+        } catch (error) {
+          console.error("Search error:", error);
+          setFilteredData([]);
+        }
+      } else if (!debouncedSearchTerm) {
+        setFilteredData(data);
+      }
+    };
+
+    performSearch();
+  }, [debouncedSearchTerm, onSearch, data]);
+
+  // Update filtered data when original data changes
+  useEffect(() => {
+    if (!debouncedSearchTerm) {
+      setFilteredData(data);
     }
+  }, [data, debouncedSearchTerm]);
 
-    const timeoutId = setTimeout(async () => {
-      setIsSearching(true);
-      try {
-        await onSearch(searchTerm.trim());
-      } catch (error) {
-        console.error("Search error:", error);
-      } finally {
-        setIsSearching(false);
+  // Check if selected value still exists in current data
+  useEffect(() => {
+    if (selectedLabel && transformedData.length > 0) {
+      const exists = transformedData.some(
+        (item) => item.label === selectedLabel
+      );
+      if (!exists) {
+        // If selected item is not in current data, keep the selection but show it
+        // This happens when user selects from search results
+        const currentTransformed = [...transformedData];
+        // Don't clear the selection, just ensure it's properly set
+        setSelectedValue(selectedLabel);
       }
-    }, searchDebounceMs);
-
-    return () => clearTimeout(timeoutId);
-  }, [searchTerm, enableApiSearch, onSearch, searchDebounceMs]);
-
-  // Local filtering for non-API search
-  const filteredData = useMemo(() => {
-    if (!isSearchable || !searchTerm || enableApiSearch) {
-      return data;
     }
-    return data.filter((item) => {
-      if (typeof item === "object" && item !== null && "name" in item) {
-        return (item as any).name
-          .toLowerCase()
-          .includes(searchTerm.toLowerCase());
-      }
-      return false;
-    });
-  }, [data, searchTerm, isSearchable, enableApiSearch]);
+  }, [transformedData, selectedLabel]);
 
-  const animateDropdown = useCallback(
-    (expand: boolean) => {
-      // Notify parent about expansion state
-      if (onExpandStateChange) {
-        onExpandStateChange(expand);
-      }
+  const handleChange = (item: any) => {
+    const newValue = item.label;
+    const newLabel = item.label;
 
-      if (expand) {
-        Animated.parallel([
-          Animated.timing(animatedHeight, {
-            toValue: 1,
-            duration: 250,
-            useNativeDriver: false,
-          }),
-          Animated.timing(animatedOpacity, {
-            toValue: 1,
-            duration: 200,
-            useNativeDriver: false,
-          }),
-        ]).start();
-      } else {
-        Animated.parallel([
-          Animated.timing(animatedOpacity, {
-            toValue: 0,
-            duration: 200,
-            useNativeDriver: false,
-          }),
-          Animated.timing(animatedHeight, {
-            toValue: 0,
-            duration: 250,
-            useNativeDriver: false,
-          }),
-        ]).start();
-      }
-    },
-    [animatedHeight, animatedOpacity, onExpandStateChange]
-  );
+    setSelectedValue(newValue);
+    setSelectedLabel(newLabel);
+    onSelecteItem(item.originalItem);
 
-  const toggleDropdown = useCallback(() => {
-    const newExpandedState = !isExpanded;
-    setIsExpanded(newExpandedState);
-    animateDropdown(newExpandedState);
-  }, [isExpanded, animateDropdown]);
+    // Clear search term after selection
+    setSearchTerm("");
+    setIsFocus(false);
+  };
 
-  const handleSelect = useCallback(
-    (item: T) => {
-      onSelectItem(item);
-      setIsExpanded(false);
-      animateDropdown(false);
+  const handleBlur = () => {
+    setIsFocus(false);
+    // Reset to original data when not searching
+    if (!selectedLabel) {
       setSearchTerm("");
-    },
-    [onSelectItem, animateDropdown]
+      setFilteredData(data);
+    }
+  };
+
+  const renderItem = (item: any) => (
+    <View style={styles.item}>
+      <Text style={styles.itemText}>{item.label}</Text>
+    </View>
   );
-
-  const handleSearchChange = useCallback((text: string) => {
-    setSearchTerm(text);
-  }, []);
-
-  const isShowingLoader = isLoading || isSearching;
 
   return (
-    <View style={[styles.container, style]}>
-      <View style={styles.inputContainer}>
-        <TextInput
-          style={styles.textInput}
-          value={searchTerm}
-          onChangeText={handleSearchChange}
-          placeholder={placeholder}
-          editable={isSearchable}
-          onFocus={() => {
-            if (!isExpanded) {
-              setIsExpanded(true);
-              animateDropdown(true);
-            }
-          }}
-          right={
-            <TextInput.Icon
-              icon={isExpanded ? "chevron-up" : "chevron-down"}
-              onPress={toggleDropdown}
-            />
-          }
-          textColor="#000"
-        />
-      </View>
-
-      <Animated.View
-        style={[
-          styles.dropdownListContainer,
-          {
-            height: animatedHeight.interpolate({
-              inputRange: [0, 1],
-              outputRange: [0, 220],
-            }),
-            opacity: animatedOpacity,
-          },
-        ]}
-        pointerEvents={isExpanded ? "auto" : "none"}
-      >
-        {isShowingLoader ? (
-          <View style={styles.loaderContainer}>
-            <ActivityIndicator size="small" />
-            <Text style={styles.loadingText}>
-              {isSearching ? "Searching..." : "Loading..."}
-            </Text>
-          </View>
-        ) : (
-          <ScrollView
-            showsVerticalScrollIndicator={false}
-            keyboardShouldPersistTaps="handled"
-          >
-            {filteredData.length > 0 ? (
-              filteredData.map((item) => (
-                <TouchableOpacity
-                  key={keyExtractor(item)}
-                  style={styles.item}
-                  onPress={() => handleSelect(item)}
-                  activeOpacity={0.7}
-                >
-                  {renderItem(item)}
-                </TouchableOpacity>
-              ))
-            ) : (
-              <View style={styles.emptyContainer}>
-                <Text style={styles.emptyText}>
-                  {searchTerm ? "No items found" : "Start typing to search"}
-                </Text>
-              </View>
-            )}
-          </ScrollView>
-        )}
-      </Animated.View>
+    <View>
+      <Dropdown
+        data={transformedData}
+        search={isSearchable}
+        style={[styles.dropdown, isFocus && { borderColor: "#3366FF" }]}
+        placeholderStyle={styles.placeholderStyle}
+        selectedTextStyle={styles.selectedTextStyle}
+        inputSearchStyle={styles.inputSearchStyle}
+        onFocus={() => setIsFocus(true)}
+        onBlur={handleBlur}
+        onChange={handleChange}
+        labelField="label"
+        valueField="value"
+        searchPlaceholder={searchPlaceholder}
+        placeholder={selectedLabel || placeholder}
+        value={selectedValue}
+        renderItem={renderItem}
+        onChangeText={setSearchTerm}
+        maxHeight={200}
+        autoScroll={false}
+      />
     </View>
   );
 };
@@ -220,44 +159,27 @@ const DropDown = <T,>({
 export default DropDown;
 
 const styles = StyleSheet.create({
-  container: {
-    position: "relative",
-    width: "100%",
-  },
-  inputContainer: {
-    width: "100%",
-  },
-  textInput: {
-    width: "100%",
-    backgroundColor: "#FFFFFF",
-    fontSize: moderateScale(14),
-  },
-  dropdownListContainer: {
-    position: "absolute",
-    top: 60,
-    left: 0,
-    right: 0,
-    borderWidth: 1,
+  dropdown: {
+    height: verticalScale(50),
     borderColor: "#E4E7EC",
+    borderWidth: 1,
     borderRadius: moderateScale(8),
+    paddingHorizontal: scale(12),
     backgroundColor: "#FFFFFF",
-    elevation: 5,
-    shadowColor: "#000",
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.15,
-    shadowRadius: 4,
-    overflow: "hidden",
   },
-  loaderContainer: {
-    padding: verticalScale(20),
-    alignItems: "center",
-    justifyContent: "center",
-    flexDirection: "row",
-  },
-  loadingText: {
-    marginLeft: scale(10),
-    color: "#667085",
+  placeholderStyle: {
     fontSize: moderateScale(14),
+    color: "#98A2B3",
+  },
+  selectedTextStyle: {
+    fontSize: moderateScale(14),
+    color: "#101828",
+  },
+  inputSearchStyle: {
+    height: verticalScale(40),
+    fontSize: moderateScale(14),
+    borderRadius: moderateScale(8),
+    paddingHorizontal: scale(12),
   },
   item: {
     paddingVertical: verticalScale(12),
@@ -265,12 +187,8 @@ const styles = StyleSheet.create({
     borderBottomWidth: 1,
     borderBottomColor: "#F2F4F7",
   },
-  emptyContainer: {
-    padding: scale(16),
-    alignItems: "center",
-  },
-  emptyText: {
-    color: "#667085",
+  itemText: {
     fontSize: moderateScale(14),
+    color: "#101828",
   },
 });

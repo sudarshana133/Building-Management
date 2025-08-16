@@ -8,5 +8,6 @@ export const theme = {
         background: "#F6F6F9",
         surface: "#FFFFFF",
         onSurface: "#1A1A3C",
+        backgroundColor: "#EBEFFA"
     },
 };
