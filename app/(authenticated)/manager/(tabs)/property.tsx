@@ -1,17 +1,9 @@
-import LeaseOverview from "@/components/authenticated/shared/LeaseOverview";
+import PropertyCard from "@/components/authenticated/manager/PropertyCard";
 import EmptyStateScreen from "@/components/ui/EmptyStateScreen";
 import { Lease } from "@/types/shared/lease";
-import { Ionicons } from "@expo/vector-icons";
 import { router } from "expo-router";
 import { useEffect, useState } from "react";
-import {
-  Pressable,
-  SafeAreaView,
-  ScrollView,
-  StyleSheet,
-  View,
-} from "react-native";
-import { TextInput } from "react-native-paper";
+import { SafeAreaView, ScrollView, StyleSheet, View } from "react-native";
 import { moderateScale, scale, verticalScale } from "react-native-size-matters";
 const Property = () => {
   const [leases, setLeases] = useState<Lease[]>([]);
@@ -43,7 +35,7 @@ const Property = () => {
           showsVerticalScrollIndicator={false}
         >
           {/* Search Container */}
-          <View style={styles.searchContainer}>
+          {/* <View style={styles.searchContainer}>
             <TextInput
               label=""
               placeholder="Search by ID or Property"
@@ -72,35 +64,50 @@ const Property = () => {
                 },
               }}
             />
-            {/* <TouchableOpacity
-            style={styles.filterButton}
-            onPress={handleFilterPress}
-            activeOpacity={0.7}
-          >
-            <Ionicons name="filter" size={moderateScale(20)} color="#6B7280" />
-          </TouchableOpacity> */}
-          </View>
+          </View> */}
           {leases.map((lease, index) => (
-            <Pressable
+            // <Pressable
+            //   key={index}
+            //   onPress={() => {
+            //     router.push({
+            //       pathname: "/(authenticated)/manager/[leaseId]",
+            //       params: { leaseId: leaseDetails.id },
+            //     });
+            //   }}
+            // >
+            //   <LeaseOverview
+            //     // image="https://i.imgur.com/RIj7FVo.png"
+            //     address={leaseDetails.address}
+            //     landlord={leaseDetails.landlord}
+            //     leaseTerm={leaseDetails.leaseTerm}
+            //     duration={leaseDetails.duration}
+            //     rent={leaseDetails.rent}
+            //     lateCharges={leaseDetails.lateCharges}
+            //     isHeaderRequired={false}
+            //   />
+            // </Pressable>
+            <PropertyCard
               key={index}
-              onPress={() => {
+              propertyName="Sunset Apartments"
+              propertyType="Apartment"
+              propertyAddress="789 Maple Street, Denver, CO 80202, USA"
+              propertyImages={[
+                require("@/assets/images/dummy/apartment-img1.png"),
+                require("@/assets/images/dummy/apartment-img1.png"),
+                require("@/assets/images/dummy/apartment-img1.png"),
+              ]}
+              propertyUnits={10}
+              propertyTenants={5}
+              numberOfBedrooms={3}
+              numberOfBathrooms={2}
+              sqaureFeet={1500}
+              onViewDetails={() =>
                 router.push({
                   pathname: "/(authenticated)/manager/[leaseId]",
                   params: { leaseId: leaseDetails.id },
-                });
-              }}
-            >
-              <LeaseOverview
-                // image="https://i.imgur.com/RIj7FVo.png"
-                address={leaseDetails.address}
-                landlord={leaseDetails.landlord}
-                leaseTerm={leaseDetails.leaseTerm}
-                duration={leaseDetails.duration}
-                rent={leaseDetails.rent}
-                lateCharges={leaseDetails.lateCharges}
-                isHeaderRequired={false}
-              />
-            </Pressable>
+                })
+              }
+            />
           ))}
         </ScrollView>
       ) : (

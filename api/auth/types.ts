@@ -22,3 +22,27 @@ export interface AuthApiError {
     message: string;
     timestamp?: string;
 }
+
+export interface ProfileResponse {
+    success: boolean;
+    data: ProfileData;
+    message: string;
+}
+
+export interface ProfileData {
+    id: string
+    email: string
+    phone: string
+    firstName: string
+    lastName: string
+    role: string
+    accountStatus: string
+    emailVerified: boolean
+    phoneVerified: boolean
+    profileImageUrl: any
+    dateOfBirth: string
+    createdAt: string
+    lastLogin: string
+    fullName: string
+    verificationComplete: boolean
+}

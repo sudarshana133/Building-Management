@@ -1,7 +1,10 @@
 import { Role, UserInfo } from "@/types/shared/userInfo";
+import { dateFormat } from "@/utils/date-format";
+import { getToken } from "@/utils/token";
 import axios, { isAxiosError } from "axios";
-import { AuthApiError, LoginPayload, SignUpPayload } from "./types";
-export const BACKEND_URL = process.env.EXPO_PUBLIC_BACKEND_URL
+import { BACKEND_URL } from "..";
+import { AuthApiError, LoginPayload, ProfileResponse, SignUpPayload } from "./types";
+
 
 export const handleLoginWithEmail = async (email: string, password: string, role: Role): Promise<LoginPayload> => {
     try {
@@ -23,15 +26,19 @@ export const handleSignup = async (
     userDetails: Omit<UserInfo, "confirmPassword">,
     role: Role.Manager | Role.Tenant
 ) => {
+    const dob = userDetails.dob;
+    const formatedDob = dateFormat(dob);
     try {
         const res = await axios.post(`${BACKEND_URL}/auth/signup`, {
             ...userDetails,
+            dob: formatedDob,
             role,
         });
 
         const data: SignUpPayload = res.data;
         return data;
     } catch (error: any) {
+        console.log(JSON.stringify(error))
         if (isAxiosError(error) && error.response) {
             const apiError = error.response.data as AuthApiError;
             error.message = apiError.message || "Signup failed";
@@ -39,3 +46,18 @@ export const handleSignup = async (
         throw error;
     }
 };
+
+export const getProfile = async (): Promise<ProfileResponse["data"] | null> => {
+    try {
+        const accessToken = await getToken();
+        const res = await axios.get(`${BACKEND_URL}/auth/profile`, {
+            headers: {
+                Authorization: `Bearer ${accessToken}`
+            }
+        })
+        const data: ProfileResponse = res.data;
+        return data.data;
+    } catch (error) {
+        return null;
+    }
+}

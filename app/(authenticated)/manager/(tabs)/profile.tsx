@@ -1,8 +1,18 @@
-import { StyleSheet, Text, View } from "react-native";
+import AsyncStorage from "@react-native-async-storage/async-storage";
+import { router } from "expo-router";
+import { StyleSheet, View } from "react-native";
+import { Button } from "react-native-paper";
 const Profile = () => {
   return (
     <View>
-      <Text>Profile</Text>
+      <Button
+        onPress={async () => {
+          await AsyncStorage.multiRemove(["@accessToken", "@refreshToken"]);
+          router.push("/(not-authenticated)");
+        }}
+      >
+        Logout
+      </Button>
     </View>
   );
 };
