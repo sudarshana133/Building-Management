@@ -4,9 +4,14 @@ import { Lease } from "@/types/shared/lease";
 import { Ionicons } from "@expo/vector-icons";
 import { router } from "expo-router";
 import { useEffect, useState } from "react";
-import { Pressable, ScrollView, StyleSheet, View } from "react-native";
+import {
+  Pressable,
+  RefreshControl,
+  ScrollView,
+  StyleSheet,
+  View,
+} from "react-native";
 import { TextInput } from "react-native-paper";
-import { SafeAreaView } from "react-native-safe-area-context";
 import { moderateScale, scale, verticalScale } from "react-native-size-matters";
 
 const Leases = () => {
@@ -21,28 +26,34 @@ const Leases = () => {
     rent: "$500/Month",
     lateCharges: "5% of rent amount after 10 days overdue",
   };
-  useEffect(() => {
-    (async () => {
-      try {
-        // TODO -> get leases from api later
-        const random = Math.random();
-        if (random < 0.8) {
-          throw new Error("Demo error");
-        }
-        setLeases(Array.from({ length: 10 }).map(() => leaseDetails));
-      } catch (error) {
-        setLeases([]);
+  const [refreshing, setRefreshing] = useState(false);
+  const getLeases = async () => {
+    try {
+      // TODO -> get leases from api later
+      const random = Math.random();
+      if (random < 0.8) {
+        throw new Error("Demo error");
       }
-    })();
+      setLeases(Array.from({ length: 10 }).map(() => leaseDetails));
+    } catch (error) {
+      setLeases([]);
+    }
+  };
+  useEffect(() => {
+    getLeases();
   }, []);
 
   return (
-    <SafeAreaView style={styles.safe}>
+    <ScrollView
+      contentContainerStyle={styles.container}
+      showsVerticalScrollIndicator={false}
+      style={{ flex: 1 }}
+      refreshControl={
+        <RefreshControl refreshing={refreshing} onRefresh={getLeases} />
+      }
+    >
       {leases.length > 0 ? (
-        <ScrollView
-          contentContainerStyle={styles.container}
-          showsVerticalScrollIndicator={false}
-        >
+        <>
           {/* Search Container */}
           <View style={styles.searchContainer}>
             <TextInput
@@ -103,7 +114,7 @@ const Leases = () => {
               />
             </Pressable>
           ))}
-        </ScrollView>
+        </>
       ) : (
         <View
           style={{
@@ -119,19 +130,17 @@ const Leases = () => {
           />
         </View>
       )}
-    </SafeAreaView>
+    </ScrollView>
   );
 };
 
 export default Leases;
 
 const styles = StyleSheet.create({
-  safe: {
-    flex: 1,
-    backgroundColor: "#F6F9FF",
-  },
   container: {
+    backgroundColor: "#F6F9FF",
     paddingBottom: verticalScale(24),
+    flexGrow: 1,
   },
   searchContainer: {
     flexDirection: "row",

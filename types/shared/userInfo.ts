@@ -16,7 +16,9 @@ export enum Gender {
 export enum FieldType {
     Text = "text",
     Date = "date",
-    Radio = "radio"
+    Radio = "radio",
+    Select = "select",
+    Number = "number"
 }
 
 export enum Role {
