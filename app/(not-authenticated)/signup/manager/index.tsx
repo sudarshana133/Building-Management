@@ -19,7 +19,10 @@ const ManagerSignup = () => {
 
         {/* Dynamic Component */}
         <View style={styles.componentContainer}>
-          <ManagerPersonalInfo />
+          <ManagerPersonalInfo 
+            isHeaderRequired={true}
+            isPasswordFieldToBeShown={true}
+          />
         </View>
       </ScrollView>
     </View>
