@@ -77,7 +77,7 @@ const TabLayout = () => {
             tabBarIcon: ({ color }) => (
               <Ionicons name="chatbubble-outline" size={24} color={color} />
             ),
-            headerShown: false,
+            headerTitle: "Chat",
           }}
         />
         <Tabs.Screen
