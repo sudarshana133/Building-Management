@@ -1,6 +1,7 @@
 import { handleSignup } from "@/api/auth";
 import { managerFields } from "@/constants/manager/ManagerFields";
-import { UserPersonalInfo, UserSignupInfo } from "@/schemas/validation";
+import { UserContactInfo, UserSignupInfo } from "@/schemas/validation";
+import { useUserFormStore } from "@/store/userProfileForm";
 import { FieldType, Gender, Role, UserInfo } from "@/types/shared/userInfo";
 import DateTimePicker from "@react-native-community/datetimepicker";
 import { AxiosError } from "axios";
@@ -28,12 +29,13 @@ const ManagerPersonalInfo = ({
   isHeaderRequired?: boolean;
   isPasswordFieldToBeShown?: boolean;
 }) => {
+  const { userDetails: managerUserDetails } = useUserFormStore();
   const [userDetails, setUserDetails] = useState<UserInfo>({
-    firstName: "",
-    lastName: "",
-    email: "",
-    dob: new Date(),
-    contactNum: "",
+    firstName: managerUserDetails.firstName || "",
+    lastName: managerUserDetails.lastName || "",
+    email: managerUserDetails.email || "",
+    dob: managerUserDetails.dob || new Date(),
+    contactNum: managerUserDetails.contactNum || "",
     password: "",
     confirmPassword: "",
     gender: Gender.Male,
@@ -78,8 +80,8 @@ const ManagerPersonalInfo = ({
     try {
       setIsLoading(true);
       const schema = isPasswordFieldToBeShown
-        ? UserPersonalInfo
-        : UserSignupInfo;
+        ? UserSignupInfo
+        : UserContactInfo;
       schema.parse(userDetails);
       setErrors({});
 

@@ -1,10 +1,8 @@
 import {
   AntDesign,
-  Feather,
   FontAwesome6,
   Ionicons,
-  MaterialCommunityIcons,
-  MaterialIcons,
+  MaterialIcons
 } from "@expo/vector-icons";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { Route, router } from "expo-router";
@@ -42,13 +40,6 @@ export const createProfileItems = (
     onClick: () => handleNavigation("/(authenticated)/manager/personalInfo"),
   },
   {
-    icon: <AntDesign name="lock" size={24} color="black" />,
-    title: "Change Password",
-    type: "navigation",
-    route: "ChangePassword",
-    onClick: () => handleNavigation("/(authenticated)/tenant/changePassword"),
-  },
-  {
     icon: <Ionicons name="notifications-outline" size={24} color="black" />,
     title: "Notifications",
     type: "navigation",
@@ -57,31 +48,10 @@ export const createProfileItems = (
       handleNavigation("/(authenticated)/tenant/notificationPreferences"),
   },
   {
-    icon: <Feather name="refresh-ccw" size={24} color="black" />,
-    title: "Transaction History",
-    type: "navigation",
-    route: "TransactionHistory",
-    onClick: () =>
-      handleNavigation("/(authenticated)/tenant/transactionHistory"),
-  },
-  {
     icon: <FontAwesome6 name="file-shield" size={24} color="black" />,
     title: "Privacy Policy",
     type: "dialog",
     onClick: () => handleNavigation("/(authenticated)/tenant/privacyPolicy"),
-  },
-  {
-    icon: (
-      <MaterialCommunityIcons
-        name="file-document-edit-outline"
-        size={24}
-        color="black"
-      />
-    ),
-    title: "Terms & Conditions",
-    type: "dialog",
-    onClick: () =>
-      handleNavigation("/(authenticated)/tenant/termsAndConditions"),
   },
   {
     icon: <MaterialIcons name="logout" size={24} color="black" />,
