@@ -1,6 +1,6 @@
 import { handleSignup } from "@/api/auth";
 import { managerFields } from "@/constants/manager/ManagerFields";
-import { UserPersonalInfo } from "@/schemas/validation";
+import { UserPersonalInfo, UserSignupInfo } from "@/schemas/validation";
 import { FieldType, Gender, Role, UserInfo } from "@/types/shared/userInfo";
 import DateTimePicker from "@react-native-community/datetimepicker";
 import { AxiosError } from "axios";
@@ -21,7 +21,13 @@ import { moderateScale, scale, verticalScale } from "react-native-size-matters";
 import * as z from "zod";
 import ProfileSelectModal from "../../ProfileSelectModal";
 
-const ManagerPersonalInfo = () => {
+const ManagerPersonalInfo = ({
+  isHeaderRequired,
+  isPasswordFieldToBeShown,
+}: {
+  isHeaderRequired?: boolean;
+  isPasswordFieldToBeShown?: boolean;
+}) => {
   const [userDetails, setUserDetails] = useState<UserInfo>({
     firstName: "",
     lastName: "",
@@ -71,11 +77,20 @@ const ManagerPersonalInfo = () => {
   const handleSignupPress = async () => {
     try {
       setIsLoading(true);
-      const parsed = UserPersonalInfo.parse(userDetails);
-      const { confirmPassword, ...data } = parsed;
+      const schema = isPasswordFieldToBeShown
+        ? UserPersonalInfo
+        : UserSignupInfo;
+      schema.parse(userDetails);
       setErrors({});
-      await handleSignup(data, Role.Manager);
-      router.push("/(not-authenticated)/login");
+
+      if (isPasswordFieldToBeShown) {
+        const { confirmPassword, ...data } = userDetails;
+        await handleSignup(data, Role.Tenant);
+        router.push("/(not-authenticated)/login");
+      } else {
+        // TODO -> call the edit user details api
+        console.log(userDetails);
+      }
     } catch (error) {
       console.log(error);
       if (error instanceof z.ZodError) {
@@ -131,7 +146,9 @@ const ManagerPersonalInfo = () => {
             const currentPasswordVisible = isConfirmPassword
               ? isConfirmPasswordVisible
               : isPasswordVisible;
-
+            if (isPassword && !isPasswordFieldToBeShown) {
+              return null;
+            }
             return (
               <View key={managerField.name} style={styles.inputContainer}>
                 <TextInput

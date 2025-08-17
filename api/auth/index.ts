@@ -58,6 +58,7 @@ export const getProfile = async (): Promise<ProfileResponse["data"] | null> => {
         const data: ProfileResponse = res.data;
         return data.data;
     } catch (error) {
+        console.log(JSON.stringify(error))
         return null;
     }
 }

@@ -13,6 +13,9 @@ const TabLayout = () => {
   const handleAddProperty = () => {
     router.push("/(authenticated)/manager/addProperty");
   };
+  const handleAddTenant = () => {
+    router.push("/(authenticated)/manager/addTenant");
+  };
   return (
     <SafeAreaView style={{ flex: 1 }}>
       <Tabs
@@ -38,7 +41,15 @@ const TabLayout = () => {
             tabBarIcon: ({ color }) => (
               <FontAwesome6 name="users" size={24} color={color} />
             ),
-            headerShown: false,
+            headerTitle: "Tenant",
+            headerRight: () => (
+              <TouchableOpacity
+                style={{ marginRight: scale(20) }}
+                onPress={handleAddTenant}
+              >
+                <AntDesign name="plus" size={24} color="black" />
+              </TouchableOpacity>
+            ),
           }}
         />
         <Tabs.Screen

@@ -1,0 +1,72 @@
+import { getProfile } from "@/api/auth";
+import ManagerPersonalInfo from "@/components/non-authenticated/signup/manager/ManagerPersonalInfo";
+import { useUserFormStore } from "@/store/userProfileForm";
+import { theme } from "@/styles/theme";
+import { Gender } from "@/types/shared/userInfo";
+import { useEffect, useState } from "react";
+import { ScrollView, StyleSheet, Text, View } from "react-native";
+
+import { ActivityIndicator } from "react-native-paper";
+import { scale } from "react-native-size-matters";
+const ContactInformation = () => {
+  const { setUserDetails, reset } = useUserFormStore();
+  const [isDataLoaded, setIsDataLoaded] = useState(false);
+
+  useEffect(() => {
+    (async () => {
+      try {
+        const res = await getProfile();
+        console.log(JSON.stringify(res));
+        setUserDetails({
+          firstName: res?.firstName,
+          lastName: res?.lastName,
+          dob: new Date(res?.dateOfBirth!),
+          // TODO -> update the gender details from the backend api
+          gender: Gender.Others,
+          contactNum: res?.phone,
+          email: res?.email,
+        });
+        setIsDataLoaded(true);
+      } catch (error) {
+        reset();
+        setIsDataLoaded(false);
+      }
+    })();
+
+    return () => {
+      reset();
+    };
+  }, []);
+
+  // Don't render the form until data is loaded
+  if (!isDataLoaded) {
+    return (
+      <View
+        style={[
+          styles.componentContainer,
+          { justifyContent: "center", alignItems: "center" },
+        ]}
+      >
+        <ActivityIndicator size="large" color={theme.colors.primary} />
+        <Text>Loading...</Text>
+      </View>
+    );
+  }
+
+  return (
+    <ScrollView style={styles.componentContainer}>
+      <ManagerPersonalInfo
+        isHeaderRequired={false}
+        isPasswordFieldToBeShown={false}
+      />
+    </ScrollView>
+  );
+};
+export default ContactInformation;
+const styles = StyleSheet.create({
+  componentContainer: {
+    flex: 1,
+    paddingHorizontal: scale(20),
+    marginTop: scale(20),
+  },
+});

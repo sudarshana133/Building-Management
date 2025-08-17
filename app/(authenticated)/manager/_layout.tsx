@@ -21,6 +21,18 @@ const ManagerLayout = () => {
           headerTitle: "Lease Details",
         }}
       />
+      <Stack.Screen
+        name="personalInfo/index"
+        options={{
+          headerTitle: "Personal Information",
+        }}
+      />
+      <Stack.Screen
+        name="addTenant/index"
+        options={{
+          headerTitle: "Add Tenant",
+        }}
+      />
     </Stack>
   );
 };
