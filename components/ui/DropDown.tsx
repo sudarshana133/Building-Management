@@ -12,6 +12,7 @@ interface DropDownProps<T> {
   placeholder: string;
   searchPlaceholder: string;
   onSearch?: (searchTerm: string) => Promise<T[]>;
+  selectedValue?: string | null;
 }
 
 const DropDown = <T,>({
@@ -22,6 +23,7 @@ const DropDown = <T,>({
   placeholder,
   searchPlaceholder,
   onSearch,
+  selectedValue: externalSelectedValue,
 }: DropDownProps<T>) => {
   const [isFocus, setIsFocus] = useState(false);
   const [searchTerm, setSearchTerm] = useState("");
@@ -30,6 +32,14 @@ const DropDown = <T,>({
   const [selectedLabel, setSelectedLabel] = useState<string>("");
 
   const debouncedSearchTerm = useDebounce(searchTerm, 500);
+
+  useEffect(() => {
+    if (externalSelectedValue) {
+      setSelectedValue(externalSelectedValue);
+    } else {
+      setSelectedValue(null);
+    }
+  }, [externalSelectedValue]);
 
   // Safe string conversion function to fix TypeScript error
   const safeToString = (item: T): string => {

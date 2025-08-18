@@ -2,12 +2,18 @@ import LeaseExpirationCard from "@/components/authenticated/manager/LeaseExpirat
 import RentCollectedCard from "@/components/authenticated/manager/RentCollectedCard";
 import ActiveMaintenaceCard from "@/components/authenticated/shared/ActiveMaintenaceCard";
 import Welcome from "@/components/authenticated/shared/Welcome";
+import { router } from "expo-router";
 import { SafeAreaView, StyleSheet } from "react-native";
 import { scale } from "react-native-size-matters";
 const index = () => {
   return (
     <SafeAreaView style={{ flex: 1, marginTop: scale(20) }}>
-      <Welcome name="John" email="john@gmail.com" notifications={5} />
+      <Welcome
+        notifications={5}
+        onClick={() => {
+          router.push("/(authenticated)/manager/notifications");
+        }}
+      />
       <RentCollectedCard
         totalAmt={1000}
         totalPaidAmt={500}

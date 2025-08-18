@@ -1,6 +1,10 @@
 import TenantCard from "@/components/authenticated/manager/TenantCard";
+import CustomModal from "@/components/ui/CustomModal";
+import { theme } from "@/styles/theme";
+import { router } from "expo-router";
 import { useEffect, useState } from "react";
 import { RefreshControl, ScrollView, StyleSheet, View } from "react-native";
+import { ActivityIndicator } from "react-native-paper";
 import { verticalScale } from "react-native-size-matters";
 
 interface TenantData {
@@ -18,12 +22,17 @@ interface TenantData {
 const Tenant = () => {
   const [tenants, setTenants] = useState<TenantData[]>([]);
   const [refreshing, setRefreshing] = useState(false);
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [selectedTenantId, setSelectedTenantId] = useState<string | null>(null);
+  const [isloading, setIsLoading] = useState(false);
 
   // Function to load tenants (simulate API call)
   const loadTenants = async (): Promise<TenantData[]> => {
+    setIsLoading(true);
     // Simulate network delay
     return new Promise((resolve) => {
       setTimeout(() => {
+        setIsLoading(false);
         resolve([
           {
             tenantId: "1",
@@ -117,13 +126,26 @@ const Tenant = () => {
   const handleEdit = (tenantId: string) => {
     console.log("Edit tenant:", tenantId);
     // TODO: Navigate to edit tenant screen
-    // Example: navigation.navigate('EditTenant', { tenantId });
+    router.push({
+      pathname: "/(authenticated)/manager/addTenant",
+      params: { tenantId: tenantId },
+    });
   };
 
-  const handleDelete = (tenantId: string) => {
+  const handlePopup = (tenantId: string) => {
     console.log("Delete tenant:", tenantId);
-    // TODO: Show confirmation modal before deleting
-    setTenants((prev) => prev.filter((tenant) => tenant.tenantId !== tenantId));
+    setIsModalOpen(true);
+    setSelectedTenantId(tenantId);
+  };
+  const handleDelete = () => {
+    if (selectedTenantId) {
+      // TODO: Show confirmation modal before deleting
+      setTenants((prev) =>
+        prev.filter((tenant) => tenant.tenantId !== selectedTenantId)
+      );
+      setIsModalOpen(false);
+      setSelectedTenantId(null);
+    }
   };
 
   const handleViewDetails = (tenantId: string) => {
@@ -132,6 +154,13 @@ const Tenant = () => {
     // Example: navigation.navigate('TenantDetails', { tenantId });
   };
 
+  if (isloading) {
+    return (
+      <View style={{ flex: 1, justifyContent: "center", alignItems: "center" }}>
+        <ActivityIndicator color={theme.colors.primary} size={"large"} />
+      </View>
+    );
+  }
   return (
     <View style={styles.container}>
       <ScrollView
@@ -141,9 +170,9 @@ const Tenant = () => {
           <RefreshControl
             refreshing={refreshing}
             onRefresh={onRefresh}
-            tintColor="#2F61D5" // iOS spinner color
-            colors={["#2F61D5"]} // Android spinner colors
-            progressBackgroundColor="#FFFFFF" // Android background
+            tintColor={theme.colors.primary}
+            colors={[theme.colors.primary]}
+            progressBackgroundColor="#FFFFFF"
           />
         }
       >
@@ -159,11 +188,21 @@ const Tenant = () => {
             leaseEndDate={tenant.leaseEndDate}
             rentAmount={tenant.rentAmount}
             paidOn={tenant.paidOn}
-            onEdit={handleEdit}
-            onDelete={handleDelete}
+            onEdit={() => handleEdit(tenant.tenantId)}
+            onDelete={handlePopup}
             onViewDetails={handleViewDetails}
           />
         ))}
+        {isModalOpen && (
+          <CustomModal
+            title="Delete Tenant"
+            description="Are you sure you want to delete the Tenant?"
+            confirmText="Delete"
+            onConfirm={handleDelete}
+            onCancel={() => setIsModalOpen(false)}
+            visible={isModalOpen}
+          />
+        )}
       </ScrollView>
     </View>
   );

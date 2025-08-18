@@ -33,6 +33,24 @@ const ManagerLayout = () => {
           headerTitle: "Add Tenant",
         }}
       />
+      <Stack.Screen
+        name="notifications/index"
+        options={{
+          headerTitle: "Notifications",
+        }}
+      />
+      <Stack.Screen
+        name="notificationPreferences/index"
+        options={{
+          headerTitle: "Notifications",
+        }}
+      />
+      <Stack.Screen
+        name="privacyPolicy/index"
+        options={{
+          headerTitle: "Privacy Policy",
+        }}
+      />
     </Stack>
   );
 };

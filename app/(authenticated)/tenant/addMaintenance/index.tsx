@@ -17,10 +17,19 @@ const AddMaintenance = () => {
     "Elm Street Condo",
   ]);
   const [serviceCategories] = useState([
-    "Plumbing",
     "Electrical",
+    "Carpentry",
+    "Painting & Decorating",
+    "HVAC (Heating, Ventilation, and Air Conditioning)",
+    "Masonry & Tiling",
+    "Roofing & Waterproofing",
+    "Landscaping & Gardening",
+    "Pest Control",
     "Appliance Repair",
-    "General Maintenance",
+    "Cleaning & Housekeeping",
+    "Security Systems Installation",
+    "Flooring Installation & Repair",
+    "Glass & Window Work",
   ]);
 
   const [selectedProperty, setSelectedProperty] = useState("");

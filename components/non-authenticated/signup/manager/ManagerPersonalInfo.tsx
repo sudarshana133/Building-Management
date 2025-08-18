@@ -87,7 +87,7 @@ const ManagerPersonalInfo = ({
 
       if (isPasswordFieldToBeShown) {
         const { confirmPassword, ...data } = userDetails;
-        await handleSignup(data, Role.Tenant);
+        await handleSignup(data, Role.Manager);
         router.push("/(not-authenticated)/login");
       } else {
         // TODO -> call the edit user details api

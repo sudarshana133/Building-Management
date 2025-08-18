@@ -1,24 +1,36 @@
+import { getProfile } from "@/api/auth";
+import { ProfileData } from "@/api/auth/types";
 import { router } from "expo-router";
-import React from "react";
+import React, { useEffect, useState } from "react";
 import { Pressable, StyleSheet, View } from "react-native";
 import { Avatar, Badge, IconButton, Text } from "react-native-paper";
 import { scale, verticalScale } from "react-native-size-matters";
 
 interface WelcomeProps {
-  name: string;
-  email: string;
   notifications?: number;
   imageUrl?: string;
   isNotificationIconRequired?: boolean;
+  onClick?: () => void;
 }
 
 export default function Welcome({
-  name,
-  email,
   notifications = 0,
   imageUrl,
   isNotificationIconRequired = true,
+  onClick,
 }: WelcomeProps) {
+  const [user, setUser] = useState<ProfileData | null>(null);
+  useEffect(() => {
+    (async () => {
+      try {
+        const res = await getProfile();
+        setUser(res);
+      } catch (error) {
+        setUser(null);
+      }
+    })();
+  }, []);
+
   return (
     <View style={styles.container}>
       <Avatar.Image
@@ -31,10 +43,10 @@ export default function Welcome({
       />
       <View style={styles.textContainer}>
         <Text variant="titleMedium" style={styles.name}>
-          Hey! {name}
+          Hey! {`${user?.firstName} ${user?.lastName}`}
         </Text>
         <Text variant="labelSmall" style={styles.email}>
-          {email}
+          {user?.email}
         </Text>
       </View>
 
@@ -42,6 +54,10 @@ export default function Welcome({
         <Pressable
           style={styles.notificationContainer}
           onPress={() => {
+            if (onClick) {
+              onClick();
+              return;
+            }
             router.push("/(authenticated)/tenant/notifications");
           }}
         >

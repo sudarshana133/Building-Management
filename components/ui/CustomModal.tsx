@@ -1,14 +1,7 @@
 import { theme } from "@/styles/theme";
 import React from "react";
 import { StyleSheet } from "react-native";
-import {
-  Button,
-  Card,
-  Modal,
-  Paragraph,
-  Portal,
-  Title,
-} from "react-native-paper";
+import { Button, Card, Modal, Portal, Text } from "react-native-paper";
 import { moderateScale, scale, verticalScale } from "react-native-size-matters";
 
 export interface CustomModalProps {
@@ -41,8 +34,12 @@ const CustomModal: React.FC<CustomModalProps> = ({
       >
         <Card style={styles.card}>
           <Card.Content style={styles.content}>
-            <Title style={styles.title}>{title}</Title>
-            <Paragraph style={styles.description}>{description}</Paragraph>
+            <Text variant="titleLarge" style={styles.title}>
+              {title}
+            </Text>
+            <Text variant="bodyMedium" style={styles.description}>
+              {description}
+            </Text>
           </Card.Content>
 
           <Card.Actions style={styles.actions}>
@@ -55,7 +52,7 @@ const CustomModal: React.FC<CustomModalProps> = ({
               {cancelText}
             </Button>
             <Button
-              mode="outlined"
+              mode="elevated"
               onPress={onConfirm}
               style={[styles.button, styles.confirmButton]}
               labelStyle={styles.confirmButtonText}
