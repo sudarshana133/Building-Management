@@ -2,7 +2,7 @@ import {
   AntDesign,
   FontAwesome6,
   Ionicons,
-  MaterialIcons
+  MaterialIcons,
 } from "@expo/vector-icons";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { Route, router } from "expo-router";
@@ -45,13 +45,13 @@ export const createProfileItems = (
     type: "navigation",
     route: "NotificationSettings",
     onClick: () =>
-      handleNavigation("/(authenticated)/tenant/notificationPreferences"),
+      handleNavigation("/(authenticated)/manager/notificationPreferences"),
   },
   {
     icon: <FontAwesome6 name="file-shield" size={24} color="black" />,
     title: "Privacy Policy",
     type: "dialog",
-    onClick: () => handleNavigation("/(authenticated)/tenant/privacyPolicy"),
+    onClick: () => handleNavigation("/(authenticated)/manager/privacyPolicy"),
   },
   {
     icon: <MaterialIcons name="logout" size={24} color="black" />,

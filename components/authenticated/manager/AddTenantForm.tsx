@@ -4,30 +4,34 @@ import { AddTenantFormInfo } from "@/schemas/validation";
 import { AddTenantType } from "@/types/shared/tenant";
 import { FieldType } from "@/types/shared/userInfo";
 import DateTimePicker from "@react-native-community/datetimepicker";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
-    Platform,
-    ScrollView,
-    StyleSheet,
-    Text,
-    TouchableOpacity,
-    View,
+  Platform,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
 } from "react-native";
 import { Button, TextInput } from "react-native-paper";
 import { moderateScale, scale, verticalScale } from "react-native-size-matters";
 import { z } from "zod";
 
-const AddTenantForm = () => {
+const AddTenantForm = ({
+  initialData,
+}: {
+  initialData: AddTenantType | null;
+}) => {
   const [addTenantData, setAddTenantData] = useState<AddTenantType>({
-    tenant: "",
-    property: "",
-    unit: "",
-    leaseId: "",
-    leaseStartDate: new Date(),
-    leaseEndDate: new Date(),
-    paymentFrequency: 0,
-    rentAmount: 0,
-    securityDeposit: 0,
+    tenant: initialData?.tenant || "",
+    property: initialData?.property || "",
+    unit: initialData?.unit || "",
+    leaseId: initialData?.leaseId || "",
+    leaseStartDate: initialData?.leaseStartDate || new Date(),
+    leaseEndDate: initialData?.leaseEndDate || new Date(),
+    paymentFrequency: initialData?.paymentFrequency || 0,
+    rentAmount: initialData?.rentAmount || 0,
+    securityDeposit: initialData?.securityDeposit || 0,
   });
 
   const [errors, setErrors] = useState<{
@@ -93,6 +97,7 @@ const AddTenantForm = () => {
       AddTenantFormInfo.parse(addTenantData);
       setErrors({});
       // TODO -> CALL THE API FOR ADDING TENANT
+      // TODO -> CHECK FOR EDIT OR ADD OR NEW TENANT
       console.log(addTenantData);
     } catch (error) {
       if (error instanceof z.ZodError) {
@@ -111,6 +116,15 @@ const AddTenantForm = () => {
     }
   };
 
+  useEffect(() => {
+    if (initialData) {
+      setAddTenantData({
+        ...initialData,
+        leaseStartDate: new Date(initialData.leaseStartDate),
+        leaseEndDate: new Date(initialData.leaseEndDate),
+      });
+    }
+  }, [initialData]);
   return (
     <View style={styles.container}>
       <ScrollView
@@ -172,6 +186,9 @@ const AddTenantForm = () => {
             return (
               <View key={field.name} style={styles.inputContainer}>
                 <DropDown
+                  selectedValue={
+                    addTenantData[field.name as keyof AddTenantType] as string
+                  }
                   data={
                     field.name === "tenant"
                       ? tenants
@@ -279,7 +296,7 @@ const AddTenantForm = () => {
             loading={isLoading}
             disabled={isLoading}
           >
-            Add Tenant
+            {initialData ? "Update Tenant" : "Add Tenant"}
           </Button>
         </View>
       </ScrollView>
@@ -302,7 +319,7 @@ const styles = StyleSheet.create({
     paddingBottom: verticalScale(20), // Extra padding at bottom for better scrolling
   },
   inputContainer: {
-    marginBottom: verticalScale(16),
+    marginBottom: verticalScale(24),
   },
   textInput: {
     backgroundColor: "#FFFFFF",

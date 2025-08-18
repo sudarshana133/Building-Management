@@ -14,7 +14,7 @@ export default function Home() {
         contentContainerStyle={styles.container}
         showsVerticalScrollIndicator={false}
       >
-        <Welcome name="John" email="jhon12@gmail.com" notifications={5} />
+        <Welcome notifications={5} />
         <DueDateCard amount="12,000" dueDate="Jan 1, 2025" />
         <LeaseSummary
           // image="https://i.imgur.com/RIj7FVo.png"

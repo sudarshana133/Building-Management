@@ -38,9 +38,11 @@ const Login = () => {
     phone?: string;
     general?: string;
   }>({});
+  const [isLoading, setIsLoading] = useState(false);
 
   const handleLogin = async () => {
     try {
+      setIsLoading(true);
       const parsed = User.parse({ email, password });
       setErrors({});
 
@@ -74,6 +76,8 @@ const Login = () => {
           general: "Login failed. Please check your credentials and try again.",
         });
       }
+    } finally {
+      setIsLoading(false);
     }
   };
 
@@ -274,10 +278,12 @@ const Login = () => {
                   {/* Login Button */}
                   <Button
                     mode="contained"
-                    style={styles.primaryButton}
+                    contentStyle={styles.primaryButton}
+                    style={styles.button}
                     labelStyle={styles.primaryButtonText}
-                    buttonColor="#2F61D5"
                     onPress={handleLogin}
+                    loading={isLoading}
+                    disabled={isLoading}
                   >
                     Login
                   </Button>
@@ -549,11 +555,12 @@ const styles = StyleSheet.create({
     color: "#4A90E2",
     fontWeight: "500",
   },
+  button: {
+    backgroundColor: "#2F61D5",
+  },
   primaryButton: {
-    paddingVertical: scale(8),
     borderRadius: scale(8),
-    marginBottom: scale(16),
-    marginTop: scale(8), // Add some top margin
+    marginVertical: scale(10),
   },
   primaryButtonText: {
     fontSize: scale(16),
@@ -563,6 +570,7 @@ const styles = StyleSheet.create({
   forgotPasswordContainer: {
     alignItems: "center",
     marginBottom: scale(15),
+    marginTop: scale(10),
   },
   forgotPasswordText: {
     fontSize: scale(16),

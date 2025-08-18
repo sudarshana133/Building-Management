@@ -1,4 +1,4 @@
-import NotificationCard from "@/components/authenticated/tenant/NotificationCard";
+import NotificationCard from "@/components/authenticated/shared/NotificationCard";
 import CustomModal from "@/components/ui/CustomModal";
 import EmptyStateScreen from "@/components/ui/EmptyStateScreen";
 import { useEffect, useState } from "react";

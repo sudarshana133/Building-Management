@@ -49,8 +49,6 @@ const Profile = () => {
   return (
     <ScrollView style={styles.container}>
       <Welcome
-        name="Same Kane"
-        email="samekane23@gmail.com"
         isNotificationIconRequired={false}
       />
       <View style={styles.profileList}>
