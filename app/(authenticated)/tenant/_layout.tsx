@@ -29,7 +29,6 @@ const TenantLayout = () => {
           headerTitleStyle: { color: theme.colors.primary },
         }}
       />
-      <Stack.Screen name="chat/[chatId]" />
       <Stack.Screen
         name="contactInfo/index"
         options={{ headerTitle: "Contact Information" }}

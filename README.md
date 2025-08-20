@@ -1,50 +1,73 @@
-# Welcome to your Expo app 👋
+# Building Management Frontend 👋
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+This is the frontend of the **Building Management System**, built using [Expo](https://expo.dev) and React Native. The project is designed to provide a seamless user experience for managing building-related tasks, such as tenant management, maintenance requests, and more.
 
-## Get started
+## Project Overview
 
-1. Install dependencies
+This application serves as the user interface for the Building Management System. It includes features such as:
 
-   ```bash
-   npm install
-   ```
+- **Tenant Management**: View and manage tenant details.
+- **Maintenance Requests**: Submit and track maintenance issues.
+- **Notifications**: Receive updates and alerts.
+- **Dashboard**: Access key metrics and insights.
 
-2. Start the app
+The app is built with [file-based routing](https://docs.expo.dev/router/introduction) for easy navigation and scalability.
 
-   ```bash
-   npx expo start
-   ```
+---
 
-In the output, you'll find options to open the app in a
+## Setup Instructions
 
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
+Follow these steps to set up and run the project locally:
 
-You can start developing by editing the files inside the **app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
+### 1. Install Dependencies
 
-## Get a fresh project
-
-When you're ready, run:
+Make sure you have [Node.js](https://nodejs.org/) installed. Then, run:
 
 ```bash
-npm run reset-project
+npm install
 ```
 
-This command will move the starter code to the **app-example** directory and create a blank **app** directory where you can start developing.
+### 2. Start the App
 
-## Learn more
+To start the development server, run:
 
-To learn more about developing your project with Expo, look at the following resources:
+```bash
+npx expo start
+```
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+You can open the app in:
 
-## Join the community
+- A [development build](https://docs.expo.dev/develop/development-builds/introduction/)
+- An [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
+- An [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
+- [Expo Go](https://expo.dev/go), a sandbox for testing the app
 
-Join our community of developers creating universal apps.
+---
 
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+## Project Structure
+
+The project is organized as follows:
+
+- **app/**: Contains the main application code, including screens and components.
+- **assets/**: Stores static assets like images and fonts.
+- **app-example/**: A starter template for reference.
+- **package.json**: Lists dependencies and scripts.
+
+---
+
+## Development Notes
+
+- **Routing**: The project uses file-based routing. Learn more [here](https://docs.expo.dev/router/introduction).
+- **Testing**: Ensure all features are tested on both Android and iOS devices/emulators.
+- **Styling**: Follow the design guidelines provided in the project documentation.
+
+---
+
+## Learn More
+
+To learn more about developing with Expo, check out:
+
+- [Expo Documentation](https://docs.expo.dev/): Learn the fundamentals or explore advanced topics.
+- [Learn Expo Tutorial](https://docs.expo.dev/tutorial/introduction/): A step-by-step guide to building an Expo app.
+
+---

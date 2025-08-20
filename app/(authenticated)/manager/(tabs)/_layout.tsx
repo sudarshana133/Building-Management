@@ -3,8 +3,7 @@ import {
   AntDesign,
   EvilIcons,
   FontAwesome,
-  FontAwesome6,
-  Ionicons,
+  FontAwesome6
 } from "@expo/vector-icons";
 import { router, Tabs } from "expo-router";
 import { SafeAreaView, TouchableOpacity } from "react-native";
@@ -68,16 +67,6 @@ const TabLayout = () => {
                 <AntDesign name="plus" size={24} color="black" />
               </TouchableOpacity>
             ),
-          }}
-        />
-        <Tabs.Screen
-          name="chat"
-          options={{
-            title: "Chat",
-            tabBarIcon: ({ color }) => (
-              <Ionicons name="chatbubble-outline" size={24} color={color} />
-            ),
-            headerTitle: "Chat",
           }}
         />
         <Tabs.Screen
