@@ -7,4 +7,13 @@ export const getToken = async (): Promise<string | null> => {
     } catch (error) {
         return null;
     }
-} 
+}
+
+export const getRefreshToken = async (): Promise<string | null> => {
+    try {
+        const refreshToken = await AsyncStorage.getItem("@refreshToken");
+        return refreshToken;
+    } catch (error) {
+        return null;
+    }
+}
