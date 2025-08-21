@@ -40,7 +40,7 @@ const TenantPersonalInfo = ({
     contactNum: tenantUserDetails?.contactNum || "",
     password: "",
     confirmPassword: "",
-    gender: Gender.Male,
+    gender: tenantUserDetails?.gender || Gender.Male,
   });
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [showDatePicker, setShowDatePicker] = useState(false);
@@ -274,7 +274,7 @@ const TenantPersonalInfo = ({
                   value={userDetails.gender!}
                 >
                   <View style={styles.radioGroup}>
-                    {[Gender.Male, Gender.Female, Gender.Others].map((g) => (
+                    {[Gender.Male, Gender.Female, Gender.Other].map((g) => (
                       <View key={g} style={styles.radioItem}>
                         <RadioButton value={g} />
                         <Text>{g.charAt(0).toUpperCase() + g.slice(1)}</Text>
