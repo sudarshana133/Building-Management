@@ -11,7 +11,7 @@ export interface UserInfo {
 export enum Gender {
     Male = "male",
     Female = "female",
-    Others = "others"
+    Other = "other"
 }
 export enum FieldType {
     Text = "text",

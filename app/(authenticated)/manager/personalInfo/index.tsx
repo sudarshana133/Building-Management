@@ -2,12 +2,13 @@ import { getProfile } from "@/api/auth";
 import ManagerPersonalInfo from "@/components/non-authenticated/signup/manager/ManagerPersonalInfo";
 import { useUserFormStore } from "@/store/userProfileForm";
 import { theme } from "@/styles/theme";
-import { Gender } from "@/types/shared/userInfo";
+import { mapApiGenderToEnum } from "@/utils/gender";
 import { useEffect, useState } from "react";
 import { ScrollView, StyleSheet, Text, View } from "react-native";
 
 import { ActivityIndicator } from "react-native-paper";
 import { scale } from "react-native-size-matters";
+
 const ContactInformation = () => {
   const { setUserDetails, reset } = useUserFormStore();
   const [isDataLoaded, setIsDataLoaded] = useState(false);
@@ -17,12 +18,12 @@ const ContactInformation = () => {
       try {
         const res = await getProfile();
         console.log(JSON.stringify(res));
+        if (!res) throw new Error("No profile data received");
         setUserDetails({
           firstName: res?.firstName,
           lastName: res?.lastName,
           dob: new Date(res?.dateOfBirth!),
-          // TODO -> update the gender details from the backend api
-          gender: Gender.Others,
+          gender: mapApiGenderToEnum(res.gender),
           contactNum: res?.phone,
           email: res?.email,
         });

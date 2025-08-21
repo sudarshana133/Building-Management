@@ -45,4 +45,5 @@ export interface ProfileData {
     lastLogin: string
     fullName: string
     verificationComplete: boolean
+    gender: string;
 }

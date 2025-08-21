@@ -38,7 +38,7 @@ const ManagerPersonalInfo = ({
     contactNum: managerUserDetails.contactNum || "",
     password: "",
     confirmPassword: "",
-    gender: Gender.Male,
+    gender: managerUserDetails.gender || Gender.Male,
   });
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [showDatePicker, setShowDatePicker] = useState(false);
@@ -259,7 +259,7 @@ const ManagerPersonalInfo = ({
                   value={userDetails.gender!}
                 >
                   <View style={styles.radioGroup}>
-                    {[Gender.Male, Gender.Female, Gender.Others].map((g) => (
+                    {[Gender.Male, Gender.Female, Gender.Other].map((g) => (
                       <View key={g} style={styles.radioItem}>
                         <RadioButton value={g} />
                         <Text>{g.charAt(0).toUpperCase() + g.slice(1)}</Text>
@@ -291,7 +291,7 @@ const ManagerPersonalInfo = ({
           loading={isLoading}
           disabled={isLoading}
         >
-          Signup
+          {isPasswordFieldToBeShown ? "Signup" : "Edit"}
         </Button>
       </View>
 
