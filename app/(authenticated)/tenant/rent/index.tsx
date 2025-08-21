@@ -5,7 +5,15 @@ import EmptyStateScreen from "@/components/ui/EmptyStateScreen";
 import { theme } from "@/styles/theme";
 import { MaterialIcons } from "@expo/vector-icons";
 import { useMemo, useState } from "react";
-import { ScrollView, StyleSheet, Text, View } from "react-native";
+import {
+  Modal,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
+} from "react-native";
+import CalendarPicker from "react-native-calendar-picker";
 import { Button, Card, Chip, Searchbar } from "react-native-paper";
 import { moderateScale, scale, verticalScale } from "react-native-size-matters";
 
@@ -66,6 +74,9 @@ const RentPayment = () => {
 
   const [activeFilter, setActiveFilter] = useState<FilterType>("All");
   const [searchQuery, setSearchQuery] = useState("");
+  const [isDatePickerSelected, setIsDatePickerSelected] = useState(false);
+  const [startDate, setStartDate] = useState<Date | null>(null);
+  const [endDate, setEndDate] = useState<Date | null>(null);
 
   const filterOptions: FilterType[] = ["All", "Paid", "Pending", "Overdue"];
 
@@ -111,6 +122,32 @@ const RentPayment = () => {
       color: isActive ? "white" : "#666",
       fontWeight: (isActive ? "600" : "500") as "600" | "500",
     };
+  };
+
+  // Format selected date for display
+  const formatSelectedDate = () => {
+    if (startDate && endDate) {
+      return `${startDate.toLocaleDateString()} - ${endDate.toLocaleDateString()}`;
+    } else if (startDate) {
+      return startDate.toLocaleDateString("en-US", {
+        weekday: "short",
+        month: "short",
+        day: "numeric",
+      });
+    }
+    return "Select date";
+  };
+
+  const handleDateSelection = () => {
+    // Handle the selected date range here
+    console.log("Selected date range:", { startDate, endDate });
+    setIsDatePickerSelected(false);
+  };
+
+  const handleCancel = () => {
+    setStartDate(null);
+    setEndDate(null);
+    setIsDatePickerSelected(false);
   };
 
   return (
@@ -184,12 +221,18 @@ const RentPayment = () => {
               iconColor="#666"
               placeholderTextColor="#999"
               right={() => (
-                <MaterialIcons
-                  name="calendar-today"
-                  size={scale(20)}
-                  color={theme.colors.primary}
-                  style={styles.calendarIcon}
-                />
+                <TouchableOpacity
+                  onPress={() => {
+                    setIsDatePickerSelected(true);
+                  }}
+                >
+                  <MaterialIcons
+                    name="calendar-today"
+                    size={scale(20)}
+                    color={theme.colors.primary}
+                    style={styles.calendarIcon}
+                  />
+                </TouchableOpacity>
               )}
             />
           </View>
@@ -230,6 +273,96 @@ const RentPayment = () => {
             subtitle="You haven't made any rent payments yet. Start by making your first payment."
           />
         </View>
+      )}
+
+      {isDatePickerSelected && (
+        <Modal
+          transparent={true}
+          animationType="slide"
+          visible={isDatePickerSelected}
+          onRequestClose={handleCancel}
+        >
+          <View style={styles.modalContainer}>
+            <View style={styles.calendarContainer}>
+              {/* Header with selected date */}
+              <View style={styles.calendarHeader}>
+                <Text style={styles.calendarHeaderTitle}>Select date</Text>
+                <View style={styles.selectedDateContainer}>
+                  <Text style={styles.selectedDateText}>
+                    {formatSelectedDate()}
+                  </Text>
+                </View>
+              </View>
+
+              {/* Calendar */}
+              <View style={styles.calendarWrapper}>
+                <CalendarPicker
+                  allowRangeSelection={true}
+                  onDateChange={(date, type) => {
+                    if (type === "END_DATE") {
+                      setEndDate(date);
+                    } else {
+                      setStartDate(date);
+                      setEndDate(null);
+                    }
+                  }}
+                  selectedStartDate={startDate || undefined}
+                  selectedEndDate={endDate || undefined}
+                  width={scale(320)}
+                  height={verticalScale(350)}
+                  todayBackgroundColor={theme.colors.primary}
+                  selectedDayColor={theme.colors.primary}
+                  selectedDayTextColor="#FFFFFF"
+                  selectedRangeStyle={{
+                    backgroundColor: theme.colors.primary + "20",
+                  }}
+                  textStyle={{
+                    fontFamily: "System",
+                    color: "#000000",
+                  }}
+                  monthTitleStyle={{
+                    color: "#000000",
+                    fontWeight: "600",
+                    fontSize: moderateScale(16),
+                  }}
+                  yearTitleStyle={{
+                    color: "#000000",
+                    fontWeight: "600",
+                    fontSize: moderateScale(16),
+                  }}
+                  previousTitleStyle={{
+                    color: theme.colors.primary,
+                    fontSize: moderateScale(16),
+                  }}
+                  nextTitleStyle={{
+                    color: theme.colors.primary,
+                    fontSize: moderateScale(16),
+                  }}
+                />
+              </View>
+
+              {/* Buttons */}
+              <View style={styles.buttonContainer}>
+                <Button
+                  mode="outlined"
+                  onPress={handleCancel}
+                  style={styles.cancelButton}
+                  labelStyle={styles.cancelButtonText}
+                >
+                  Cancel
+                </Button>
+                <Button
+                  mode="contained"
+                  onPress={handleDateSelection}
+                  style={styles.selectButton}
+                  labelStyle={styles.selectButtonText}
+                >
+                  Select
+                </Button>
+              </View>
+            </View>
+          </View>
+        </Modal>
       )}
     </View>
   );
@@ -360,5 +493,91 @@ const styles = StyleSheet.create({
     fontSize: moderateScale(16),
     color: "#999",
     textAlign: "center",
+  },
+  modalContainer: {
+    flex: 1,
+    backgroundColor: "rgba(0,0,0,0.5)",
+    justifyContent: "center",
+    alignItems: "center",
+    paddingHorizontal: scale(20),
+  },
+  calendarContainer: {
+    width: "100%",
+    maxWidth: scale(340),
+    backgroundColor: "white",
+    borderRadius: scale(16),
+    overflow: "hidden",
+    elevation: 10,
+    shadowColor: "#000",
+    shadowOffset: {
+      width: 0,
+      height: 4,
+    },
+    shadowOpacity: 0.25,
+    shadowRadius: 8,
+  },
+
+  // Header styles matching the blue header in image
+  calendarHeader: {
+    backgroundColor: theme.colors.primary,
+    paddingHorizontal: scale(24),
+    paddingVertical: verticalScale(20),
+  },
+  calendarHeaderTitle: {
+    color: "white",
+    fontSize: moderateScale(14),
+    fontWeight: "400",
+    marginBottom: verticalScale(8),
+  },
+  selectedDateContainer: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+  },
+  selectedDateText: {
+    color: "white",
+    fontSize: moderateScale(24),
+    fontWeight: "600",
+  },
+  editIcon: {
+    marginLeft: scale(8),
+  },
+
+  // Calendar wrapper
+  calendarWrapper: {
+    padding: scale(20),
+    alignItems: "center",
+  },
+
+  // Button container matching the image design
+  buttonContainer: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    paddingHorizontal: scale(24),
+    paddingVertical: verticalScale(20),
+    borderTopWidth: 1,
+    borderTopColor: "#F0F0F0",
+    gap: scale(12),
+  },
+  cancelButton: {
+    flex: 1,
+    borderRadius: scale(25),
+    borderColor: "#E0E0E0",
+    backgroundColor: "transparent",
+  },
+  cancelButtonText: {
+    color: "#666",
+    fontSize: moderateScale(16),
+    fontWeight: "500",
+  },
+  selectButton: {
+    flex: 1,
+    borderRadius: scale(25),
+    backgroundColor: theme.colors.primary,
+  },
+  selectButtonText: {
+    color: "white",
+    fontSize: moderateScale(16),
+    fontWeight: "600",
   },
 });

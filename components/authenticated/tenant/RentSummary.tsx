@@ -1,7 +1,8 @@
 import RemindLaterDialog from "@/components/ui/RemindLaterDialog";
 import { Ionicons } from "@expo/vector-icons";
+import { router } from "expo-router";
 import React, { useState } from "react";
-import { StyleSheet } from "react-native";
+import { StyleSheet, TouchableOpacity } from "react-native";
 import { Button, Card, Surface, Text } from "react-native-paper";
 import { scale } from "react-native-size-matters";
 
@@ -50,7 +51,13 @@ export default function RentSummary({
           />
           <Text style={styles.header}>Rent Summary</Text>
         </Surface>
-        <Text style={styles.viewAll}>View All</Text>
+        <TouchableOpacity
+          onPress={() => {
+            router.push("/(authenticated)/tenant/rent");
+          }}
+        >
+          <Text style={styles.viewAll}>View All</Text>
+        </TouchableOpacity>
       </Surface>
 
       {/* Card */}
