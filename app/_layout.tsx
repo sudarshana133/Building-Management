@@ -86,7 +86,7 @@ export default function RootLayout() {
   if (status.isLoading || isConnected === null) {
     return (
       <View style={{ flex: 1, justifyContent: "center", alignItems: "center" }}>
-        <ActivityIndicator size="large" color="#4A90E2" />
+        <ActivityIndicator size="large" color={theme.colors.primary} />
       </View>
     );
   }
