@@ -1,10 +1,11 @@
 import { getProfile } from "@/api/auth";
 import { ProfileData } from "@/api/auth/types";
+import Skeleton from "@/components/ui/Skeleton";
 import { router } from "expo-router";
 import React, { useEffect, useState } from "react";
 import { Pressable, StyleSheet, View } from "react-native";
 import { Avatar, Badge, IconButton, Text } from "react-native-paper";
-import { scale, verticalScale } from "react-native-size-matters";
+import { moderateScale, scale, verticalScale } from "react-native-size-matters";
 
 interface WelcomeProps {
   notifications?: number;
@@ -20,37 +21,73 @@ export default function Welcome({
   onClick,
 }: WelcomeProps) {
   const [user, setUser] = useState<ProfileData | null>(null);
+  const [isLoading, setIsLoading] = useState(false);
   useEffect(() => {
     (async () => {
       try {
+        setIsLoading(true);
         const res = await getProfile();
         setUser(res);
       } catch (error) {
         setUser(null);
+      } finally {
+        setIsLoading(false);
       }
     })();
   }, []);
 
   return (
     <View style={styles.container}>
-      <Avatar.Image
-        size={scale(48)}
-        source={
-          imageUrl
-            ? { uri: imageUrl }
-            : require("@/assets/images/dummy/avatar.png")
-        }
-      />
+      {isLoading ? (
+        <Skeleton
+          width={scale(48)}
+          height={scale(48)}
+          borderRadius={scale(24)}
+          animated
+        />
+      ) : (
+        <Avatar.Image
+          size={scale(48)}
+          source={
+            imageUrl
+              ? { uri: imageUrl }
+              : require("@/assets/images/dummy/avatar.png")
+          }
+        />
+      )}
+
       <View style={styles.textContainer}>
-        <Text variant="titleMedium" style={styles.name}>
-          Hey! {`${user?.firstName} ${user?.lastName}`}
-        </Text>
-        <Text variant="labelSmall" style={styles.email}>
-          {user?.email}
-        </Text>
+        {isLoading ? (
+          <>
+            {/* Skeleton for Name */}
+            <Skeleton
+              width={scale(120)}
+              height={moderateScale(20)}
+              borderRadius={moderateScale(4)}
+              animated
+              style={{ marginBottom: verticalScale(6) }}
+            />
+            {/* Skeleton for Email */}
+            <Skeleton
+              width={scale(180)}
+              height={moderateScale(14)}
+              borderRadius={moderateScale(4)}
+              animated
+            />
+          </>
+        ) : (
+          <>
+            <Text variant="titleMedium" style={styles.name}>
+              Hey! {`${user?.firstName} ${user?.lastName}`}
+            </Text>
+            <Text variant="labelSmall" style={styles.email}>
+              {user?.email}
+            </Text>
+          </>
+        )}
       </View>
 
-      {isNotificationIconRequired && (
+      {isLoading ? null : isNotificationIconRequired ? (
         <Pressable
           style={styles.notificationContainer}
           onPress={() => {
@@ -65,14 +102,14 @@ export default function Welcome({
             icon="bell"
             size={scale(24)}
             iconColor="#2F61D5"
-            containerColor="#E4ECFF"
+            containerColor="#E0E6F8"
             style={styles.bell}
           />
           {notifications > 0 && (
             <Badge style={styles.badge}>{notifications}</Badge>
           )}
         </Pressable>
-      )}
+      ) : null}
     </View>
   );
 }

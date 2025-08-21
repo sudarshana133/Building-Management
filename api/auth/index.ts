@@ -1,6 +1,6 @@
 import { Role, UserInfo } from "@/types/shared/userInfo";
 import { dateFormat } from "@/utils/date-format";
-import { getToken } from "@/utils/token";
+import { getRefreshToken, getToken } from "@/utils/token";
 import axios, { isAxiosError } from "axios";
 import { BACKEND_URL } from "..";
 import { AuthApiError, LoginPayload, ProfileResponse, SignUpPayload } from "./types";
@@ -60,5 +60,18 @@ export const getProfile = async (): Promise<ProfileResponse["data"] | null> => {
     } catch (error) {
         console.log(JSON.stringify(error))
         return null;
+    }
+}
+
+export const getAccessToken = async (): Promise<LoginPayload> => {
+    try {
+        const refreshToken = await getRefreshToken();
+        const res = await axios.post(`${BACKEND_URL}/auth/refresh-token`, {
+            refreshToken
+        });
+        const data: LoginPayload = res.data;
+        return data;
+    } catch (error) {
+        throw new Error("Getting new token failed");
     }
 }
