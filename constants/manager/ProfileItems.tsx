@@ -4,8 +4,8 @@ import {
   Ionicons,
   MaterialIcons,
 } from "@expo/vector-icons";
-import AsyncStorage from "@react-native-async-storage/async-storage";
 import { Route, router } from "expo-router";
+import * as SecureStore from "expo-secure-store";
 import React, { JSX } from "react";
 
 export interface ProfileItem {
@@ -70,8 +70,11 @@ export const createProfileItems = (
         confirmText: "Logout",
         cancelText: "Cancel",
         onConfirm: async () => {
-          await AsyncStorage.multiRemove(["@accessToken", "@refreshToken"]);
-          router.push("/(not-authenticated)/login");
+          await Promise.all([
+            SecureStore.deleteItemAsync("accessToken"),
+            SecureStore.deleteItemAsync("refreshToken"),
+          ]);
+          router.replace("/(not-authenticated)");
         },
       });
     },

@@ -3,8 +3,8 @@ import { LoginPayload } from "@/api/auth/types";
 import { User } from "@/schemas/validation";
 import { Role } from "@/types/shared/userInfo";
 import { Ionicons, SimpleLineIcons } from "@expo/vector-icons";
-import AsyncStorage from "@react-native-async-storage/async-storage";
 import { Link, useRouter } from "expo-router";
+import * as SecureStore from "expo-secure-store";
 import { useState } from "react";
 import {
   FlatList,
@@ -26,21 +26,21 @@ import { z } from "zod";
 
 // Country data for phone input
 const COUNTRIES = [
-  { name: 'United States', code: 'US', dialCode: '+1', flag: '🇺🇸' },
-  { name: 'United Kingdom', code: 'GB', dialCode: '+44', flag: '🇬🇧' },
-  { name: 'Canada', code: 'CA', dialCode: '+1', flag: '🇨🇦' },
-  { name: 'India', code: 'IN', dialCode: '+91', flag: '🇮🇳' },
-  { name: 'Australia', code: 'AU', dialCode: '+61', flag: '🇦🇺' },
-  { name: 'Germany', code: 'DE', dialCode: '+49', flag: '🇩🇪' },
-  { name: 'France', code: 'FR', dialCode: '+33', flag: '🇫🇷' },
-  { name: 'Japan', code: 'JP', dialCode: '+81', flag: '🇯🇵' },
-  { name: 'China', code: 'CN', dialCode: '+86', flag: '🇨🇳' },
-  { name: 'Brazil', code: 'BR', dialCode: '+55', flag: '🇧🇷' },
-  { name: 'Mexico', code: 'MX', dialCode: '+52', flag: '🇲🇽' },
-  { name: 'Russia', code: 'RU', dialCode: '+7', flag: '🇷🇺' },
-  { name: 'South Korea', code: 'KR', dialCode: '+82', flag: '🇰🇷' },
-  { name: 'Italy', code: 'IT', dialCode: '+39', flag: '🇮🇹' },
-  { name: 'Spain', code: 'ES', dialCode: '+34', flag: '🇪🇸' },
+  { name: "United States", code: "US", dialCode: "+1", flag: "🇺🇸" },
+  { name: "United Kingdom", code: "GB", dialCode: "+44", flag: "🇬🇧" },
+  { name: "Canada", code: "CA", dialCode: "+1", flag: "🇨🇦" },
+  { name: "India", code: "IN", dialCode: "+91", flag: "🇮🇳" },
+  { name: "Australia", code: "AU", dialCode: "+61", flag: "🇦🇺" },
+  { name: "Germany", code: "DE", dialCode: "+49", flag: "🇩🇪" },
+  { name: "France", code: "FR", dialCode: "+33", flag: "🇫🇷" },
+  { name: "Japan", code: "JP", dialCode: "+81", flag: "🇯🇵" },
+  { name: "China", code: "CN", dialCode: "+86", flag: "🇨🇳" },
+  { name: "Brazil", code: "BR", dialCode: "+55", flag: "🇧🇷" },
+  { name: "Mexico", code: "MX", dialCode: "+52", flag: "🇲🇽" },
+  { name: "Russia", code: "RU", dialCode: "+7", flag: "🇷🇺" },
+  { name: "South Korea", code: "KR", dialCode: "+82", flag: "🇰🇷" },
+  { name: "Italy", code: "IT", dialCode: "+39", flag: "🇮🇹" },
+  { name: "Spain", code: "ES", dialCode: "+34", flag: "🇪🇸" },
 ].sort((a, b) => a.name.localeCompare(b.name));
 
 const Login = () => {
@@ -76,14 +76,14 @@ const Login = () => {
       );
       const { accessToken, refreshToken } = loginRes.data;
 
-      await AsyncStorage.multiSet([
-        ["@accessToken", accessToken],
-        ["@refreshToken", refreshToken],
+      await Promise.all([
+        SecureStore.setItemAsync("accessToken", accessToken),
+        SecureStore.setItemAsync("refreshToken", refreshToken),
       ]);
       if (tenantOrManager === Role.Manager) {
-        router.push("/(authenticated)/manager");
+        router.replace("/(authenticated)/manager/");
       } else {
-        router.push("/(authenticated)/tenant");
+        router.replace("/(authenticated)/tenant/");
       }
     } catch (error) {
       console.log(JSON.stringify(error));
@@ -110,29 +110,29 @@ const Login = () => {
       return;
     }
     setErrors({});
-    
+
     try {
       // Combine country code with phone number
       const fullPhoneNumber = selectedCountry.dialCode + phone;
-      
+
       // TODO: Call your API to send OTP
-      console.log('Sending OTP to:', fullPhoneNumber);
-      console.log('Selected country:', selectedCountry);
-      
+      console.log("Sending OTP to:", fullPhoneNumber);
+      console.log("Selected country:", selectedCountry);
+
       // Navigate to OTP screen with phone number and user type
       router.push({
         pathname: "./otp",
-        params: { 
+        params: {
           phoneNumber: fullPhoneNumber,
           userType: tenantOrManager,
           countryCode: selectedCountry.dialCode,
-          phoneOnly: phone
-        }
+          phoneOnly: phone,
+        },
       });
     } catch (error) {
       console.error("Failed to send OTP:", error);
-      setErrors({ 
-        general: "Failed to send OTP. Please try again." 
+      setErrors({
+        general: "Failed to send OTP. Please try again.",
       });
     }
   };
@@ -373,12 +373,16 @@ const Login = () => {
                       <TouchableOpacity
                         style={[
                           styles.countryCodeContainer,
-                          errors.phone && styles.errorInput
+                          errors.phone && styles.errorInput,
                         ]}
                         onPress={() => setIsCountryModalVisible(true)}
                       >
-                        <Text style={styles.flagIcon}>{selectedCountry.flag}</Text>
-                        <Text style={styles.countryCode}>{selectedCountry.dialCode}</Text>
+                        <Text style={styles.flagIcon}>
+                          {selectedCountry.flag}
+                        </Text>
+                        <Text style={styles.countryCode}>
+                          {selectedCountry.dialCode}
+                        </Text>
                         <Ionicons name="chevron-down" size={16} color="#666" />
                       </TouchableOpacity>
 
@@ -388,7 +392,10 @@ const Login = () => {
                         onChangeText={(text) => {
                           setPhone(text);
                           if (errors.phone) {
-                            setErrors((prev) => ({ ...prev, phone: undefined }));
+                            setErrors((prev) => ({
+                              ...prev,
+                              phone: undefined,
+                            }));
                           }
                         }}
                         label=""
@@ -634,8 +641,8 @@ const styles = StyleSheet.create({
   },
   phoneLabel: {
     fontSize: moderateScale(14),
-    fontWeight: '500',
-    color: '#344054',
+    fontWeight: "500",
+    color: "#344054",
     marginBottom: verticalScale(8),
   },
   phoneInputContainer: {
@@ -671,29 +678,29 @@ const styles = StyleSheet.create({
   // Modal styles
   modalOverlay: {
     flex: 1,
-    backgroundColor: 'rgba(0, 0, 0, 0.5)',
-    justifyContent: 'flex-end',
+    backgroundColor: "rgba(0, 0, 0, 0.5)",
+    justifyContent: "flex-end",
   },
   modalContent: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: "#FFFFFF",
     borderTopLeftRadius: moderateScale(20),
     borderTopRightRadius: moderateScale(20),
-    maxHeight: '80%',
+    maxHeight: "80%",
     paddingBottom: verticalScale(20),
   },
   modalHeader: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
     paddingHorizontal: scale(20),
     paddingVertical: verticalScale(20),
     borderBottomWidth: 1,
-    borderBottomColor: '#E0E0E0',
+    borderBottomColor: "#E0E0E0",
   },
   modalTitle: {
     fontSize: moderateScale(18),
-    fontWeight: '600',
-    color: '#2C3E50',
+    fontWeight: "600",
+    color: "#2C3E50",
   },
   closeButton: {
     padding: scale(4),
@@ -702,12 +709,12 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   countryItem: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     paddingHorizontal: scale(20),
     paddingVertical: verticalScale(12),
     borderBottomWidth: 1,
-    borderBottomColor: '#F0F0F0',
+    borderBottomColor: "#F0F0F0",
   },
   countryFlag: {
     fontSize: moderateScale(24),
@@ -718,13 +725,13 @@ const styles = StyleSheet.create({
   },
   countryName: {
     fontSize: moderateScale(16),
-    fontWeight: '500',
-    color: '#2C3E50',
+    fontWeight: "500",
+    color: "#2C3E50",
     marginBottom: verticalScale(2),
   },
   countryDialCode: {
     fontSize: moderateScale(14),
-    color: '#666',
+    color: "#666",
   },
   switchContainer: {
     flexDirection: "row",

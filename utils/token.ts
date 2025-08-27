@@ -1,8 +1,8 @@
-import AsyncStorage from "@react-native-async-storage/async-storage";
+import * as SecureStore from "expo-secure-store";
 
 export const getToken = async (): Promise<string | null> => {
     try {
-        const accessToken = await AsyncStorage.getItem("@accessToken");
+        const accessToken = await SecureStore.getItemAsync("accessToken");
         return accessToken;
     } catch (error) {
         return null;
@@ -11,7 +11,8 @@ export const getToken = async (): Promise<string | null> => {
 
 export const getRefreshToken = async (): Promise<string | null> => {
     try {
-        const refreshToken = await AsyncStorage.getItem("@refreshToken");
+        const refreshToken = await SecureStore.getItemAsync("refreshToken");
+
         return refreshToken;
     } catch (error) {
         return null;

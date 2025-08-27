@@ -1,7 +1,7 @@
 import { Role } from "@/types/shared/userInfo"; // Adjust import path as needed
 import { Ionicons } from "@expo/vector-icons";
-import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useLocalSearchParams, useRouter } from "expo-router";
+import * as SecureStore from "expo-secure-store";
 import { useEffect, useRef, useState } from "react";
 import {
   StyleSheet,
@@ -16,8 +16,9 @@ import { scale } from "react-native-size-matters";
 
 const OTP = () => {
   const router = useRouter();
-  const { phoneNumber, userType, countryCode, phoneOnly } = useLocalSearchParams();
-  
+  const { phoneNumber, userType, countryCode, phoneOnly } =
+    useLocalSearchParams();
+
   const [otp, setOtp] = useState(["", "", "", "", "", ""]);
   const [timer, setTimer] = useState(28); // 28 seconds as shown in image
   const [canResend, setCanResend] = useState(false);
@@ -65,33 +66,33 @@ const OTP = () => {
   // Handle verify OTP
   const handleVerifyOtp = async () => {
     if (!isOtpComplete) return;
-    
+
     setIsVerifying(true);
     try {
       const otpCode = otp.join("");
       console.log("Verifying OTP:", otpCode, "for phone:", phoneNumber);
-      
+
       // TODO: Call your API to verify OTP and get tokens
       // const loginRes = await verifyOtpAndLogin(phoneNumber, otpCode, userType);
       // const { accessToken, refreshToken } = loginRes.data;
 
       // Simulate API call for demonstration
-      await new Promise(resolve => setTimeout(resolve, 1500));
-      
+      await new Promise((resolve) => setTimeout(resolve, 1500));
+
       // Mock tokens for demonstration (replace with actual API response)
       const mockTokens = {
         accessToken: "mock_access_token_" + Date.now(),
-        refreshToken: "mock_refresh_token_" + Date.now()
+        refreshToken: "mock_refresh_token_" + Date.now(),
       };
 
-      await AsyncStorage.multiSet([
-        ["@accessToken", mockTokens.accessToken],
-        ["@refreshToken", mockTokens.refreshToken],
+      await Promise.all([
+        SecureStore.setItemAsync("accessToken", mockTokens.accessToken),
+        SecureStore.setItemAsync("refreshToken", mockTokens.refreshToken),
       ]);
 
       // Navigate based on user type
       if (userType === Role.Manager) {
-        router.replace("/(authenticated)/manager");
+        router.replace("/(authenticated)/manager/");
       } else {
         router.replace("/(authenticated)/tenant/index");
       }
@@ -110,16 +111,16 @@ const OTP = () => {
   // Handle resend OTP
   const handleResendOtp = async () => {
     if (!canResend || isResending) return;
-    
+
     setIsResending(true);
     try {
       // TODO: Call your API to resend OTP
       // await sendOtpToPhone(phoneNumber);
       console.log("Resending OTP to:", phoneNumber);
-      
+
       // Simulate API call
-      await new Promise(resolve => setTimeout(resolve, 1000));
-      
+      await new Promise((resolve) => setTimeout(resolve, 1000));
+
       setTimer(28);
       setCanResend(false);
       setOtp(["", "", "", "", "", ""]);
@@ -143,21 +144,21 @@ const OTP = () => {
   // Format phone number for display
   const formatPhoneNumber = (phone) => {
     if (!phone) return "252-547-0328"; // Fallback to your original hardcoded number
-    
+
     const phoneStr = phone.toString();
-    
+
     // Simple formatting based on common patterns
-    if (phoneStr.startsWith('+1') && phoneStr.length === 12) {
+    if (phoneStr.startsWith("+1") && phoneStr.length === 12) {
       // US/Canada: +1 (555) 123-4567
       return phoneStr.replace(/(\+1)(\d{3})(\d{3})(\d{4})/, "$1 ($2) $3-$4");
-    } else if (phoneStr.startsWith('+44') && phoneStr.length >= 12) {
+    } else if (phoneStr.startsWith("+44") && phoneStr.length >= 12) {
       // UK: +44 20 1234 5678
       return phoneStr.replace(/(\+44)(\d{2})(\d{4})(\d{4})/, "$1 $2 $3 $4");
-    } else if (phoneStr.startsWith('+91') && phoneStr.length === 13) {
+    } else if (phoneStr.startsWith("+91") && phoneStr.length === 13) {
       // India: +91 98765 43210
       return phoneStr.replace(/(\+91)(\d{5})(\d{5})/, "$1 $2 $3");
     }
-    
+
     // Default formatting - just return as is
     return phoneStr;
   };
@@ -187,7 +188,7 @@ const OTP = () => {
           </Text>
           {userType && (
             <Text style={styles.userTypeText}>
-              Logging in as {userType === Role.Manager ? 'Manager' : 'Tenant'}
+              Logging in as {userType === Role.Manager ? "Manager" : "Tenant"}
             </Text>
           )}
         </View>
@@ -240,8 +241,8 @@ const OTP = () => {
         {/* Resend Section */}
         <View style={styles.resendSection}>
           <Text style={styles.resendText}>Didn{`'`}t receive yet? </Text>
-          <TouchableOpacity 
-            onPress={handleResendOtp} 
+          <TouchableOpacity
+            onPress={handleResendOtp}
             disabled={!canResend || isResending}
           >
             <Text
