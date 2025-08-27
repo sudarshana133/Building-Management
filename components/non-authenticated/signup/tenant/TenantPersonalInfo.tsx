@@ -4,11 +4,11 @@ import { fields } from "@/constants/tenant/TenantFields";
 import { UserContactInfo, UserSignupInfo } from "@/schemas/validation";
 import { useUserFormStore } from "@/store/userProfileForm";
 import { FieldType, Gender, Role, UserInfo } from "@/types/shared/userInfo";
-import AsyncStorage from "@react-native-async-storage/async-storage";
 import DateTimePicker from "@react-native-community/datetimepicker";
 import { AxiosError } from "axios";
 import { BlurView } from "expo-blur";
 import { router } from "expo-router";
+import * as SecureStore from "expo-secure-store";
 import { useState } from "react";
 import {
   Dimensions,
@@ -90,10 +90,12 @@ const TenantPersonalInfo = ({
         const signupRes: SignUpPayload = await handleSignup(data, Role.Tenant);
         console.log(signupRes);
         const { accessToken, refreshToken } = signupRes.data;
-        await AsyncStorage.multiSet([
-          ["@accessToken", accessToken],
-          ["@refreshToken", refreshToken],
+
+        await Promise.all([
+          SecureStore.setItemAsync("accessToken", accessToken),
+          SecureStore.setItemAsync("refreshToken", refreshToken),
         ]);
+
         router.push("/(authenticated)/tenant/(tabs)");
       } else {
         // TODO -> call the edit user details api

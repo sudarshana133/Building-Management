@@ -1,8 +1,8 @@
 import { getAccessToken, getProfile } from "@/api/auth";
 import { theme } from "@/styles/theme";
 import { getRefreshToken } from "@/utils/token";
-import AsyncStorage from "@react-native-async-storage/async-storage";
 import { Redirect, router } from "expo-router";
+import * as SecureStore from "expo-secure-store";
 import { useEffect, useState } from "react";
 import { View } from "react-native";
 import { ActivityIndicator } from "react-native-paper";
@@ -28,7 +28,10 @@ const Authenticated = () => {
 
           // Get new access token
           const newToken = await getAccessToken();
-          await AsyncStorage.setItem("@accessToken", newToken.data.accessToken);
+          await SecureStore.setItemAsync(
+            "accessToken",
+            newToken.data.accessToken
+          );
 
           // Try getting profile again with new token
           const retryProfile = await getProfile();

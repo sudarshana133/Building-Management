@@ -3,6 +3,7 @@ import { theme } from "@/styles/theme";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import NetInfo from "@react-native-community/netinfo";
 import { Stack } from "expo-router";
+import * as SecureStore from "expo-secure-store";
 import { StatusBar } from "expo-status-bar";
 import { useEffect, useState } from "react";
 import { ActivityIndicator, View } from "react-native";
@@ -36,7 +37,7 @@ export default function RootLayout() {
       try {
         const [introShown, accessToken] = await Promise.all([
           AsyncStorage.getItem("isIntroShown"),
-          AsyncStorage.getItem("@accessToken"),
+          SecureStore.getItemAsync("accessToken"),
         ]);
         setStatus({
           isLoading: false,
@@ -91,6 +92,7 @@ export default function RootLayout() {
     );
   }
 
+  console.log(status);
   // Main app content
   return (
     <>
@@ -99,11 +101,12 @@ export default function RootLayout() {
           <StatusBar style="dark" />
           {status.isIntroShown ? (
             <Stack screenOptions={{ headerShown: false }}>
-              {status.isLoggedIn ? (
+              <Stack.Protected guard={status.isLoggedIn}>
                 <Stack.Screen name="(authenticated)/index" />
-              ) : (
+              </Stack.Protected>
+              <Stack.Protected guard={!status.isLoggedIn}>
                 <Stack.Screen name="(not-authenticated)" />
-              )}
+              </Stack.Protected>
             </Stack>
           ) : (
             <Stack screenOptions={{ headerShown: false }}>
