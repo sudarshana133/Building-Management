@@ -1,99 +1,76 @@
 import PropertyDetail from "@/components/non-authenticated/signup/manager/PropertyDetail";
 import UnitDetais from "@/components/non-authenticated/signup/manager/UnitDetails";
+import { theme } from "@/styles/theme";
 import { useState } from "react";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
-import { Avatar } from "react-native-paper";
 import { moderateScale, scale, verticalScale } from "react-native-size-matters";
 
 const TenantSignup = () => {
   const [currentStep, setCurrentStep] = useState(1);
+  const [propertyId,setPropertyId] = useState("");
 
+  // Allow switching to any tab
   const handleStepperPress = (stepIndex: number) => {
     if (stepIndex < currentStep) {
       setCurrentStep(stepIndex);
     }
   };
+
   const steps = [
     {
       stepIndex: 1,
+      stepName: "Property",
       component: (
         <PropertyDetail
           currentStep={currentStep}
           setCurrentStep={setCurrentStep}
           totalSteps={2}
+          setPropertyId={setPropertyId}
         />
       ),
     },
     {
       stepIndex: 2,
-      component: <UnitDetais />,
+      stepName: "Unit",
+      component: <UnitDetais propertyId={propertyId} />,
     },
   ];
+
   return (
     <View style={styles.container}>
+      {/* This header is likely part of your navigation stack, but the title/subtitle are here */}
+      <View style={styles.headerSection}>
+        <Text style={styles.title}>Add Property Details</Text>
+        <Text style={styles.subtitle}>
+          Set up your property to start managing tenants.
+        </Text>
+      </View>
+      {/* Tabs Container */}
+      <View style={styles.tabsContainer}>
+        {steps.map((step) => {
+          const isActive = currentStep === step.stepIndex;
+          return (
+            <Pressable
+              key={step.stepIndex}
+              onPress={() => handleStepperPress(step.stepIndex)}
+              style={styles.tab}
+            >
+              <Text style={[styles.tabText, isActive && styles.activeTabText]}>
+                {step.stepName}
+              </Text>
+              {isActive && <View style={styles.activeTabIndicator} />}
+            </Pressable>
+          );
+        })}
+      </View>
       <ScrollView
         style={styles.scrollView}
         contentContainerStyle={styles.scrollContent}
         showsVerticalScrollIndicator={false}
       >
-        {/* Stepper Container */}
-        <View style={styles.stepperContainer}>
-          {steps.map((step, index) => (
-            <View key={step.stepIndex} style={styles.stepWrapper}>
-              <Pressable
-                onPress={() => handleStepperPress(index + 1)}
-                style={({ pressed }) => [
-                  styles.stepButton,
-                  pressed && styles.stepButtonPressed,
-                ]}
-              >
-                <Avatar.Text
-                  size={moderateScale(45)}
-                  label={step.stepIndex.toString()}
-                  style={[
-                    styles.stepAvatar,
-                    currentStep > step.stepIndex
-                      ? styles.completedStep
-                      : currentStep === step.stepIndex
-                      ? styles.activeStep
-                      : styles.inactiveStep,
-                  ]}
-                  labelStyle={[
-                    styles.stepLabel,
-                    currentStep > step.stepIndex
-                      ? styles.completedStepLabel
-                      : currentStep === step.stepIndex
-                      ? styles.activeStepLabel
-                      : styles.inactiveStepLabel,
-                  ]}
-                />
-              </Pressable>
-              {index < steps.length - 1 && (
-                <View
-                  style={[
-                    styles.stepperLine,
-                    currentStep > step.stepIndex + 1
-                      ? styles.completedStepperLine
-                      : currentStep > step.stepIndex
-                      ? styles.activeStepperLine
-                      : styles.inactiveStepperLine,
-                  ]}
-                />
-              )}
-            </View>
-          ))}
-        </View>
-
-        {/* Header Section */}
-        <View style={styles.headerContainer}>
-          <Text style={styles.welcomeText}>Welcome! Let{`'`}s set up</Text>
-          <Text style={styles.welcomeText}>your account.</Text>
-          <Text style={styles.roleText}>As A Tenant</Text>
-        </View>
-
         {/* Dynamic Component */}
         <View style={styles.componentContainer}>
-          {steps.filter((step) => step.stepIndex === currentStep)[0].component}
+          {steps.find((step) => step.stepIndex === currentStep)?.component}
         </View>
       </ScrollView>
     </View>
@@ -107,105 +84,66 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: "#F8F9FA",
   },
+  headerSection: {
+    paddingHorizontal: scale(20),
+    paddingTop: verticalScale(20),
+    paddingBottom: verticalScale(10),
+  },
+  title: {
+    fontSize: moderateScale(24),
+    fontWeight: "700",
+    color: theme.colors.primaryTextColor,
+    marginBottom: verticalScale(8),
+  },
+  subtitle: {
+    fontSize: moderateScale(16),
+    color: theme.colors.secondaryTextColor,
+    lineHeight: moderateScale(22),
+  },
   scrollView: {
     flex: 1,
   },
   scrollContent: {
-    paddingBottom: verticalScale(100), // Space for fixed button
+    paddingBottom: verticalScale(100),
   },
-  stepperContainer: {
+  tabsContainer: {
     flexDirection: "row",
-    justifyContent: "center",
-    alignItems: "center",
-    marginVertical: verticalScale(32),
-    paddingHorizontal: scale(20),
-    backgroundColor: "#FFFFFF",
-    paddingVertical: verticalScale(20),
     marginHorizontal: scale(16),
-    borderRadius: moderateScale(12),
-    elevation: 2,
-    shadowColor: "#000",
+    marginTop: verticalScale(20),
+    elevation: 3,
+    shadowColor: "#000000",
     shadowOffset: {
       width: 0,
-      height: 2,
+      height: 1,
     },
     shadowOpacity: 0.1,
-    shadowRadius: 3.84,
+    backgroundColor: theme.colors.secondaryBackground,
   },
-  stepWrapper: {
-    flexDirection: "row",
-    alignItems: "center",
+  tab: {
     flex: 1,
+    alignItems: "center",
+    justifyContent: "center",
+    paddingVertical: verticalScale(16),
   },
-  stepButton: {
-    borderRadius: moderateScale(30),
-  },
-  stepButtonPressed: {
-    opacity: 0.7,
-  },
-  stepAvatar: {
-    elevation: 0,
-    shadowColor: "transparent",
-  },
-  activeStep: {
-    backgroundColor: "#25265E",
-  },
-  inactiveStep: {
-    backgroundColor: "#FFFFFF",
-    borderWidth: 2,
-    borderColor: "#E0E7FF",
-  },
-  completedStep: {
-    backgroundColor: "#2F61D5",
-  },
-  stepLabel: {
+  tabText: {
     fontSize: moderateScale(16),
+    fontWeight: "500",
+    color: theme.colors.secondary,
+  },
+  activeTabText: {
+    color: theme.colors.primary,
     fontWeight: "600",
   },
-  activeStepLabel: {
-    color: "#FFFFFF",
-  },
-  inactiveStepLabel: {
-    color: "#9CA3AF",
-  },
-  completedStepLabel: {
-    color: "#FFFFFF",
-  },
-  stepperLine: {
-    flex: 1,
-    height: moderateScale(3),
-    marginHorizontal: scale(12),
-    borderRadius: moderateScale(2),
-  },
-  activeStepperLine: {
-    backgroundColor: "#2F61D5",
-  },
-  inactiveStepperLine: {
-    backgroundColor: "#E5E7EB",
-  },
-  completedStepperLine: {
-    backgroundColor: "#2F61D5",
-  },
-  headerContainer: {
-    paddingHorizontal: scale(20),
-    marginBottom: verticalScale(24),
-    alignItems: "center",
-  },
-  welcomeText: {
-    fontSize: moderateScale(24),
-    fontWeight: "700",
-    color: "#1F2937",
-    textAlign: "center",
-    lineHeight: moderateScale(32),
-  },
-  roleText: {
-    fontSize: moderateScale(16),
-    color: "#6B7280",
-    marginTop: verticalScale(8),
-    fontWeight: "400",
+  activeTabIndicator: {
+    height: verticalScale(2.5),
+    width: "100%",
+    backgroundColor: theme.colors.primary,
+    position: "absolute",
+    bottom: 0,
   },
   componentContainer: {
     flex: 1,
-    paddingHorizontal: scale(20),
+    paddingHorizontal: scale(16),
+    marginTop: verticalScale(24),
   },
 });

@@ -1,8 +1,9 @@
-import { addProperty } from "@/api/manager/property";
+import { addUnitToProperty } from "@/api/manager/property";
 import { unitDetailFields } from "@/constants/manager/UnitDetailFields";
 import { UnitDetailInfo } from "@/schemas/validation";
 import { usePropertyDetailStore } from "@/store/propertyDetailForm";
 import { useUnitDetailStore } from "@/store/unitDetailForm";
+import { theme } from "@/styles/theme";
 import {
   Balcony,
   Furnished,
@@ -12,13 +13,14 @@ import {
 } from "@/types/unitdetail";
 import { useRouter } from "expo-router";
 import { useState } from "react";
-import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
-import { RadioButton, TextInput } from "react-native-paper";
+import { StyleSheet, Text, View } from "react-native";
+import { Button, RadioButton, TextInput } from "react-native-paper";
 import { moderateScale, scale, verticalScale } from "react-native-size-matters";
 import { z } from "zod";
 
-const UnitDetails = () => {
+const UnitDetails = ({ propertyId }: { propertyId: string }) => {
   const { unit, setUnit } = useUnitDetailStore();
+  const [isLoading, setIsLoading] = useState(false);
   const [unitDetails, setUnitDetails] = useState<UnitDetail>({
     unitNumber: unit.unitNumber || "",
     unitType: unit.unitType || "",
@@ -41,14 +43,18 @@ const UnitDetails = () => {
     Partial<Record<keyof UnitDetail, string>>
   >({});
 
-  const handleNextPress = async () => {
+  const handleFinish = async () => {
     try {
-      const parsed = UnitDetailInfo.parse(unitDetails);
-      console.log("Valid data:", parsed);
+      setIsLoading(true);
+      UnitDetailInfo.parse(unitDetails);
       setErrors({});
       setUnit(unitDetails);
-      await addProperty(property, unitDetails);
-      // router.push("/(authenticated)/manager");
+      const res = await addUnitToProperty(unit, propertyId);
+      if (res) {
+        router.push("/(authenticated)/manager/");
+      } else {
+        throw new Error("Failed to add unit to property");
+      }
     } catch (error) {
       if (error instanceof z.ZodError) {
         const formatted = error.format();
@@ -70,18 +76,13 @@ const UnitDetails = () => {
       } else {
         console.error("Unexpected error:", error);
       }
+    } finally {
+      setIsLoading(false);
     }
   };
 
   return (
     <View style={styles.container}>
-      <View style={styles.headerSection}>
-        <Text style={styles.title}>Unit Details</Text>
-        <Text style={styles.subtitle}>
-          Set up your property to start managing tenants.
-        </Text>
-      </View>
-
       {unitDetailFields.map((field) => {
         const fieldName = field.name as keyof UnitDetail;
 
@@ -171,9 +172,17 @@ const UnitDetails = () => {
         return null;
       })}
 
-      <TouchableOpacity style={styles.nextButton} onPress={handleNextPress}>
-        <Text style={styles.nextButtonText}>Finish</Text>
-      </TouchableOpacity>
+      <Button
+        mode="contained"
+        contentStyle={styles.primaryButton}
+        style={{ backgroundColor: theme.colors.primary }}
+        labelStyle={styles.primaryButtonText}
+        onPress={handleFinish}
+        loading={isLoading}
+        disabled={isLoading}
+      >
+        Finish
+      </Button>
     </View>
   );
 };
@@ -186,20 +195,6 @@ const styles = StyleSheet.create({
   propertySection: {
     flex: 1,
     paddingTop: verticalScale(20),
-  },
-  headerSection: {
-    marginBottom: verticalScale(24),
-  },
-  title: {
-    fontSize: moderateScale(24),
-    fontWeight: "700",
-    color: "#1F2937",
-    marginBottom: verticalScale(8),
-  },
-  subtitle: {
-    fontSize: moderateScale(16),
-    color: "#6B7280",
-    lineHeight: moderateScale(22),
   },
   inputContainer: {
     marginBottom: verticalScale(20),
@@ -260,5 +255,14 @@ const styles = StyleSheet.create({
     fontSize: moderateScale(16),
     marginBottom: verticalScale(4),
     color: "#374151",
+  },
+  primaryButton: {
+    borderRadius: scale(8),
+    marginVertical: scale(10),
+  },
+  primaryButtonText: {
+    fontSize: scale(16),
+    fontWeight: "600",
+    color: "#FFFFFF",
   },
 });

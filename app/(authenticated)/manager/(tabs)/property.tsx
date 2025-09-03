@@ -1,115 +1,71 @@
+import { getProperties } from "@/api/manager/property";
+import { PropertyData } from "@/api/manager/types";
 import PropertyCard from "@/components/authenticated/manager/PropertyCard";
 import EmptyStateScreen from "@/components/ui/EmptyStateScreen";
-import { Lease } from "@/types/shared/lease";
 import { router } from "expo-router";
-import { useEffect, useState } from "react";
-import { SafeAreaView, ScrollView, StyleSheet, View } from "react-native";
+import { useCallback, useEffect, useState } from "react";
+import { RefreshControl, ScrollView, StyleSheet, View } from "react-native";
 import { moderateScale, scale, verticalScale } from "react-native-size-matters";
 const Property = () => {
-  const [leases, setLeases] = useState<Lease[]>([]);
-  const [search, setSearch] = useState("");
-  const leaseDetails = {
-    id: "Lease-001",
-    address: "789 Maple Street, Denver, CO 80202, USA",
-    landlord: "Michael Thompson",
-    leaseTerm: "Jan 1, 2024 - Dec 31, 2024",
-    duration: "1 Year",
-    rent: "$500/Month",
-    lateCharges: "5% of rent amount after 10 days overdue",
-  };
+  const [properties, setProperties] = useState<PropertyData[]>([]);
+  const [refreshing, setRefreshing] = useState(false);
+
   useEffect(() => {
     (async () => {
       try {
         // TODO -> get leases from api later
-        setLeases(Array.from({ length: 10 }).map(() => leaseDetails));
-      } catch (error) {
-        setLeases([]);
+        const properties = await getProperties();
+        setProperties(properties.data);
+      } catch {
+        setProperties([]);
       }
     })();
   }, []);
+
+  const onRefresh = useCallback(async () => {
+    setRefreshing(true);
+    try {
+      const properties = await getProperties();
+      setProperties(properties.data);
+    } catch {
+      setProperties([]);
+    } finally {
+      setRefreshing(false);
+    }
+  }, []);
+
   return (
-    <SafeAreaView style={styles.safe}>
-      {leases.length > 0 ? (
-        <ScrollView
-          contentContainerStyle={styles.container}
-          showsVerticalScrollIndicator={false}
-        >
-          {/* Search Container */}
-          {/* <View style={styles.searchContainer}>
-            <TextInput
-              label=""
-              placeholder="Search by ID or Property"
-              value={search}
-              onChangeText={setSearch}
-              mode="outlined"
-              style={styles.searchInput}
-              left={
-                <TextInput.Icon
-                  icon={() => (
-                    <Ionicons
-                      name="search"
-                      size={moderateScale(20)}
-                      color="#9CA3AF"
-                    />
-                  )}
-                />
-              }
-              outlineStyle={styles.searchOutline}
-              contentStyle={styles.searchContent}
-              placeholderTextColor="#9CA3AF"
-              theme={{
-                colors: {
-                  outline: "#E5E7EB",
-                  onSurfaceVariant: "#9CA3AF",
-                },
-              }}
-            />
-          </View> */}
-          {leases.map((lease, index) => (
-            // <Pressable
-            //   key={index}
-            //   onPress={() => {
-            //     router.push({
-            //       pathname: "/(authenticated)/manager/[leaseId]",
-            //       params: { leaseId: leaseDetails.id },
-            //     });
-            //   }}
-            // >
-            //   <LeaseOverview
-            //     // image="https://i.imgur.com/RIj7FVo.png"
-            //     address={leaseDetails.address}
-            //     landlord={leaseDetails.landlord}
-            //     leaseTerm={leaseDetails.leaseTerm}
-            //     duration={leaseDetails.duration}
-            //     rent={leaseDetails.rent}
-            //     lateCharges={leaseDetails.lateCharges}
-            //     isHeaderRequired={false}
-            //   />
-            // </Pressable>
-            <PropertyCard
-              key={index}
-              propertyName="Sunset Apartments"
-              propertyType="Apartment"
-              propertyAddress="789 Maple Street, Denver, CO 80202, USA"
-              propertyImages={[
-                require("@/assets/images/dummy/apartment-img1.png"),
-                require("@/assets/images/dummy/apartment-img1.png"),
-                require("@/assets/images/dummy/apartment-img1.png"),
-              ]}
-              propertyUnits={10}
-              propertyTenants={5}
-              numberOfBedrooms={3}
-              numberOfBathrooms={2}
-              sqaureFeet={1500}
-              onViewDetails={() =>
-                router.push({
-                  pathname: "/(authenticated)/manager/[leaseId]",
-                  params: { leaseId: leaseDetails.id },
-                })
-              }
-            />
-          ))}
-        </ScrollView>
+    <ScrollView
+      contentContainerStyle={styles.container}
+      style={{ flex: 1 }}
+      showsVerticalScrollIndicator={false}
+      refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
+    >
+      {properties.length > 0 ? (
+        properties.map((property) => (
+          <PropertyCard
+            key={property.id}
+            propertyName={property.name}
+            propertyType={property.propertyType}
+            propertyAddress={property.address}
+            propertyImages={[
+              require("@/assets/images/dummy/apartment-img1.png"),
+              require("@/assets/images/dummy/apartment-img1.png"),
+              require("@/assets/images/dummy/apartment-img1.png"),
+            ]}
+            propertyUnits={property.totalUnits}
+            propertyTenants={5}
+            numberOfBedrooms={3}
+            numberOfBathrooms={2}
+            sqaureFeet={1500}
+            onViewDetails={() =>
+              router.push({
+                pathname: "/(authenticated)/manager/[leaseId]",
+                params: { leaseId: property.id },
+              })
+            }
+          />
+        ))
       ) : (
         <View
           style={{
@@ -120,12 +76,12 @@ const Property = () => {
         >
           <EmptyStateScreen
             image={require("@/assets/images/tenant/NoLeaseFound.png")}
-            title="No Lease Available"
-            subtitle="Once a lease is assigned to your unit, it will appear here."
+            title="No Properties Found"
+            subtitle="You have not added any properties yet. Add one to get started."
           />
         </View>
       )}
-    </SafeAreaView>
+    </ScrollView>
   );
 };
 export default Property;
@@ -136,6 +92,7 @@ const styles = StyleSheet.create({
     backgroundColor: "#F6F9FF",
   },
   container: {
+    flexGrow: 1,
     paddingBottom: verticalScale(24),
   },
   searchContainer: {

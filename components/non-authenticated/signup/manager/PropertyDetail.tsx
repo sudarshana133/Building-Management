@@ -1,3 +1,4 @@
+import { addProperty } from "@/api/manager/property";
 import { propertyDetailFields } from "@/constants/manager/PropertyDetailFields";
 import { PropertyDetailInfo } from "@/schemas/validation";
 import { usePropertyDetailStore } from "@/store/propertyDetailForm";
@@ -13,10 +14,12 @@ const PropertyDetail = ({
   currentStep,
   setCurrentStep,
   totalSteps,
+  setPropertyId,
 }: {
   currentStep: number;
   setCurrentStep: React.Dispatch<React.SetStateAction<number>>;
   totalSteps: number;
+  setPropertyId: React.Dispatch<React.SetStateAction<string>>;
 }) => {
   const { property, setProperty } = usePropertyDetailStore();
   const [propertyDetails, setPropertyDetails] = useState<Property>({
@@ -39,17 +42,19 @@ const PropertyDetail = ({
     { label: "Commercial", value: PropertyType.Commercial },
   ];
 
-  // const residentialTypeOptions = [
-  //   {}
-  // ]
   const handleNextPress = async () => {
     if (currentStep < totalSteps) {
       try {
-        const parsed = PropertyDetailInfo.parse(propertyDetails);
-        console.log("Valid data:", parsed);
+        PropertyDetailInfo.parse(propertyDetails);
         setErrors({});
         setProperty(propertyDetails);
-        setCurrentStep(currentStep + 1);
+        const res = await addProperty(propertyDetails);
+        if (res) {
+          setPropertyId(res.data.id);
+          setCurrentStep(currentStep + 1);
+        } else {
+          throw new Error("Error occured while adding property");
+        }
       } catch (error) {
         if (error instanceof z.ZodError) {
           const formatted = error.format();
@@ -70,13 +75,6 @@ const PropertyDetail = ({
     <View style={styles.container}>
       {/* Property Details Section */}
       <View style={styles.propertySection}>
-        <View style={styles.headerSection}>
-          <Text style={styles.title}>Add Property Details</Text>
-          <Text style={styles.subtitle}>
-            Set up your property to start managing tenants.
-          </Text>
-        </View>
-
         {propertyDetailFields.map((propertyDetailField) => {
           const fieldName = propertyDetailField.name as keyof Property;
 
@@ -184,20 +182,6 @@ const styles = StyleSheet.create({
   propertySection: {
     flex: 1,
     paddingTop: verticalScale(20),
-  },
-  headerSection: {
-    marginBottom: verticalScale(24),
-  },
-  title: {
-    fontSize: moderateScale(24),
-    fontWeight: "700",
-    color: "#1F2937",
-    marginBottom: verticalScale(8),
-  },
-  subtitle: {
-    fontSize: moderateScale(16),
-    color: "#6B7280",
-    lineHeight: moderateScale(22),
   },
   inputContainer: {
     marginBottom: verticalScale(20),

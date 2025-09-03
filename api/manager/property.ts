@@ -3,37 +3,72 @@ import { UnitDetail } from "@/types/unitdetail";
 import { getToken } from "@/utils/token";
 import axios from "axios";
 import { BACKEND_URL } from "..";
+import { AddPropertyResponse, AddUnitResponse, GetPropertyResponse } from "./types";
 
 
-export const addProperty = async (property: Property, unit: UnitDetail) => {
+export const addProperty = async (property: Property): Promise<AddPropertyResponse> => {
     try {
         const accessToken = await getToken();
-        const res = await axios.post(`${BACKEND_URL}/properties/add`, {
-            propertyName: property.propertyName,
-            propertyManagerName: property.propertyManagerName,
-            propertyAddress: property.propertyAddress,
+        const res = await axios.post(`${BACKEND_URL}/properties/buildings`, {
+            name: property.propertyName,
+            address: property.propertyAddress,
             propertyType: property.propertyType,
-            squareFootage: unit.squareFootage,
-            numberOfUnits: property.numberOfUnits,
-            unitNumber: unit.unitNumber,
-            unitType: unit.unitType,
-            floor: unit.floor,
-            bedrooms: unit.bedrooms,
-            bathrooms: unit.bathrooms,
-            furnished: unit.furnished,
-            balcony: unit.balcony,
-            rent: unit.rent,
-            securityDeposit: unit.securityDeposit,
-            maintenanceCharges: unit.maintenanceCharges,
-            occupancy: unit.occupancy,
-            utilityMeterNumber: unit.utilityMeterNumber
+            residentialType: property.residentialType,
+            totalUnits: property.numberOfUnits,
         }, {
             headers: {
                 Authorization: `Bearer ${accessToken}`
             }
         });
-        console.log(res.data)
+        const data: AddPropertyResponse = res.data;
+        return data;
+    } catch {
+        throw new Error("Unexpected error while adding property");
+    }
+}
+
+export const getProperties = async (): Promise<GetPropertyResponse> => {
+    try {
+        const token = await getToken();
+        const res = await axios.get(`${BACKEND_URL}/properties/buildings`, {
+            headers: {
+                Authorization: `Bearer ${token}`
+            }
+        });
+        const data: GetPropertyResponse = res.data;
+        return data;
+    } catch {
+        throw new Error("Error getting properties")
+    }
+}
+
+export const addUnitToProperty = async (unit: UnitDetail, propertyId: string): Promise<AddUnitResponse> => {
+    try {
+        const accessToken = await getToken();
+        const res = await axios.post(`${BACKEND_URL}/apartments`, {
+            propertyId,
+            unitNumber: unit.unitNumber,
+            unitType: unit.unitType,
+            floor: unit.floor,
+            bedrooms: unit.bedrooms,
+            bathrooms: unit.bathrooms,
+            squareFootage: unit.squareFootage,
+            furnished: unit.furnished,
+            balcony: unit.balcony,
+            rent: unit.rent,
+            securityDeposit: unit.securityDeposit,
+            maintenanceCharges: unit.maintenanceCharges,
+            occupancyStatus: unit.occupancy,
+            utilityMeterNumbers: unit.utilityMeterNumber
+        }, {
+            headers: {
+                Authorization: `Bearer ${accessToken}`
+            }
+        });
+        const data: AddUnitResponse = res.data;
+        return data;
     } catch (error) {
         console.log(JSON.stringify(error))
+        throw new Error("Unexpected error while adding property");
     }
 }
