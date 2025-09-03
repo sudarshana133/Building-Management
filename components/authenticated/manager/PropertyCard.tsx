@@ -92,17 +92,16 @@ const PropertyCard = ({
         {/* Header Section */}
         <View style={styles.header}>
           <Text style={styles.propertyName}>{propertyName}</Text>
-          <Text style={styles.propertyType}>{propertyType}</Text>
+          <Text style={styles.propertyType}>
+            {propertyType.slice(0, 1).toUpperCase() + propertyType.slice(1)}
+          </Text>
           <Text style={styles.propertyAddress}>{propertyAddress}</Text>
         </View>
-
-        {/* Image Carousel */}
         {propertyImages.length > 0 && (
           <View style={styles.imageSection}>
             <ImageCarousel images={propertyImages} />
           </View>
         )}
-
         {/* Stats Section */}
         <View style={styles.statsContainer}>
           <View style={styles.statItem}>
@@ -116,7 +115,6 @@ const PropertyCard = ({
             <Text style={styles.statLabel}>Tenants</Text>
           </View>
         </View>
-
         {/* Action Buttons */}
         <View style={styles.actionsContainer}>
           {cardItems.map((cardItem, index) => (
@@ -134,14 +132,12 @@ const PropertyCard = ({
             </TouchableOpacity>
           ))}
         </View>
-
         {/* Features Section */}
         <Surface style={styles.featuresContainer}>
           {renderFeatureItem("bed", numberOfBedrooms, "Bed Room")}
           {renderFeatureItem("shower", numberOfBathrooms, "Bath rooms")}
           {renderFeatureItem("ruler-square", sqaureFeet, "sq ft")}
         </Surface>
-
         {/* View Details Button */}
         <Button
           mode="contained"
