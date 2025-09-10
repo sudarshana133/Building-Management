@@ -32,6 +32,10 @@ const Authenticated = () => {
             "accessToken",
             newToken.data.accessToken
           );
+          await SecureStore.setItemAsync(
+            "refreshToken",
+            newToken.data.refreshToken
+          );
 
           // Try getting profile again with new token
           const retryProfile = await getProfile();

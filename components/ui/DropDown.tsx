@@ -13,6 +13,7 @@ interface DropDownProps<T> {
   searchPlaceholder: string;
   onSearch?: (searchTerm: string) => Promise<T[]>;
   selectedValue?: string | null;
+  emptyListMessage?: string;
 }
 
 const DropDown = <T,>({
@@ -24,6 +25,7 @@ const DropDown = <T,>({
   searchPlaceholder,
   onSearch,
   selectedValue: externalSelectedValue,
+  emptyListMessage,
 }: DropDownProps<T>) => {
   const [isFocus, setIsFocus] = useState(false);
   const [searchTerm, setSearchTerm] = useState("");
@@ -103,10 +105,6 @@ const DropDown = <T,>({
         (item) => item.label === selectedLabel
       );
       if (!exists) {
-        // If selected item is not in current data, keep the selection but show it
-        // This happens when user selects from search results
-        const currentTransformed = [...transformedData];
-        // Don't clear the selection, just ensure it's properly set
         setSelectedValue(selectedLabel);
       }
     }
@@ -140,11 +138,17 @@ const DropDown = <T,>({
     </View>
   );
 
+  const EmptyListComponent = ({ message }: { message?: string }) => (
+    <View style={styles.emptyListContainer}>
+      <Text style={styles.emptyListText}>{message || "No items found"}</Text>
+    </View>
+  );
+
   return (
     <View>
       <Dropdown
         data={transformedData}
-        search={isSearchable}
+        search={isSearchable && data.length > 0}
         style={[styles.dropdown, isFocus && { borderColor: "#3366FF" }]}
         placeholderStyle={styles.placeholderStyle}
         selectedTextStyle={styles.selectedTextStyle}
@@ -161,6 +165,9 @@ const DropDown = <T,>({
         onChangeText={setSearchTerm}
         maxHeight={200}
         autoScroll={false}
+        flatListProps={{
+          ListEmptyComponent: <EmptyListComponent message={emptyListMessage} />,
+        }}
       />
     </View>
   );
@@ -200,5 +207,13 @@ const styles = StyleSheet.create({
   itemText: {
     fontSize: moderateScale(14),
     color: "#101828",
+  },
+  emptyListContainer: {
+    padding: verticalScale(25),
+    alignItems: "center",
+  },
+  emptyListText: {
+    fontSize: moderateScale(14),
+    color: "#98A2B3",
   },
 });

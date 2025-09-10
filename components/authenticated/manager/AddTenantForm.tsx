@@ -1,3 +1,4 @@
+import { connectTenantToProperty } from "@/api/manager/tenant";
 import DropDown from "@/components/ui/DropDown";
 import { addTenantFields } from "@/constants/manager/AddTenantFields";
 import { AddTenantFormInfo } from "@/schemas/validation";
@@ -96,7 +97,18 @@ const AddTenantForm = ({
 
       AddTenantFormInfo.parse(addTenantData);
       setErrors({});
-      // TODO -> CALL THE API FOR ADDING TENANT
+      if (!initialData) {
+        const res = await connectTenantToProperty({
+          tenantEmail: addTenantData.tenant.trim(),
+          propertyName: addTenantData.property.trim(),
+          unitName: addTenantData.unit.trim(),
+          startDate: addTenantData.leaseStartDate.toString(),
+          endDate: addTenantData.leaseEndDate.toString(),
+          monthlyRent: addTenantData.rentAmount,
+          securityDeposit: addTenantData.securityDeposit,
+        });
+        console.log(res);
+      }
       // TODO -> CHECK FOR EDIT OR ADD OR NEW TENANT
       console.log(addTenantData);
     } catch (error) {
@@ -125,6 +137,7 @@ const AddTenantForm = ({
       });
     }
   }, [initialData]);
+
   return (
     <View style={styles.container}>
       <ScrollView

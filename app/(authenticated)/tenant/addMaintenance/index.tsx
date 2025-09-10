@@ -1,53 +1,87 @@
+import {
+  createMaintenanceRequest,
+  getApartmentsOfTenant,
+  getServiceCategories,
+} from "@/api/tenant/maintenance";
+import {
+  CreateMaintenanceRequestData,
+  ServiceCategory,
+} from "@/api/tenant/types";
+import { UnitData } from "@/api/types";
 import DropDown from "@/components/ui/DropDown";
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { ScrollView, StyleSheet, View } from "react-native";
 import { Button, Card, RadioButton, Text, TextInput } from "react-native-paper";
 import { moderateScale, scale, verticalScale } from "react-native-size-matters";
 
 const AddMaintenance = () => {
   // --- State Management ---
-  const [propertyList, setPropertyList] = useState([
-    "Silver Birch Villa",
-    "Oak Ridge Apartment",
-    "Maple Heights Villa",
-    "Pine Valley Condo",
-    "Cedar Park House",
-    "Willow Creek Apartment",
-    "Birch Wood Villa",
-    "Elm Street Condo",
-  ]);
-  const [serviceCategories] = useState([
-    "Electrical",
-    "Carpentry",
-    "Painting & Decorating",
-    "HVAC (Heating, Ventilation, and Air Conditioning)",
-    "Masonry & Tiling",
-    "Roofing & Waterproofing",
-    "Landscaping & Gardening",
-    "Pest Control",
-    "Appliance Repair",
-    "Cleaning & Housekeeping",
-    "Security Systems Installation",
-    "Flooring Installation & Repair",
-    "Glass & Window Work",
-  ]);
-
-  const [selectedProperty, setSelectedProperty] = useState("");
+  const [unitList, setUnitList] = useState<UnitData[]>([]);
+  const [unitDisplayList, setUnitDisplayList] = useState<string[]>([]);
+  const [serviceCategories, setServiceCategories] = useState<ServiceCategory[]>(
+    []
+  );
+  const [serviceCategoriesDisplayName, setServiceCategoriesDisplayName] =
+    useState<string[]>([]);
+  const [selectedUnit, setSelectedUnit] = useState("");
   const [selectedService, setSelectedService] = useState("");
-  const [priority, setPriority] = useState("high");
+  const [priority, setPriority] = useState("low");
   const [description, setDescription] = useState("");
 
-  const handleSubmit = () => {
-    const maintenanceRequest = {
-      property: selectedProperty,
-      serviceCategory: selectedService,
+  const handleSubmit = async () => {
+    const serviceCategoryId = serviceCategories.find(
+      (category) => category.name === selectedService
+    )?.id!;
+    const apartmendId = unitList.find(
+      (unit) => unit.unitNumber === selectedUnit
+    )?.id!;
+    const maintenanceRequest: CreateMaintenanceRequestData = {
+      apartmentId: apartmendId,
+      serviceCategoryId: serviceCategoryId,
       priority: priority,
       description: description,
     };
-    console.log("--- Maintenance Request Submitted ---");
-    console.log(JSON.stringify(maintenanceRequest, null, 2));
+    try {
+      await createMaintenanceRequest(maintenanceRequest);
+    } catch (error) {
+      console.log(JSON.stringify(error));
+    }
   };
 
+  // Getting all the service categories
+  useEffect(() => {
+    (async () => {
+      const [serviceResult, unitResult] = await Promise.allSettled([
+        getServiceCategories(),
+        getApartmentsOfTenant(),
+      ]);
+
+      if (serviceResult.status === "fulfilled") {
+        setServiceCategories(serviceResult.value.data);
+        setServiceCategoriesDisplayName(
+          serviceResult.value.data.map((item) => item.name)
+        );
+      } else {
+        console.error(
+          "Error fetching service categories:",
+          serviceResult.reason
+        );
+        setServiceCategories([]);
+        setServiceCategoriesDisplayName([]);
+      }
+
+      if (unitResult.status === "fulfilled") {
+        setUnitList(unitResult.value.data);
+        setUnitDisplayList(
+          unitResult.value.data.map((unit) => unit.unitNumber)
+        );
+      } else {
+        console.error("Error fetching apartments:", unitResult.reason);
+        setUnitList([]);
+        setUnitDisplayList([]);
+      }
+    })();
+  }, []);
   const getPriorityConfig = (priorityLevel: string) => {
     switch (priorityLevel) {
       case "low":
@@ -88,7 +122,7 @@ const AddMaintenance = () => {
         "Oak Ridge Apartment",
       ].filter((item) => item.toLowerCase().includes(searchTerm.toLowerCase()));
       return mockResults;
-    } catch (error) {
+    } catch  {
       return [];
     }
   };
@@ -103,9 +137,9 @@ const AddMaintenance = () => {
       <View style={styles.fieldContainer}>
         <Text style={styles.label}>Property</Text>
         <DropDown
-          data={propertyList}
+          data={unitDisplayList}
           isSearchable={true}
-          onSelecteItem={(item: string) => setSelectedProperty(item)}
+          onSelecteItem={(item: string) => setSelectedUnit(item)}
           label="label"
           placeholder="Select Property"
           searchPlaceholder="Search Property"
@@ -117,7 +151,7 @@ const AddMaintenance = () => {
       <View style={styles.fieldContainer}>
         <Text style={styles.label}>Service Category</Text>
         <DropDown
-          data={serviceCategories}
+          data={serviceCategoriesDisplayName}
           isSearchable={false}
           onSelecteItem={(item: string) => setSelectedService(item)}
           label="label"
