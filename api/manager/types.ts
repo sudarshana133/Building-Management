@@ -22,28 +22,7 @@ export interface AddPropertyResponse {
 }
 
 export interface AddUnitResponse {
-    data: {
-        balcony: string;
-        bathrooms: number;
-        bedrooms: number;
-        createdAt: string;
-        documents: string | null;
-        floor: number;
-        furnished: string;
-        id: string;
-        maintenanceCharges: number;
-        occupancyStatus: string;
-        rent: number;
-        securityDeposit: number;
-        squareFootage: number;
-        tenantEmail: string | null;
-        tenantName: string | null;
-        tenantPhone: string | null;
-        unitNumber: string;
-        unitType: string;
-        updatedAt: string;
-        utilityMeterNumbers: string;
-    };
+    data: UnitData;
     errors: any | null;
     message: string;
     path: string | null;
@@ -120,10 +99,13 @@ export interface GlobalTenantSearchResponse extends BaseResponse {
 
 export interface AddTenantRequest {
     tenantEmail: string;
-    propertyName: string;
-    unitName: string;
+    apartmentId: string;
     startDate: string;
     endDate: string;
     monthlyRent: number;
     securityDeposit: number;
+}
+
+export interface UnoccupiedUnitsResponse extends BaseResponse {
+    data: UnitData[];
 }

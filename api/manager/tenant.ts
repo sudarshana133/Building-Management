@@ -20,7 +20,14 @@ export const searchTenantsFromApi = async (searchTerm: string): Promise<GlobalTe
 export const connectTenantToProperty = async (data: AddTenantRequest) => {
     try {
         const token = await getToken();
-        const res = await axios.post(`${BACKEND_URL}/tenants/connect`, data, {
+        const res = await axios.post(`${BACKEND_URL}/tenants/connect`, {
+            tenantEmail: data.tenantEmail,
+            apartmentId: data.apartmentId,
+            startDate: data.startDate,
+            endDate: data.endDate,
+            monthlyRent: data.monthlyRent,
+            securityDeposit: data.securityDeposit
+        }, {
             headers: {
                 Authorization: `Bearer ${token}`
             }

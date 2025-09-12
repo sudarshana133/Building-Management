@@ -6,4 +6,5 @@ export interface Lease {
     duration: string;
     rent: string;
     lateCharges: string;
+    propertyName: string;
 }

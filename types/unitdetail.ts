@@ -26,9 +26,9 @@ export enum Furnished {
 }
 
 export enum Occupancy {
-    Occupied = "occupied",
-    UnderMaintenance = "under-maintenance",
-    Vacant  = "vacant"
+    Occupied = "OCCUPIED",
+    UnderMaintenance = "UNDER-MAINTENANCE",
+    Vacant  = "VACANT"
 }
 
 export enum UnitDetailFieldType {

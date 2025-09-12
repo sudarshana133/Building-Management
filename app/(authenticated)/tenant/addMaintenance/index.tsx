@@ -122,7 +122,7 @@ const AddMaintenance = () => {
         "Oak Ridge Apartment",
       ].filter((item) => item.toLowerCase().includes(searchTerm.toLowerCase()));
       return mockResults;
-    } catch  {
+    } catch {
       return [];
     }
   };

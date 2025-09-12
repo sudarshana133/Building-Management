@@ -49,7 +49,7 @@ export const UnitDetailInfo = z.object({
   bathrooms: z.number().min(1, "Number of bathrooms should be greater than 0"),
   balcony: z.enum(["yes", "no"]),
   furnished: z.enum(["furnished", "semi-furnished", "unfurnished"]),
-  occupancy: z.enum(["occupied", "under-maintenance","vacant"]),
+  occupancy: z.enum(["OCCUPIED", "UNDER-MAINTENANCE", "VACANT"]),
   rent: z.number(),
   securityDeposit: z.number(),
   maintenanceCharges: z.number(),
@@ -72,9 +72,7 @@ export const PasswordUpdateInfo = z.object({
 
 export const AddTenantFormInfo = z.object({
   tenant: z.string().min(1, "Please select a tenant"),
-  property: z.string().min(1, "Please select a property"),
   unit: z.string().min(1, "Please select a unit"),
-  leaseId: z.string().min(1, "Lease ID is required"),
   leaseStartDate: z.date(),
   leaseEndDate: z.date(),
   paymentFrequency: z.number().min(1, "Payment frequency must be greater than 0"),

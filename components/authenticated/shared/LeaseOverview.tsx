@@ -13,6 +13,7 @@ interface LeaseOverviewProps {
   rent: string;
   lateCharges: string;
   isHeaderRequired: boolean;
+  propertyName: string;
 }
 
 export default function LeaseOverview({
@@ -24,6 +25,7 @@ export default function LeaseOverview({
   rent,
   lateCharges,
   isHeaderRequired,
+  propertyName,
 }: LeaseOverviewProps) {
   return (
     <View style={styles.container}>
@@ -54,7 +56,7 @@ export default function LeaseOverview({
             style={styles.image}
           />
           <View style={{ flex: 1 }}>
-            <Text style={styles.propertyName}>Sunset Apartments</Text>
+            <Text style={styles.propertyName}>{propertyName}</Text>
             <Text style={styles.address}>{address}</Text>
           </View>
         </View>

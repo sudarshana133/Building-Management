@@ -1,4 +1,3 @@
-import { searchMineProperties } from "@/api/manager/property";
 import { searchTenantsFromApi } from "@/api/manager/tenant";
 import { searchMineUnits } from "@/api/manager/unit";
 import { FieldType } from "@/types/shared/userInfo";
@@ -11,14 +10,7 @@ const searchTenants = async (searchTerm: string) => {
     return [];
   }
 };
-const searchProperties = async (searchTerm: string) => {
-  try {
-    const result = await searchMineProperties(searchTerm);
-    return result.data.map((item) => item.name);
-  } catch {
-    return [];
-  }
-};
+
 const searchUnits = async (searchTerm: string) => {
   try {
     const result = await searchMineUnits(searchTerm);
@@ -38,25 +30,12 @@ export const addTenantFields = [
     searchPlaceholder: "Search Tenant",
   },
   {
-    name: "property",
-    label: "Property",
-    type: FieldType.Select,
-    searchFunc: searchProperties,
-    placeholder: "Select Property",
-    searchPlaceholder: "Search Property",
-  },
-  {
     name: "unit",
     label: "Unit",
     type: FieldType.Select,
     searchFunc: searchUnits,
     placeholder: "Select Unit",
     searchPlaceholder: "Search Unit",
-  },
-  {
-    name: "leaseId",
-    label: "Lease Id",
-    type: FieldType.Text,
   },
   {
     name: "leaseStartDate",

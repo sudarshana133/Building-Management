@@ -28,3 +28,19 @@ export interface CreateMaintenanceRequestData {
 export interface GetApartmentsResponse extends BaseResponse {
     data: UnitData[];
 }
+
+export interface LeaseDetail {
+    id: string;
+    propertyName: string;
+    startDate: string;
+    endDate: string;
+    monthlyRent: number;
+    securityDeposit: number;
+    notes: string | null;
+    isActive: boolean;
+    createdAt: string;
+    updatedAt: string;
+}
+export interface GetTenantLeasesResponse extends BaseResponse {
+    data: LeaseDetail[]
+}

@@ -38,7 +38,6 @@ const AddTenant = () => {
             setTimeout(() => {
               setInitialData({
                 tenant: "Tenant 1",
-                property: "Property 1",
                 unit: "Unit 1",
                 leaseId: "Lease 1",
                 leaseStartDate: new Date(),

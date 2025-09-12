@@ -1,10 +1,13 @@
 import { connectTenantToProperty } from "@/api/manager/tenant";
+import { unoccupiedUnits } from "@/api/manager/unit";
+import { UnitData } from "@/api/types";
 import DropDown from "@/components/ui/DropDown";
 import { addTenantFields } from "@/constants/manager/AddTenantFields";
 import { AddTenantFormInfo } from "@/schemas/validation";
 import { AddTenantType } from "@/types/shared/tenant";
 import { FieldType } from "@/types/shared/userInfo";
 import DateTimePicker from "@react-native-community/datetimepicker";
+import { router } from "expo-router";
 import { useEffect, useState } from "react";
 import {
   Platform,
@@ -25,9 +28,7 @@ const AddTenantForm = ({
 }) => {
   const [addTenantData, setAddTenantData] = useState<AddTenantType>({
     tenant: initialData?.tenant || "",
-    property: initialData?.property || "",
     unit: initialData?.unit || "",
-    leaseId: initialData?.leaseId || "",
     leaseStartDate: initialData?.leaseStartDate || new Date(),
     leaseEndDate: initialData?.leaseEndDate || new Date(),
     paymentFrequency: initialData?.paymentFrequency || 0,
@@ -37,9 +38,7 @@ const AddTenantForm = ({
 
   const [errors, setErrors] = useState<{
     tenant?: string;
-    property?: string;
     unit?: string;
-    leaseId?: string;
     leaseStartDate?: string;
     leaseEndDate?: string;
     paymentFrequency?: string;
@@ -54,14 +53,8 @@ const AddTenantForm = ({
     "Tenant 4",
     "Tenant 5",
   ]);
-  const [properties] = useState([
-    "Property 1",
-    "Property 2",
-    "Property 3",
-    "Property 4",
-    "Property 5",
-  ]);
-  const [units] = useState(["Unit 1", "Unit 2", "Unit 3", "Unit 4", "Unit 5"]);
+  const [units, setUnits] = useState<UnitData[]>([]);
+  const [unitsNames, setUnitNames] = useState<string[]>([]);
   const [isLoading, setIsLoading] = useState(false);
 
   const [showDatePicker, setShowDatePicker] = useState<{
@@ -94,20 +87,22 @@ const AddTenantForm = ({
   const handleSubmit = async () => {
     try {
       setIsLoading(true);
-
       AddTenantFormInfo.parse(addTenantData);
       setErrors({});
+      const apartmentId = units.find(
+        (unit) => unit.unitNumber === addTenantData.unit
+      )?.id!;
       if (!initialData) {
         const res = await connectTenantToProperty({
           tenantEmail: addTenantData.tenant.trim(),
-          propertyName: addTenantData.property.trim(),
-          unitName: addTenantData.unit.trim(),
-          startDate: addTenantData.leaseStartDate.toString(),
-          endDate: addTenantData.leaseEndDate.toString(),
+          apartmentId: apartmentId,
+          startDate: addTenantData.leaseStartDate.toISOString().split("T")[0],
+          endDate: addTenantData.leaseEndDate.toISOString().split("T")[0],
           monthlyRent: addTenantData.rentAmount,
           securityDeposit: addTenantData.securityDeposit,
         });
         console.log(res);
+        router.push("/(authenticated)/manager/");
       }
       // TODO -> CHECK FOR EDIT OR ADD OR NEW TENANT
       console.log(addTenantData);
@@ -137,6 +132,18 @@ const AddTenantForm = ({
       });
     }
   }, [initialData]);
+
+  useEffect(() => {
+    (async () => {
+      try {
+        const res = await unoccupiedUnits();
+        setUnits(res.data);
+        setUnitNames(res.data.map((unit) => unit.unitNumber));
+      } catch (error) {
+        console.log(JSON.stringify(error));
+      }
+    })();
+  }, []);
 
   return (
     <View style={styles.container}>
@@ -202,13 +209,7 @@ const AddTenantForm = ({
                   selectedValue={
                     addTenantData[field.name as keyof AddTenantType] as string
                   }
-                  data={
-                    field.name === "tenant"
-                      ? tenants
-                      : field.name === "property"
-                      ? properties
-                      : units
-                  }
+                  data={field.name === "tenant" ? tenants : unitsNames}
                   isSearchable={true}
                   label={field.label}
                   onSearch={field.searchFunc}
