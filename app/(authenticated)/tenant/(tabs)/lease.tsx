@@ -1,9 +1,12 @@
+import { getTenantLeases } from "@/api/tenant/leases";
 import LeaseOverview from "@/components/authenticated/shared/LeaseOverview";
 import EmptyStateScreen from "@/components/ui/EmptyStateScreen";
+import { theme } from "@/styles/theme";
 import { Lease } from "@/types/shared/lease";
+import { dateFormatFromString } from "@/utils/date-format";
 import { Ionicons } from "@expo/vector-icons";
 import { router } from "expo-router";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   Pressable,
   RefreshControl,
@@ -11,37 +14,90 @@ import {
   StyleSheet,
   View,
 } from "react-native";
-import { TextInput } from "react-native-paper";
+import { ActivityIndicator, TextInput } from "react-native-paper";
 import { moderateScale, scale, verticalScale } from "react-native-size-matters";
 
 const Leases = () => {
   const [search, setSearch] = useState("");
   const [leases, setLeases] = useState<Lease[]>([]);
-  const leaseDetails = {
-    id: "Lease-001",
-    address: "789 Maple Street, Denver, CO 80202, USA",
-    landlord: "Michael Thompson",
-    leaseTerm: "Jan 1, 2024 - Dec 31, 2024",
-    duration: "1 Year",
-    rent: "$500/Month",
-    lateCharges: "5% of rent amount after 10 days overdue",
-  };
+  const [loading, setLoading] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
+
+  // Filter leases based on search input
+  const filteredLeases = useMemo(() => {
+    if (!search.trim()) {
+      return leases;
+    }
+
+    const searchTerm = search.toLowerCase().trim();
+    return leases.filter(
+      (lease) =>
+        lease.propertyName.toLowerCase().includes(searchTerm) ||
+        lease.id.toString().toLowerCase().includes(searchTerm)
+    );
+  }, [leases, search]);
+
   const getLeases = async () => {
     try {
-      // TODO -> get leases from api later
-      const random = Math.random();
-      if (random < 0.8) {
-        throw new Error("Demo error");
-      }
-      setLeases(Array.from({ length: 10 }).map(() => leaseDetails));
-    } catch (error) {
+      setLoading(true);
+      const res = await getTenantLeases();
+      console.log(res);
+      setLeases(
+        res.data.map((lease) => {
+          const start = new Date(lease.startDate);
+          const end = new Date(lease.endDate);
+
+          // Difference in milliseconds
+          const diffMs = end.getTime() - start.getTime();
+
+          // Convert to days
+          const diffDays = Math.ceil(diffMs / (1000 * 60 * 60 * 24));
+
+          // Optionally convert to months/years
+          const diffMonths = Math.floor(diffDays / 30);
+          const diffYears = Math.floor(diffMonths / 12);
+
+          let duration = "";
+          if (diffYears > 0) {
+            duration = `${diffYears} year${diffYears > 1 ? "s" : ""}`;
+          } else if (diffMonths > 0) {
+            duration = `${diffMonths} month${diffMonths > 1 ? "s" : ""}`;
+          } else {
+            duration = `${diffDays} day${diffDays > 1 ? "s" : ""}`;
+          }
+
+          return {
+            id: lease.id,
+            propertyName: lease.propertyName,
+            rent: lease.monthlyRent.toString(),
+            landlord: "",
+            address: "",
+            duration,
+            leaseTerm: `${dateFormatFromString(
+              lease.startDate
+            )} - ${dateFormatFromString(lease.endDate)}`,
+            lateCharges: "",
+          };
+        })
+      );
+    } catch {
       setLeases([]);
+    } finally {
+      setLoading(false);
     }
   };
+
   useEffect(() => {
     getLeases();
   }, []);
+
+  if (loading) {
+    return (
+      <View style={{ flex: 1, justifyContent: "center", alignItems: "center" }}>
+        <ActivityIndicator color={theme.colors.primary} size="large" />
+      </View>
+    );
+  }
 
   return (
     <ScrollView
@@ -69,7 +125,7 @@ const Leases = () => {
                     <Ionicons
                       name="search"
                       size={moderateScale(20)}
-                      color="#9CA3AF"
+                      color={theme.colors.secondary}
                     />
                   )}
                 />
@@ -84,36 +140,48 @@ const Leases = () => {
                 },
               }}
             />
-            {/* <TouchableOpacity
-            style={styles.filterButton}
-            onPress={handleFilterPress}
-            activeOpacity={0.7}
-          >
-            <Ionicons name="filter" size={moderateScale(20)} color="#6B7280" />
-          </TouchableOpacity> */}
           </View>
-          {leases.map((lease, index) => (
-            <Pressable
-              key={index}
-              onPress={() => {
-                router.push({
-                  pathname: "/(authenticated)/tenant/[leaseId]",
-                  params: { leaseId: leaseDetails.id },
-                });
+
+          {/* Show filtered results or no results message */}
+          {filteredLeases.length > 0 ? (
+            filteredLeases.map((lease, index) => (
+              <Pressable
+                key={lease.id} // Use lease.id instead of index for better performance
+                onPress={() => {
+                  router.push({
+                    pathname: "/(authenticated)/tenant/[leaseId]",
+                    params: { leaseId: lease.id },
+                  });
+                }}
+              >
+                <LeaseOverview
+                  address={lease.address}
+                  landlord={lease.landlord}
+                  leaseTerm={lease.leaseTerm}
+                  duration={lease.duration}
+                  rent={lease.rent}
+                  lateCharges={lease.lateCharges}
+                  isHeaderRequired={false}
+                  propertyName={lease.propertyName}
+                />
+              </Pressable>
+            ))
+          ) : (
+            <View
+              style={{
+                flex: 1,
+                justifyContent: "center",
+                alignItems: "center",
+                marginTop: verticalScale(100),
               }}
             >
-              <LeaseOverview
-                // image="https://i.imgur.com/RIj7FVo.png"
-                address={leaseDetails.address}
-                landlord={leaseDetails.landlord}
-                leaseTerm={leaseDetails.leaseTerm}
-                duration={leaseDetails.duration}
-                rent={leaseDetails.rent}
-                lateCharges={leaseDetails.lateCharges}
-                isHeaderRequired={false}
+              <EmptyStateScreen
+                image={require("@/assets/images/tenant/NoLeaseFound.png")}
+                title="No Matching Leases"
+                subtitle={`No leases found matching "${search}". Try a different search term.`}
               />
-            </Pressable>
-          ))}
+            </View>
+          )}
         </>
       ) : (
         <View

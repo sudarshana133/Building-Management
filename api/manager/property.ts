@@ -72,3 +72,19 @@ export const addUnitToProperty = async (unit: UnitDetail, propertyId: string): P
         throw new Error("Unexpected error while adding property");
     }
 }
+
+export const getUnoccupiedProperties = async () => {
+    try {
+        const token = await getToken();
+        const res = await axios.get(`${BACKEND_URL}/properties/unoccupied`, {
+            headers: {
+                Authorization: `Bearer ${token}`
+            }
+        });
+        console.log(res.data);
+        const data = res.data;
+        return data;
+    } catch {
+        throw new Error("Some error occured while getting unoccupied properties")
+    }
+}
