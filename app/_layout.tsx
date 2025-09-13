@@ -1,4 +1,5 @@
 import EmptyStateScreen from "@/components/ui/EmptyStateScreen";
+import { toastConfig } from "@/components/ui/Toast";
 import { theme } from "@/styles/theme";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import NetInfo from "@react-native-community/netinfo";
@@ -9,6 +10,7 @@ import { useEffect, useState } from "react";
 import { ActivityIndicator, View } from "react-native";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { PaperProvider } from "react-native-paper";
+import Toast from "react-native-toast-message";
 
 export default function RootLayout() {
   const [status, setStatus] = useState<{
@@ -113,6 +115,7 @@ export default function RootLayout() {
               <Stack.Screen name="index" />
             </Stack>
           )}
+          <Toast config={toastConfig} />
         </GestureHandlerRootView>
       </PaperProvider>
     </>
