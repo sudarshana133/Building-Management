@@ -1,18 +1,24 @@
-import { getToken } from "@/utils/token";
-import axios from "axios";
+import { getToken, handleAuthenticationFailure } from "@/utils/token";
+import axios, { isAxiosError } from "axios";
 import { BACKEND_URL } from "..";
 import { CreateMaintenanceRequestData, GetApartmentsResponse, GetServiceCategoriesResponse } from "./types";
 
 export const getServiceCategories = async (): Promise<GetServiceCategoriesResponse> => {
     try {
         const token = await getToken();
+        if (!token) {
+            throw new Error("Authentication required");
+        }
         const res = await axios.get(`${BACKEND_URL}/maintenance/categories`, {
             headers: {
                 Authorization: `Bearer ${token}`
             }
         });
         return res.data;
-    } catch {
+    } catch (error) {
+        if (isAxiosError(error) && error.response?.status === 401) {
+            await handleAuthenticationFailure();
+        }
         throw new Error("Some error occured while getting service categories")
     }
 }
@@ -20,6 +26,9 @@ export const getServiceCategories = async (): Promise<GetServiceCategoriesRespon
 export const createMaintenanceRequest = async (data: CreateMaintenanceRequestData) => {
     try {
         const token = await getToken();
+        if (!token) {
+            throw new Error("Authentication required");
+        }
         const res = await axios.post(`${BACKEND_URL}/maintenance/requests`, {
             headers: {
                 Authorization: `Bearer ${token}`
@@ -28,14 +37,19 @@ export const createMaintenanceRequest = async (data: CreateMaintenanceRequestDat
         });
         console.log(res.data);
     } catch (error) {
-        console.log(JSON.stringify(error))
+        if (isAxiosError(error) && error.response?.status === 401) {
+            await handleAuthenticationFailure();
+        }
         throw new Error("Some error occured while getting service categories")
     }
 }
 
-export const getApartmentsOfTenant = async():Promise<GetApartmentsResponse>=>{
+export const getApartmentsOfTenant = async (): Promise<GetApartmentsResponse> => {
     try {
         const token = await getToken();
+        if (!token) {
+            throw new Error("Authentication required");
+        }
         const res = await axios.get(`${BACKEND_URL}/apartments`, {
             headers: {
                 Authorization: `Bearer ${token}`
@@ -43,7 +57,9 @@ export const getApartmentsOfTenant = async():Promise<GetApartmentsResponse>=>{
         });
         return res.data;
     } catch (error) {
-        console.log(JSON.stringify(error))
+        if (isAxiosError(error) && error.response?.status === 401) {
+            await handleAuthenticationFailure();
+        }
         throw new Error("Some error occured while getting service categories")
     }
 }
