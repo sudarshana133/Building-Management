@@ -67,11 +67,11 @@ const Leases = () => {
           }
 
           return {
-            id: lease.id,
+            id: lease.connectionId,
             propertyName: lease.propertyName,
             rent: lease.monthlyRent.toString(),
-            landlord: "",
-            address: "",
+            landlord: lease.managerName,
+            address: lease.propertyAddress,
             duration,
             leaseTerm: `${dateFormatFromString(
               lease.startDate
@@ -146,7 +146,7 @@ const Leases = () => {
           {filteredLeases.length > 0 ? (
             filteredLeases.map((lease, index) => (
               <Pressable
-                key={lease.id} // Use lease.id instead of index for better performance
+                key={lease.id}
                 onPress={() => {
                   router.push({
                     pathname: "/(authenticated)/tenant/[leaseId]",

@@ -33,7 +33,9 @@ const LeaseDetailCard = ({ data }: { data: ApartmentData }) => {
   const renderDetailRow = (label: string, value: string, isLast = false) => (
     <View style={[styles.detailRow, isLast && styles.lastDetailRow]}>
       <Text style={styles.detailLabel}>{label}</Text>
-      <Text style={styles.detailValue}>{value}</Text>
+      <Text style={styles.detailValue} numberOfLines={1}>
+        {value}
+      </Text>
     </View>
   );
 
@@ -56,7 +58,9 @@ const LeaseDetailCard = ({ data }: { data: ApartmentData }) => {
             size={moderateScale(20)}
             color="#666"
           />
-          <Text style={styles.apartmentType}>{data.type}</Text>
+          <Text style={styles.apartmentType}>
+            {`${data.type[0].toUpperCase()}${data.type.slice(1).toLowerCase()}`}
+          </Text>
         </View>
 
         <Text style={styles.apartmentName}>{data.name}</Text>
@@ -83,25 +87,25 @@ const LeaseDetailCard = ({ data }: { data: ApartmentData }) => {
       </Surface>
 
       {/* Contact Section */}
-      <Card.Content style={styles.contactContent}>
-        <View style={styles.contactRow}>
+      <Surface style={styles.featuresContainer}>
+        {data.contact.avatar && (
           <Avatar.Image
             size={moderateScale(40)}
             source={{ uri: data.contact.avatar }}
           />
-          <View style={styles.contactInfo}>
-            <Text style={styles.contactName}>{data.contact.name}</Text>
-            <Text style={styles.contactEmail}>{data.contact.email}</Text>
-            <Text style={styles.contactPhone}>{data.contact.phone}</Text>
-          </View>
-          <IconButton
-            icon="message"
-            size={moderateScale(20)}
-            iconColor="#2F61D5"
-            style={styles.messageButton}
-          />
+        )}
+        <View style={styles.contactInfo}>
+          <Text style={styles.contactName}>{data.contact.name}</Text>
+          <Text style={styles.contactEmail}>{data.contact.email}</Text>
+          <Text style={styles.contactPhone}>{data.contact.phone}</Text>
         </View>
-      </Card.Content>
+        <IconButton
+          icon="message"
+          size={moderateScale(20)}
+          iconColor="#2F61D5"
+          style={styles.messageButton}
+        />
+      </Surface>
 
       {/* Lease Details Section */}
       <Card.Content style={styles.sectionContent}>
@@ -142,9 +146,18 @@ const LeaseDetailCard = ({ data }: { data: ApartmentData }) => {
         <Divider />
         {renderDetailRow("Floor :", data.unit.floor)}
         <Divider />
-        {renderDetailRow("Status :", data.unit.status)}
+        {renderDetailRow(
+          "Status :",
+          `${data.unit.status[0]}${data.unit.status.slice(1).toLowerCase()}`
+        )}
         <Divider />
-        {renderDetailRow("Furnished :", data.unit.furnished, true)}
+        {renderDetailRow(
+          "Furnished :",
+          `${data.unit.furnished[0]}${data.unit.furnished
+            .slice(1)
+            .toLowerCase()}`,
+          true
+        )}
       </Card.Content>
 
       {/* Bottom Action Buttons */}
@@ -246,9 +259,6 @@ const styles = StyleSheet.create({
     color: "#666",
     marginTop: verticalScale(2),
     textAlign: "center",
-  },
-  contactContent: {
-    paddingVertical: verticalScale(16),
   },
   contactRow: {
     flexDirection: "row",
