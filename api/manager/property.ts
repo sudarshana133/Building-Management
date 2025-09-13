@@ -1,7 +1,7 @@
 import { Property } from "@/types/property";
 import { UnitDetail } from "@/types/unitdetail";
-import { getToken } from "@/utils/token";
-import axios from "axios";
+import { getToken, handleAuthenticationFailure } from "@/utils/token";
+import axios, { isAxiosError } from "axios";
 import { BACKEND_URL } from "..";
 import { AddPropertyResponse, AddUnitResponse, GetPropertyResponse } from "./types";
 
@@ -9,6 +9,9 @@ import { AddPropertyResponse, AddUnitResponse, GetPropertyResponse } from "./typ
 export const addProperty = async (property: Property): Promise<AddPropertyResponse> => {
     try {
         const accessToken = await getToken();
+        if (!accessToken) {
+            throw new Error("Authentication required");
+        }
         const res = await axios.post(`${BACKEND_URL}/properties/buildings`, {
             name: property.propertyName,
             address: property.propertyAddress,
@@ -22,7 +25,10 @@ export const addProperty = async (property: Property): Promise<AddPropertyRespon
         });
         const data: AddPropertyResponse = res.data;
         return data;
-    } catch {
+    } catch (error) {
+        if (isAxiosError(error) && error.response?.status === 401) {
+            await handleAuthenticationFailure();
+        }
         throw new Error("Unexpected error while adding property");
     }
 }
@@ -30,6 +36,9 @@ export const addProperty = async (property: Property): Promise<AddPropertyRespon
 export const getProperties = async (): Promise<GetPropertyResponse> => {
     try {
         const token = await getToken();
+        if (!token) {
+            throw new Error("Authentication required");
+        }
         const res = await axios.get(`${BACKEND_URL}/properties/buildings`, {
             headers: {
                 Authorization: `Bearer ${token}`
@@ -37,7 +46,10 @@ export const getProperties = async (): Promise<GetPropertyResponse> => {
         });
         const data: GetPropertyResponse = res.data;
         return data;
-    } catch {
+    } catch (error) {
+        if (isAxiosError(error) && error.response?.status === 401) {
+            await handleAuthenticationFailure();
+        }
         throw new Error("Error getting properties")
     }
 }
@@ -45,6 +57,9 @@ export const getProperties = async (): Promise<GetPropertyResponse> => {
 export const addUnitToProperty = async (unit: UnitDetail, propertyId: string): Promise<AddUnitResponse> => {
     try {
         const accessToken = await getToken();
+        if (!accessToken) {
+            throw new Error("Authentication required");
+        }
         const res = await axios.post(`${BACKEND_URL}/apartments`, {
             propertyId,
             unitNumber: unit.unitNumber,
@@ -68,7 +83,9 @@ export const addUnitToProperty = async (unit: UnitDetail, propertyId: string): P
         const data: AddUnitResponse = res.data;
         return data;
     } catch (error) {
-        console.log(JSON.stringify(error))
+        if (isAxiosError(error) && error.response?.status === 401) {
+            await handleAuthenticationFailure();
+        }
         throw new Error("Unexpected error while adding property");
     }
 }
@@ -76,6 +93,9 @@ export const addUnitToProperty = async (unit: UnitDetail, propertyId: string): P
 export const getUnoccupiedProperties = async () => {
     try {
         const token = await getToken();
+        if (!token) {
+            throw new Error("Authentication required");
+        }
         const res = await axios.get(`${BACKEND_URL}/properties/unoccupied`, {
             headers: {
                 Authorization: `Bearer ${token}`
@@ -84,7 +104,10 @@ export const getUnoccupiedProperties = async () => {
         console.log(res.data);
         const data = res.data;
         return data;
-    } catch {
+    } catch (error) {
+        if (isAxiosError(error) && error.response?.status === 401) {
+            await handleAuthenticationFailure();
+        }
         throw new Error("Some error occured while getting unoccupied properties")
     }
 }

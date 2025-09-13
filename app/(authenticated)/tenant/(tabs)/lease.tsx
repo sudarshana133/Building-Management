@@ -21,7 +21,7 @@ const Leases = () => {
   const [search, setSearch] = useState("");
   const [leases, setLeases] = useState<Lease[]>([]);
   const [loading, setLoading] = useState(false);
-  const [refreshing, setRefreshing] = useState(false);
+  const [refreshing] = useState(false);
 
   // Filter leases based on search input
   const filteredLeases = useMemo(() => {
