@@ -9,13 +9,6 @@ const TenantSignup = () => {
   const [currentStep, setCurrentStep] = useState(1);
   const [propertyId,setPropertyId] = useState("");
 
-  // Allow switching to any tab
-  const handleStepperPress = (stepIndex: number) => {
-    if (stepIndex < currentStep) {
-      setCurrentStep(stepIndex);
-    }
-  };
-
   const steps = [
     {
       stepIndex: 1,
@@ -52,7 +45,6 @@ const TenantSignup = () => {
           return (
             <Pressable
               key={step.stepIndex}
-              onPress={() => handleStepperPress(step.stepIndex)}
               style={styles.tab}
             >
               <Text style={[styles.tabText, isActive && styles.activeTabText]}>

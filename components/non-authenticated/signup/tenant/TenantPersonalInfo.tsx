@@ -1,5 +1,6 @@
-import { handleSignup } from "@/api/auth";
+import { handleSignup, updateProfile } from "@/api/auth";
 import { SignUpPayload } from "@/api/auth/types";
+import ToastHelper from "@/components/ui/Toast";
 import { fields } from "@/constants/tenant/TenantFields";
 import { UserContactInfo, UserSignupInfo } from "@/schemas/validation";
 import { useUserFormStore } from "@/store/userProfileForm";
@@ -58,6 +59,7 @@ const TenantPersonalInfo = ({
     gender?: string;
     general?: string;
   }>({});
+  const [isLoading, setIsLoading] = useState(false);
 
   const handleDateChange = (event: any, selectedDate?: Date) => {
     setShowDatePicker(false);
@@ -79,6 +81,7 @@ const TenantPersonalInfo = ({
 
   const handlePress = async () => {
     try {
+      setIsLoading(true);
       const schema = isPasswordFieldToBeShown
         ? UserSignupInfo
         : UserContactInfo;
@@ -98,8 +101,19 @@ const TenantPersonalInfo = ({
 
         router.push("/(authenticated)/tenant/(tabs)");
       } else {
-        // TODO -> call the edit user details api
-        console.log(userDetails);
+        // TODO -> update the GENDER and DOB
+        await updateProfile({
+          firstName: userDetails.firstName,
+          lastName: userDetails.lastName,
+          email: userDetails.email,
+          // dateOfBirth: userDetails.dob.toString(),
+          phone: userDetails.contactNum,
+          // gender: userDetails.gender,
+          profileImageUrl: "",
+        });
+        ToastHelper.success({
+          title: "Successfully updated profile",
+        });
       }
     } catch (error) {
       if (error instanceof z.ZodError) {
@@ -117,6 +131,8 @@ const TenantPersonalInfo = ({
       } else if (error instanceof AxiosError) {
         setErrors({ general: error.message });
       }
+    } finally {
+      setIsLoading(false);
     }
   };
 
@@ -306,6 +322,8 @@ const TenantPersonalInfo = ({
           labelStyle={styles.buttonLabel}
           onPress={handlePress}
           contentStyle={styles.buttonContent}
+          loading={isLoading}
+          disabled={isLoading}
         >
           {isPasswordFieldToBeShown ? "Signup" : "Edit"}
         </Button>

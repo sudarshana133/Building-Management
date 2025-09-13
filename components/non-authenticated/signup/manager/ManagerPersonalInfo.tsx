@@ -1,4 +1,5 @@
-import { handleSignup } from "@/api/auth";
+import { handleSignup, updateProfile } from "@/api/auth";
+import ToastHelper from "@/components/ui/Toast";
 import { managerFields } from "@/constants/manager/ManagerFields";
 import { UserContactInfo, UserSignupInfo } from "@/schemas/validation";
 import { useUserFormStore } from "@/store/userProfileForm";
@@ -90,11 +91,21 @@ const ManagerPersonalInfo = ({
         await handleSignup(data, Role.Manager);
         router.push("/(not-authenticated)/login");
       } else {
-        // TODO -> call the edit user details api
-        console.log(userDetails);
+        // TODO -> update the GENDER and DOB
+        await updateProfile({
+          firstName: userDetails.firstName,
+          lastName: userDetails.lastName,
+          email: userDetails.email,
+          // dateOfBirth: userDetails.dob.toString(),
+          phone: userDetails.contactNum,
+          // gender: userDetails.gender,
+          profileImageUrl: "",
+        });
+        ToastHelper.success({
+          title: "Successfully updated profile",
+        });
       }
     } catch (error) {
-      console.log(error);
       if (error instanceof z.ZodError) {
         const formatted = error.format();
         setErrors({
@@ -109,6 +120,11 @@ const ManagerPersonalInfo = ({
         });
       } else if (error instanceof AxiosError) {
         setErrors({ general: error.message });
+      }
+      if (!isPasswordFieldToBeShown) {
+        ToastHelper.error({
+          title: "Failed to update profile",
+        });
       }
     } finally {
       setIsLoading(false);

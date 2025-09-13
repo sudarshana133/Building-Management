@@ -3,7 +3,7 @@ import { dateFormat } from "@/utils/date-format";
 import { getRefreshToken, getToken } from "@/utils/token";
 import axios, { isAxiosError } from "axios";
 import { BACKEND_URL } from "..";
-import { AuthApiError, LoginPayload, ProfileResponse, SignUpPayload } from "./types";
+import { AuthApiError, LoginPayload, ProfileResponse, SignUpPayload, UpdateProfileRequest } from "./types";
 
 
 export const handleLoginWithEmail = async (email: string, password: string, role: Role): Promise<LoginPayload> => {
@@ -71,7 +71,21 @@ export const getAccessToken = async (): Promise<LoginPayload> => {
         });
         const data: LoginPayload = res.data;
         return data;
-    } catch (error) {
+    } catch {
         throw new Error("Getting new token failed");
+    }
+}
+
+export const updateProfile = async (data: UpdateProfileRequest) => {
+    try {
+        const accessToken = await getToken();
+        const res = await axios.put(`${BACKEND_URL}/auth/update-contact`, data, {
+            headers: {
+                Authorization: `Bearer ${accessToken}`
+            }
+        });
+    } catch (error) {
+        console.log(JSON.stringify(error))
+        throw new Error("Updating profile failed")
     }
 }

@@ -1,4 +1,5 @@
 import { addProperty } from "@/api/manager/property";
+import ToastHelper from "@/components/ui/Toast";
 import { propertyDetailFields } from "@/constants/manager/PropertyDetailFields";
 import { PropertyDetailInfo } from "@/schemas/validation";
 import { usePropertyDetailStore } from "@/store/propertyDetailForm";
@@ -21,7 +22,7 @@ const PropertyDetail = ({
   totalSteps: number;
   setPropertyId: React.Dispatch<React.SetStateAction<string>>;
 }) => {
-  const { property, setProperty } = usePropertyDetailStore();
+  const { property, setProperty, reset } = usePropertyDetailStore();
   const [propertyDetails, setPropertyDetails] = useState<Property>({
     propertyName: property.propertyName || "",
     propertyManagerName: property.propertyManagerName || "",
@@ -52,6 +53,10 @@ const PropertyDetail = ({
         if (res) {
           setPropertyId(res.data.id);
           setCurrentStep(currentStep + 1);
+          ToastHelper.success({
+            title: `Property "${propertyDetails.propertyName}" added successfully.`,
+          });
+          reset();
         } else {
           throw new Error("Error occured while adding property");
         }
@@ -66,7 +71,9 @@ const PropertyDetail = ({
             propertyType: formatted.propertyType?._errors[0],
           });
         } else {
-          console.error("Unexpected error:", error);
+          ToastHelper.error({
+            title: "Error occured while adding property",
+          });
         }
       }
     }

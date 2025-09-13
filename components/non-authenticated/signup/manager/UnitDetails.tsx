@@ -1,7 +1,7 @@
 import { addUnitToProperty } from "@/api/manager/property";
+import ToastHelper from "@/components/ui/Toast";
 import { unitDetailFields } from "@/constants/manager/UnitDetailFields";
 import { UnitDetailInfo } from "@/schemas/validation";
-import { usePropertyDetailStore } from "@/store/propertyDetailForm";
 import { useUnitDetailStore } from "@/store/unitDetailForm";
 import { theme } from "@/styles/theme";
 import {
@@ -37,7 +37,6 @@ const UnitDetails = ({ propertyId }: { propertyId: string }) => {
     utilityMeterNumber: unit.utilityMeterNumber || 0,
   });
   const router = useRouter();
-  const { property } = usePropertyDetailStore();
 
   const [errors, setErrors] = useState<
     Partial<Record<keyof UnitDetail, string>>
@@ -52,6 +51,9 @@ const UnitDetails = ({ propertyId }: { propertyId: string }) => {
       const res = await addUnitToProperty(unit, propertyId);
       if (res) {
         router.push("/(authenticated)/manager/");
+        ToastHelper.success({
+          title: "Added new unit",
+        });
       } else {
         throw new Error("Failed to add unit to property");
       }
@@ -74,7 +76,9 @@ const UnitDetails = ({ propertyId }: { propertyId: string }) => {
           utilityMeterNumber: formatted.utilityMeterNumber?._errors[0],
         });
       } else {
-        console.error("Unexpected error:", error);
+        ToastHelper.error({
+          title: "Failed to add unit to property",
+        });
       }
     } finally {
       setIsLoading(false);

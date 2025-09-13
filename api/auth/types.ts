@@ -47,3 +47,13 @@ export interface ProfileData {
     verificationComplete: boolean
     gender: string;
 }
+
+export interface UpdateProfileRequest {
+    firstName?: string;
+    lastName?: string;
+    email?: string;
+    phone?: string;
+    gender?: string;
+    profileImageUrl?: string;
+    dateOfBirth?: string;
+}
