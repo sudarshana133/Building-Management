@@ -1,23 +1,40 @@
+import { getOpenRequestCount } from "@/api/manager/maintenance";
+import Skeleton from "@/components/ui/Skeleton";
 import { theme } from "@/styles/theme";
 import { Feather } from "@expo/vector-icons";
+import { useEffect, useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
 import { Avatar, Card, TouchableRipple } from "react-native-paper";
 import { scale } from "react-native-size-matters";
 
 interface ActiveMaintenaceCardProps {
-  openRequests: number;
   recentIssue: string;
   recentUser: string;
   timeAgo: string;
   isPaddingRequired?: boolean;
 }
 const ActiveMaintenaceCard = ({
-  openRequests,
   recentIssue,
   recentUser,
   timeAgo,
   isPaddingRequired = false,
 }: ActiveMaintenaceCardProps) => {
+  const [openRequestsCount, setOpenRequestsCount] = useState(0);
+  const [isLoading, setIsLoading] = useState(false);
+
+  useEffect(() => {
+    (async () => {
+      try {
+        setIsLoading(true);
+        const response = await getOpenRequestCount();
+        setOpenRequestsCount(response);
+      } catch {
+        setOpenRequestsCount(0);
+      } finally {
+        setIsLoading(false);
+      }
+    })();
+  }, []);
   return (
     <View
       style={[
@@ -41,7 +58,11 @@ const ActiveMaintenaceCard = ({
           <Feather name="tool" size={24} color="white" />
         </View>
         <Text style={styles.label}>Open Maintenance Request</Text>
-        <Text style={styles.value}>{openRequests}</Text>
+        {!isLoading ? (
+          <Text style={styles.value}>{openRequestsCount}</Text>
+        ) : (
+          <Skeleton width="30%"/>
+        )}
         {isPaddingRequired && (
           <TouchableRipple
             onPress={() => {}}
@@ -80,7 +101,7 @@ const styles = StyleSheet.create({
   },
   innerCard: {
     flex: 1,
-    padding: scale(10),
+    padding: scale(15),
     borderRadius: scale(10),
     backgroundColor: "#fff",
     shadowColor: "#000",

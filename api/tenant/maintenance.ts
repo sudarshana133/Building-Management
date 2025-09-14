@@ -29,14 +29,16 @@ export const createMaintenanceRequest = async (data: CreateMaintenanceRequestDat
         if (!token) {
             throw new Error("Authentication required");
         }
-        const res = await axios.post(`${BACKEND_URL}/maintenance/requests`, {
-            headers: {
-                Authorization: `Bearer ${token}`
-            },
-            data
-        });
+        const res = await axios.post(`${BACKEND_URL}/maintenance/requests`,
+            data,
+            {
+                headers: {
+                    Authorization: `Bearer ${token}`
+                },
+            });
         console.log(res.data);
     } catch (error) {
+        console.log(JSON.stringify(error))
         if (isAxiosError(error) && error.response?.status === 401) {
             await handleAuthenticationFailure();
         }

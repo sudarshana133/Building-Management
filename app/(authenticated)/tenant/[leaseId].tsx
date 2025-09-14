@@ -67,8 +67,7 @@ const LeaseDetails = () => {
           address: data.propertyAddress,
           rent: data.rentAmount,
           currency: "$",
-          // TODO -> UPDATE THIS period property
-          period: data.leaseDuration,
+          period: "month",
           bedrooms: data.bedrooms,
           bathrooms: data.bathrooms,
           area: data.squareFootage,

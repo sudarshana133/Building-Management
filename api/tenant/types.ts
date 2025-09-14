@@ -22,7 +22,8 @@ export interface CreateMaintenanceRequestData {
     serviceCategoryId: string;
     description: string;
     priority: string;
-    photos?: string[]
+    photos?: string[];
+    title?: string;
 }
 
 export interface GetApartmentsResponse extends BaseResponse {

@@ -37,7 +37,7 @@ const Authenticated = () => {
 
         // Set user type based on role
         setManagerOrTenant(
-          profile.role === "PROPERTY_MANAGER" ? "manager" : "tenant"
+          profile.role === "property_manager" ? "manager" : "tenant"
         );
       } catch (error) {
         console.error("Authentication error:", error);
