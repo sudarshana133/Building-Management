@@ -1,14 +1,15 @@
+import { getTenantLeases } from "@/api/tenant/leases";
 import {
   createMaintenanceRequest,
-  getApartmentsOfTenant,
   getServiceCategories,
 } from "@/api/tenant/maintenance";
 import {
   CreateMaintenanceRequestData,
+  LeaseDetail,
   ServiceCategory,
 } from "@/api/tenant/types";
-import { UnitData } from "@/api/types";
 import DropDown from "@/components/ui/DropDown";
+import ToastHelper from "@/components/ui/Toast";
 import React, { useEffect, useState } from "react";
 import { ScrollView, StyleSheet, View } from "react-native";
 import { Button, Card, RadioButton, Text, TextInput } from "react-native-paper";
@@ -16,7 +17,7 @@ import { moderateScale, scale, verticalScale } from "react-native-size-matters";
 
 const AddMaintenance = () => {
   // --- State Management ---
-  const [unitList, setUnitList] = useState<UnitData[]>([]);
+  const [unitList, setUnitList] = useState<LeaseDetail[]>([]);
   const [unitDisplayList, setUnitDisplayList] = useState<string[]>([]);
   const [serviceCategories, setServiceCategories] = useState<ServiceCategory[]>(
     []
@@ -34,17 +35,20 @@ const AddMaintenance = () => {
     )?.id!;
     const apartmendId = unitList.find(
       (unit) => unit.unitNumber === selectedUnit
-    )?.id!;
+    )?.apartmentId!;
     const maintenanceRequest: CreateMaintenanceRequestData = {
       apartmentId: apartmendId,
       serviceCategoryId: serviceCategoryId,
-      priority: priority,
+      priority: priority.toUpperCase(),
       description: description,
     };
     try {
       await createMaintenanceRequest(maintenanceRequest);
-    } catch (error) {
-      console.log(JSON.stringify(error));
+      ToastHelper.success("Maintenance request submitted successfully!");
+    } catch {
+      ToastHelper.error({
+        title: "Failed to submit request",
+      });
     }
   };
 
@@ -53,7 +57,7 @@ const AddMaintenance = () => {
     (async () => {
       const [serviceResult, unitResult] = await Promise.allSettled([
         getServiceCategories(),
-        getApartmentsOfTenant(),
+        getTenantLeases(),
       ]);
 
       if (serviceResult.status === "fulfilled") {
@@ -135,14 +139,14 @@ const AddMaintenance = () => {
     >
       {/* Property Dropdown */}
       <View style={styles.fieldContainer}>
-        <Text style={styles.label}>Property</Text>
+        <Text style={styles.label}>Unit</Text>
         <DropDown
           data={unitDisplayList}
           isSearchable={true}
           onSelecteItem={(item: string) => setSelectedUnit(item)}
           label="label"
-          placeholder="Select Property"
-          searchPlaceholder="Search Property"
+          placeholder="Select Unit"
+          searchPlaceholder="Search Unit"
           onSearch={searchProperties}
         />
       </View>

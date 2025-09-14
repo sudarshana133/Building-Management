@@ -3,7 +3,7 @@ import RentCollectedCard from "@/components/authenticated/manager/RentCollectedC
 import ActiveMaintenaceCard from "@/components/authenticated/shared/ActiveMaintenaceCard";
 import Welcome from "@/components/authenticated/shared/Welcome";
 import { router } from "expo-router";
-import { SafeAreaView, StyleSheet } from "react-native";
+import { SafeAreaView } from "react-native";
 import { scale } from "react-native-size-matters";
 const index = () => {
   return (
@@ -20,7 +20,6 @@ const index = () => {
         totalPendingAmt={500}
       />
       <ActiveMaintenaceCard
-        openRequests={20}
         recentUser="Riya"
         recentIssue="It leaks only when I turn on the tap. Water drips from the U-pipe below."
         timeAgo="15 min ago"
@@ -37,4 +36,3 @@ const index = () => {
   );
 };
 export default index;
-const styles = StyleSheet.create({});

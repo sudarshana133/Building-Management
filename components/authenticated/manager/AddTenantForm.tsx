@@ -31,7 +31,6 @@ const AddTenantForm = ({
     unit: initialData?.unit || "",
     leaseStartDate: initialData?.leaseStartDate || new Date(),
     leaseEndDate: initialData?.leaseEndDate || new Date(),
-    paymentFrequency: initialData?.paymentFrequency || 0,
     rentAmount: initialData?.rentAmount || 0,
     securityDeposit: initialData?.securityDeposit || 0,
   });
@@ -41,7 +40,6 @@ const AddTenantForm = ({
     unit?: string;
     leaseStartDate?: string;
     leaseEndDate?: string;
-    paymentFrequency?: string;
     rentAmount?: string;
     securityDeposit?: string;
   }>({});

@@ -1,6 +1,9 @@
+import { getLeaseFromId } from "@/api/tenant/leases";
 import LeaseDetailCard from "@/components/authenticated/tenant/LeaseDetailCard";
 import LeaseImageSlider from "@/components/authenticated/tenant/LeaseImageSlider";
+import { dateFormatFromString } from "@/utils/date-format";
 import { useLocalSearchParams } from "expo-router";
+import { useEffect, useState } from "react";
 import { ScrollView, StyleSheet } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { scale } from "react-native-size-matters";
@@ -44,54 +47,68 @@ export interface ApartmentData {
 
 const LeaseDetails = () => {
   const { leaseId } = useLocalSearchParams();
-  const apartmentData: ApartmentData = {
-    id: "apt-001",
-    name: "Sunset Apartments",
-    type: "Apartment",
-    address: "789 Maple Street, Denver, CO 80202, USA",
-    rent: 600,
-    currency: "$",
-    period: "month",
-    bedrooms: 2,
-    bathrooms: 3,
-    area: 1500,
-    areaUnit: "sq ft",
-    contact: {
-      name: "Same Kane",
-      email: "samekane23@gmail.com",
-      phone: "(303) 555-6213",
-      avatar:
-        "https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=150&h=150&fit=crop&crop=face",
-    },
-    lease: {
-      id: "LEASE-2025-0001",
-      term: "Jan 1, 2024 - Dec 31, 2024",
-      duration: "1 Year",
-    },
-    charges: {
-      securityDeposit: 500,
-      maintenanceCharges: 50,
-      maintenancePeriod: "month",
-      utilityMeterNumber: "785-0021-891",
-    },
-    unit: {
-      id: "A-101",
-      floor: "1st",
-      status: "Occupied",
-      furnished: "Semi",
-    },
-  };
+  const [apartmentData, setApartmentData] = useState<ApartmentData | null>(
+    null
+  );
   const images = [
     require("@/assets/images/dummy/apartment-img1.png"),
     require("@/assets/images/dummy/apartment-img1.png"),
     require("@/assets/images/dummy/apartment-img1.png"),
   ];
+  useEffect(() => {
+    (async () => {
+      try {
+        const res = await getLeaseFromId(leaseId as string);
+        const data = res.data;
+        setApartmentData({
+          id: data.apartmentId,
+          name: data.propertyName,
+          type: data.propertyType,
+          address: data.propertyAddress,
+          rent: data.rentAmount,
+          currency: "$",
+          period: "month",
+          bedrooms: data.bedrooms,
+          bathrooms: data.bathrooms,
+          area: data.squareFootage,
+          areaUnit: "sq ft",
+          contact: {
+            name: data.tenantName,
+            email: data.tenantEmail,
+            phone: data.tenantPhone,
+            avatar: "",
+          },
+          lease: {
+            id: data.leaseId,
+            term: `${dateFormatFromString(
+              data.leaseStartDate
+            )} - ${dateFormatFromString(data.leaseEndDate)}`,
+            duration: data.leaseDuration,
+          },
+          charges: {
+            securityDeposit: data.securityDeposit,
+            maintenanceCharges: data.maintenanceCharges,
+            maintenancePeriod: "",
+            utilityMeterNumber: data.utilityMeterNumbers,
+          },
+          unit: {
+            id: data.unitId,
+            floor: data.floor.toString(),
+            status: data.occupancyStatus,
+            furnished: data.furnished,
+          },
+        });
+      } catch {
+        setApartmentData(null);
+      }
+    })();
+  }, [leaseId]);
 
   return (
     <SafeAreaView style={styles.safeArea}>
       <ScrollView contentContainerStyle={styles.content}>
         <LeaseImageSlider images={images} />
-        <LeaseDetailCard data={apartmentData} />
+        {apartmentData !== null && <LeaseDetailCard data={apartmentData} />}
       </ScrollView>
     </SafeAreaView>
   );

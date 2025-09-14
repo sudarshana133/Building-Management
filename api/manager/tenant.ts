@@ -29,13 +29,15 @@ export const connectTenantToProperty = async (data: AddTenantRequest) => {
         if (!token) {
             throw new Error("Authentication required");
         }
+        // HIGH RISK -> REMOVE THE paymentFrequency field from here
         const res = await axios.post(`${BACKEND_URL}/tenants/connect`, {
             tenantEmail: data.tenantEmail,
             apartmentId: data.apartmentId,
             startDate: data.startDate,
             endDate: data.endDate,
             monthlyRent: data.monthlyRent,
-            securityDeposit: data.securityDeposit
+            securityDeposit: data.securityDeposit,
+            paymentFrequency: "Monthly"
         }, {
             headers: {
                 Authorization: `Bearer ${token}`

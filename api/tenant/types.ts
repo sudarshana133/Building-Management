@@ -22,7 +22,8 @@ export interface CreateMaintenanceRequestData {
     serviceCategoryId: string;
     description: string;
     priority: string;
-    photos?: string[]
+    photos?: string[];
+    title?: string;
 }
 
 export interface GetApartmentsResponse extends BaseResponse {
@@ -30,17 +31,60 @@ export interface GetApartmentsResponse extends BaseResponse {
 }
 
 export interface LeaseDetail {
-    id: string;
+    apartmentId: string;
+    connectionId: string;
     propertyName: string;
+    propertyId: string;
+    propertyAddress: string;
     startDate: string;
     endDate: string;
     monthlyRent: number;
     securityDeposit: number;
     notes: string | null;
     isActive: boolean;
+    managerEmail: string;
+    managerName: string;
+    managerPhone: string;
     createdAt: string;
     updatedAt: string;
+    unitId: string;
+    unitNumber: string;
 }
 export interface GetTenantLeasesResponse extends BaseResponse {
     data: LeaseDetail[]
+}
+
+export interface LeaseData {
+    apartmentId: string;
+    bathrooms: number;
+    bedrooms: number;
+    connectionId: string;
+    floor: number;
+    furnished: string;
+    hasDocuments: boolean;
+    hasMaintenanceRequests: boolean;
+    leaseDuration: string;
+    leaseEndDate: string;
+    leaseId: string;
+    leaseStartDate: string;
+    maintenanceCharges: number;
+    occupancyStatus: string;
+    propertyAddress: string;
+    propertyId: string;
+    propertyImages: string[] | null;
+    propertyName: string;
+    propertyType: string;
+    rentAmount: number;
+    securityDeposit: number;
+    squareFootage: number;
+    tenantEmail: string;
+    tenantId: string;
+    tenantName: string;
+    tenantPhone: string;
+    unitId: string;
+    utilityMeterNumbers: string;
+}
+
+export interface GetLeaseReponse extends BaseResponse {
+    data: LeaseData;
 }

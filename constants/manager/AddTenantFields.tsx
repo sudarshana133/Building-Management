@@ -48,11 +48,6 @@ export const addTenantFields = [
     type: FieldType.Date,
   },
   {
-    name: "paymentFrequency",
-    label: "Payment Frequency",
-    type: FieldType.Number,
-  },
-  {
     name: "rentAmount",
     label: "Rent Amount",
     type: FieldType.Number,
