@@ -1,10 +1,10 @@
 import { getProfile } from "@/api/auth";
 import { ProfileData } from "@/api/auth/types";
 import Skeleton from "@/components/ui/Skeleton";
-import { router } from "expo-router";
-import React, { useEffect, useState } from "react";
+import { router, useFocusEffect } from "expo-router";
+import React, { useState } from "react";
 import { Pressable, StyleSheet, View } from "react-native";
-import { Avatar, Badge, IconButton, Text } from "react-native-paper";
+import { Avatar, Badge, Button, IconButton, Text } from "react-native-paper";
 import { moderateScale, scale, verticalScale } from "react-native-size-matters";
 
 interface WelcomeProps {
@@ -21,20 +21,125 @@ export default function Welcome({
   onClick,
 }: WelcomeProps) {
   const [user, setUser] = useState<ProfileData | null>(null);
-  const [isLoading, setIsLoading] = useState(false);
-  useEffect(() => {
-    (async () => {
-      try {
-        setIsLoading(true);
-        const res = await getProfile();
-        setUser(res);
-      } catch (error) {
+  const [isLoading, setIsLoading] = useState(true);
+  const [hasError, setHasError] = useState(false);
+
+  const fetchProfile = async () => {
+    try {
+      setIsLoading(true);
+      setHasError(false);
+
+      const profileData = await getProfile();
+
+      if (profileData) {
+        setUser(profileData);
+        setHasError(false);
+      } else {
+        // getProfile returned null, indicating an error occurred
         setUser(null);
-      } finally {
-        setIsLoading(false);
+        setHasError(true);
       }
-    })();
-  }, []);
+    } catch (err) {
+      // This catch is for any unexpected errors
+      console.error("Unexpected error in fetchProfile:", err);
+      setUser(null);
+      setHasError(true);
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  useFocusEffect(
+    React.useCallback(() => {
+      let isCancelled = false;
+
+      const loadProfile = async () => {
+        try {
+          setIsLoading(true);
+          setHasError(false);
+
+          const profileData = await getProfile();
+
+          if (!isCancelled) {
+            if (profileData) {
+              setUser(profileData);
+              setHasError(false);
+            } else {
+              setUser(null);
+              setHasError(true);
+            }
+          }
+        } catch (err) {
+          if (!isCancelled) {
+            console.error("Unexpected error in loadProfile:", err);
+            setUser(null);
+            setHasError(true);
+          }
+        } finally {
+          if (!isCancelled) {
+            setIsLoading(false);
+          }
+        }
+      };
+
+      loadProfile();
+
+      return () => {
+        isCancelled = true;
+      };
+    }, [])
+  );
+
+  // Error state UI - only for non-auth errors since 401s are handled by handleAuthenticationFailure
+  if (hasError && !isLoading) {
+    return (
+      <View style={styles.container}>
+        <Avatar.Image
+          size={scale(48)}
+          source={require("@/assets/images/dummy/avatar.png")}
+        />
+        <View style={styles.textContainer}>
+          <Text variant="titleMedium" style={styles.errorText}>
+            Unable to load profile
+          </Text>
+          <Text variant="bodySmall" style={styles.errorSubText}>
+            Please check your connection and try again
+          </Text>
+          <Button
+            mode="text"
+            onPress={fetchProfile}
+            style={styles.retryButton}
+            labelStyle={styles.retryButtonText}
+          >
+            Retry
+          </Button>
+        </View>
+        {isNotificationIconRequired && (
+          <Pressable
+            style={styles.notificationContainer}
+            onPress={() => {
+              if (onClick) {
+                onClick();
+                return;
+              }
+              router.push("/(authenticated)/tenant/notifications");
+            }}
+          >
+            <IconButton
+              icon="bell"
+              size={scale(24)}
+              iconColor="#2F61D5"
+              containerColor="#E0E6F8"
+              style={styles.bell}
+            />
+            {notifications > 0 && (
+              <Badge style={styles.badge}>{notifications}</Badge>
+            )}
+          </Pressable>
+        )}
+      </View>
+    );
+  }
 
   return (
     <View style={styles.container}>
@@ -59,7 +164,6 @@ export default function Welcome({
       <View style={styles.textContainer}>
         {isLoading ? (
           <>
-            {/* Skeleton for Name */}
             <Skeleton
               width={scale(120)}
               height={moderateScale(20)}
@@ -67,7 +171,6 @@ export default function Welcome({
               animated
               style={{ marginBottom: verticalScale(6) }}
             />
-            {/* Skeleton for Email */}
             <Skeleton
               width={scale(180)}
               height={moderateScale(14)}
@@ -87,7 +190,7 @@ export default function Welcome({
         )}
       </View>
 
-      {isLoading ? null : isNotificationIconRequired ? (
+      {!isLoading && isNotificationIconRequired && (
         <Pressable
           style={styles.notificationContainer}
           onPress={() => {
@@ -109,7 +212,7 @@ export default function Welcome({
             <Badge style={styles.badge}>{notifications}</Badge>
           )}
         </Pressable>
-      ) : null}
+      )}
     </View>
   );
 }
@@ -132,6 +235,24 @@ const styles = StyleSheet.create({
   email: {
     color: "#8A8A8E",
     marginTop: verticalScale(2),
+  },
+  errorText: {
+    color: "#D32F2F",
+    fontSize: moderateScale(14),
+    fontWeight: "500",
+  },
+  errorSubText: {
+    color: "#757575",
+    fontSize: moderateScale(12),
+    marginTop: verticalScale(2),
+  },
+  retryButton: {
+    alignSelf: "flex-start",
+    marginTop: verticalScale(8),
+  },
+  retryButtonText: {
+    fontSize: moderateScale(12),
+    color: "#2F61D5",
   },
   notificationContainer: {
     position: "relative",
