@@ -71,12 +71,16 @@ export const getProfile = async (): Promise<ProfileResponse["data"] | null> => {
 export const updateProfile = async (data: UpdateProfileRequest) => {
     try {
         const accessToken = await getToken();
+        if (!accessToken) {
+            throw new Error("Authentication required");
+        }
         await axios.put(`${BACKEND_URL}/auth/update-contact`, data, {
             headers: {
                 Authorization: `Bearer ${accessToken}`
             }
         });
     } catch (error) {
+        console.log(JSON.stringify(error))
         if (isAxiosError(error) && error.response?.status === 401) {
             await handleAuthenticationFailure();
         }

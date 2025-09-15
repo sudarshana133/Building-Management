@@ -27,7 +27,7 @@ const ContactInformation = () => {
           email: res?.email,
         });
         setIsDataLoaded(true);
-      } catch (error) {
+      } catch {
         reset();
         setIsDataLoaded(false);
       }
@@ -36,7 +36,7 @@ const ContactInformation = () => {
     return () => {
       reset();
     };
-  }, []);
+  }, [reset, setUserDetails]);
 
   // Don't render the form until data is loaded
   if (!isDataLoaded) {

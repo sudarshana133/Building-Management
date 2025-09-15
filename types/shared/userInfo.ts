@@ -2,7 +2,7 @@ export interface UserInfo {
     firstName: string;
     lastName: string;
     dob: Date;
-    gender?: Gender;
+    gender: Gender;
     contactNum: string;
     email: string;
     password: string;
