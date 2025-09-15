@@ -42,8 +42,10 @@ export default function Home() {
           rent="$500/Month"
           lateCharges="5% of rent amount after 10 days overdue"
           isHeaderRequired={true}
+          propertyName={""}
         />
         <MaintenanceCard
+          id="Maintenance-001"
           title="Silver Birch Villa"
           status="In Progress"
           category="Plumbing"

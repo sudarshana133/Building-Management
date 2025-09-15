@@ -6,7 +6,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { verticalScale } from "react-native-size-matters";
 
 const MaintenanceRequestPage = () => {
-  const { leaseId } = useLocalSearchParams();
+  const { maintenanceId } = useLocalSearchParams();
 
   // Sample maintenance images - replace with actual data
   //   const maintenanceImages = [

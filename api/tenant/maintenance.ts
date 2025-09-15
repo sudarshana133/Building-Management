@@ -1,7 +1,7 @@
 import { getToken, handleAuthenticationFailure } from "@/utils/token";
 import axios, { isAxiosError } from "axios";
 import { BACKEND_URL } from "..";
-import { CreateMaintenanceRequestData, GetApartmentsResponse, GetServiceCategoriesResponse } from "./types";
+import { CreateMaintenanceRequestData, GetApartmentsResponse, GetMaintenanceDashboardSummaryResponse, GetMaintenanceRequestsResponse, GetServiceCategoriesResponse } from "./types";
 
 export const getServiceCategories = async (): Promise<GetServiceCategoriesResponse> => {
     try {
@@ -63,5 +63,45 @@ export const getApartmentsOfTenant = async (): Promise<GetApartmentsResponse> =>
             await handleAuthenticationFailure();
         }
         throw new Error("Some error occured while getting service categories")
+    }
+}
+
+export const getMaintenanceRequests = async (): Promise<GetMaintenanceRequestsResponse> => {
+    try {
+        const token = await getToken();
+        if (!token) {
+            throw new Error("Authentication required");
+        }
+        const res = await axios.get(`${BACKEND_URL}/tenant/dashboard/maintenance/my-requests`, {
+            headers: {
+                Authorization: `Bearer ${token}`
+            }
+        });
+        return res.data;
+    } catch (error) {
+        if (isAxiosError(error) && error.response?.status === 401) {
+            await handleAuthenticationFailure();
+        }
+        throw new Error("Some error occured while getting maintenance requests");
+    }
+}
+
+export const getMaintenanceDashboardSummary = async (): Promise<GetMaintenanceDashboardSummaryResponse> => {
+    try {
+        const token = await getToken();
+        if (!token) {
+            throw new Error("Authentication required");
+        }
+        const res = await axios.get(`${BACKEND_URL}/tenant/dashboard/maintenance/summary`, {
+            headers: {
+                Authorization: `Bearer ${token}`
+            }
+        });
+        return res.data;
+    } catch (error) {
+        if (isAxiosError(error) && error.response?.status === 401) {
+            await handleAuthenticationFailure();
+        }
+        throw new Error("Some error occured while getting maintenance requests");
     }
 }

@@ -1,14 +1,16 @@
 export const getStatusColor = (status: string) => {
     switch (status) {
-        case "In Progress":
+        case "OPEN":
+            return "#ff077b";
+        case "INPROGRESS":
             return "#9C27B0";
-        case "Resolved":  // Changed from "Completed"
+        case "RESOLVED":
             return "#4CAF50";
-        case "Pending":
+        case "SUBMITTED":
             return "#FF9800";
-        case "Cancelled":
+        case "CANCELLED":
             return "#F44336";
         default:
-            return "#666666"; // Fixed the color code
+            return "#666666";
     }
 };
