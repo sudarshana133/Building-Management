@@ -88,3 +88,47 @@ export interface LeaseData {
 export interface GetLeaseReponse extends BaseResponse {
     data: LeaseData;
 }
+
+export interface GetMaintenanceRequestsResponse extends BaseResponse {
+    data: MaintenanceRequest[];
+}
+
+export interface MaintenanceRequest {
+    apartmentUnitNumber: string;
+    assignedToEmail: string | null;
+    createdAt: string;
+    description: string;
+    id: string;
+    priority: string;
+    requesterEmail: string;
+    resolvedAt: string | null;
+    scheduledAt: string | null;
+    serviceCategoryName: string;
+    status: string;
+    submittedAt: string | null;
+    tenantEmail: string;
+    title: string | null;
+    updatedAt: string;
+}
+
+export enum Priority {
+    HIGH = "HIGH",
+    MEDIUM = "MEDIUM",
+    LOW = "LOW",
+}
+
+export enum STATUS {
+    OPEN = "OPEN",
+    INPROGRESS = "INPROGRESS",
+    SUBMITTED = "SUBMITTED",
+    RESOLVED = "RESOLVED",
+    CANCELLED = "CANCELLED",
+}
+export interface GetMaintenanceDashboardSummaryResponse extends BaseResponse {
+    data: {
+        recentRequests: MaintenanceRequest[];
+        priorityBreakdown: Record<Priority, number>;
+        totalRequests: number;
+        statusBreakdown: Record<STATUS, number>;
+    }
+}

@@ -1,11 +1,15 @@
+import { dateFormatFromString } from "@/utils/date-format";
 import { getStatusColor } from "@/utils/status";
+import { capitilizeFirstWord } from "@/utils/word";
+import { router } from "expo-router";
 import React from "react";
-import { StyleSheet, View } from "react-native";
+import { Pressable, StyleSheet, View } from "react-native";
 import { Card, Chip, Icon, Text } from "react-native-paper";
 import { moderateScale, scale, verticalScale } from "react-native-size-matters";
 import ImageCarousel from "../shared/ImageCarousel";
 
 interface MaintenanceCardProps {
+  id: string;
   title: string;
   status: string;
   category: string;
@@ -16,6 +20,7 @@ interface MaintenanceCardProps {
 }
 
 const MaintenanceCard: React.FC<MaintenanceCardProps> = ({
+  id,
   title,
   status,
   category,
@@ -25,66 +30,72 @@ const MaintenanceCard: React.FC<MaintenanceCardProps> = ({
   managerUpdate,
 }) => {
   return (
-    <Card style={styles.card} mode="elevated">
-      <Card.Content>
-        {/* Header Section */}
-        <View style={styles.header}>
-          <View style={styles.iconContainer}>
-            <Icon source="wrench" size={24} color="#666" />
-          </View>
-          <View style={styles.headerContent}>
-            <Text variant="titleMedium" style={styles.title}>
-              {title}
-            </Text>
-            <Text variant="bodyMedium" style={styles.category}>
-              {category}
-            </Text>
-          </View>
-          <Chip
-            mode="flat"
-            textStyle={[styles.statusText, { color: getStatusColor(status) }]}
-            style={[
-              styles.statusChip,
-              {
-                backgroundColor: `${getStatusColor(status)}20`,
-              },
-            ]}
-          >
-            {status}
-          </Chip>
-        </View>
-
-        {/* Description */}
-        <Text variant="bodyMedium" style={styles.description}>
-          {description}
-        </Text>
-
-        {/* Images Section */}
-        {images && images.length > 0 && (
-          <ImageCarousel images={images} height={100} />
-        )}
-
-        {/* Submitted Date */}
-        <Text variant="bodySmall" style={styles.submittedDate}>
-          Submitted: {submittedDate}
-        </Text>
-
-        {/* Manager Update */}
-        {managerUpdate && (
-          <View style={styles.managerUpdateContainer}>
-            <View style={styles.managerUpdateBar} />
-            <View style={styles.managerUpdateContent}>
-              <Text variant="bodySmall" style={styles.managerUpdateTitle}>
-                Manager Update:
+    <Pressable
+      onPress={() => {
+        router.push(`/(authenticated)/tenant/maintenance/${id}`);
+      }}
+    >
+      <Card style={styles.card} mode="elevated">
+        <Card.Content>
+          {/* Header Section */}
+          <View style={styles.header}>
+            <View style={styles.iconContainer}>
+              <Icon source="wrench" size={24} color="#666" />
+            </View>
+            <View style={styles.headerContent}>
+              <Text variant="titleMedium" style={styles.title}>
+                {title}
               </Text>
-              <Text variant="bodyMedium" style={styles.managerUpdateText}>
-                {managerUpdate}
+              <Text variant="bodyMedium" style={styles.category}>
+                {category}
               </Text>
             </View>
+            <Chip
+              mode="flat"
+              textStyle={[styles.statusText, { color: getStatusColor(status) }]}
+              style={[
+                styles.statusChip,
+                {
+                  backgroundColor: `${getStatusColor(status)}20`,
+                },
+              ]}
+            >
+              {capitilizeFirstWord(status)}
+            </Chip>
           </View>
-        )}
-      </Card.Content>
-    </Card>
+
+          {/* Description */}
+          <Text variant="bodyMedium" style={styles.description}>
+            {description}
+          </Text>
+
+          {/* Images Section */}
+          {images && images.length > 0 && (
+            <ImageCarousel images={images} height={100} />
+          )}
+
+          {/* Submitted Date */}
+          <Text variant="bodySmall" style={styles.submittedDate}>
+            Submitted: {dateFormatFromString(submittedDate)}
+          </Text>
+
+          {/* Manager Update */}
+          {managerUpdate && (
+            <View style={styles.managerUpdateContainer}>
+              <View style={styles.managerUpdateBar} />
+              <View style={styles.managerUpdateContent}>
+                <Text variant="bodySmall" style={styles.managerUpdateTitle}>
+                  Manager Update:
+                </Text>
+                <Text variant="bodyMedium" style={styles.managerUpdateText}>
+                  {managerUpdate}
+                </Text>
+              </View>
+            </View>
+          )}
+        </Card.Content>
+      </Card>
+    </Pressable>
   );
 };
 

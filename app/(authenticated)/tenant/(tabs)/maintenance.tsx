@@ -1,9 +1,14 @@
+import {
+  getMaintenanceDashboardSummary,
+  getMaintenanceRequests,
+} from "@/api/tenant/maintenance";
 import MaintenanceCard from "@/components/authenticated/tenant/MaintenanceCard";
 import EmptyStateScreen from "@/components/ui/EmptyStateScreen";
-import { maintenanceData } from "@/dummy/maintenance";
+import Skeleton from "@/components/ui/Skeleton";
 import { theme } from "@/styles/theme";
-import React, { useState } from "react";
-import { FlatList, StyleSheet, View } from "react-native";
+import { capitilizeFirstWord } from "@/utils/word";
+import React, { useCallback, useEffect, useState } from "react";
+import { RefreshControl, ScrollView, StyleSheet, View } from "react-native";
 
 import { Chip, Searchbar, Surface, Text } from "react-native-paper";
 import { moderateScale, scale, verticalScale } from "react-native-size-matters";
@@ -20,15 +25,106 @@ interface MaintenanceRequest {
 }
 
 const Maintenance = () => {
-  const [selectedFilter, setSelectedFilter] = useState("All");
+  const [selectedFilter, setSelectedFilter] = useState("ALL");
   const [searchQuery, setSearchQuery] = useState("");
+  const [loading, setLoading] = useState(true);
+  const [refreshing, setRefreshing] = useState(false);
 
-  const { stats, maintenanceRequests, categories } = maintenanceData;
+  const statuses = [
+    "ALL",
+    "OPEN",
+    "INPROGRESS",
+    "SUBMITTED",
+    "RESOLVED",
+    "CANCELLED",
+  ];
+
+  const [stats, setStats] = useState<{
+    openRequests: number | undefined;
+    inProgress: number | undefined;
+    submitted: number | undefined;
+    resolved: number | undefined;
+  }>({
+    openRequests: 0,
+    inProgress: 0,
+    submitted: 0,
+    resolved: 0,
+  });
+
+  const [maintenanceRequests, setMaintenanceRequests] = useState<
+    MaintenanceRequest[]
+  >([]);
+
+  const fetchData = useCallback(async () => {
+    try {
+      const [dashboardSummaryRes, maintenanceRequestsRes] =
+        await Promise.allSettled([
+          getMaintenanceDashboardSummary(),
+          getMaintenanceRequests(),
+        ]);
+
+      if (dashboardSummaryRes.status === "fulfilled") {
+        setStats({
+          openRequests: dashboardSummaryRes.value.data.statusBreakdown.OPEN,
+          inProgress: dashboardSummaryRes.value.data.statusBreakdown.INPROGRESS,
+          submitted: dashboardSummaryRes.value.data.statusBreakdown.SUBMITTED,
+          resolved: dashboardSummaryRes.value.data.statusBreakdown.RESOLVED,
+        });
+      } else {
+        console.error(
+          "Failed to fetch dashboard summary:",
+          dashboardSummaryRes.reason
+        );
+        setStats({
+          openRequests: undefined,
+          inProgress: undefined,
+          submitted: undefined,
+          resolved: undefined,
+        });
+      }
+
+      if (maintenanceRequestsRes.status === "fulfilled") {
+        const data = maintenanceRequestsRes.value.data;
+        setMaintenanceRequests(
+          data.map((item) => ({
+            id: item.id,
+            title: item.apartmentUnitNumber,
+            status: item.status,
+            category: item.serviceCategoryName,
+            description: item.description,
+            images: [],
+            submittedDate: item.createdAt,
+            managerUpdate: undefined,
+          }))
+        );
+      } else {
+        console.error(
+          "Failed to fetch maintenance requests:",
+          maintenanceRequestsRes.reason
+        );
+        setMaintenanceRequests([]);
+      }
+    } catch (error) {
+      console.error("Failed to fetch maintenance data:", error);
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    fetchData();
+  }, [fetchData]);
+
+  const onRefresh = useCallback(async () => {
+    setRefreshing(true);
+    await fetchData();
+    setRefreshing(false);
+  }, [fetchData]);
 
   const filteredRequests = maintenanceRequests.filter(
     (request: MaintenanceRequest) => {
       const matchesFilter =
-        selectedFilter === "All" || request.status === selectedFilter;
+        selectedFilter === "ALL" || request.status === selectedFilter;
       const matchesSearch =
         request.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
         request.description.toLowerCase().includes(searchQuery.toLowerCase()) ||
@@ -37,15 +133,81 @@ const Maintenance = () => {
     }
   );
 
-  const renderStatsCard = (title: string, value: number, subtitle: string) => (
+  // Loading skeleton for stats cards
+  const renderStatsCardSkeleton = () => (
     <Surface style={styles.statsCard} elevation={1}>
-      <Text style={styles.statsValue}>{value}</Text>
+      <Skeleton
+        width={60}
+        height={32}
+        borderRadius={6}
+        animated={true}
+        style={{ marginBottom: verticalScale(8) }}
+      />
+      <Skeleton width="80%" height={14} borderRadius={4} animated={true} />
+    </Surface>
+  );
+
+  // Loading skeleton for maintenance cards
+  const renderMaintenanceCardSkeleton = (index: number) => (
+    <Surface
+      key={`skeleton-${index}`}
+      style={styles.skeletonCard}
+      elevation={1}
+    >
+      <View style={styles.skeletonHeader}>
+        <Skeleton width={48} height={48} borderRadius={24} animated={true} />
+        <View style={styles.skeletonHeaderContent}>
+          <Skeleton
+            width="60%"
+            height={18}
+            borderRadius={4}
+            animated={true}
+            style={{ marginBottom: verticalScale(6) }}
+          />
+          <Skeleton width="40%" height={14} borderRadius={4} animated={true} />
+        </View>
+        <Skeleton width={70} height={28} borderRadius={14} animated={true} />
+      </View>
+      <Skeleton
+        width="100%"
+        height={16}
+        borderRadius={4}
+        animated={true}
+        style={{ marginTop: verticalScale(12) }}
+      />
+      <Skeleton
+        width="30%"
+        height={12}
+        borderRadius={4}
+        animated={true}
+        style={{ marginTop: verticalScale(16) }}
+      />
+    </Surface>
+  );
+
+  const renderStatsCard = (title: string, subtitle: string, value?: number) => (
+    <Surface style={styles.statsCard} elevation={1}>
+      <Text
+        style={
+          value !== undefined
+            ? styles.statsValue
+            : {
+                fontSize: moderateScale(23),
+                color: "#555",
+                marginBottom: verticalScale(4),
+              }
+        }
+      >
+        {value !== undefined ? value : "N/A"}
+      </Text>
       <Text style={styles.statsTitle}>{subtitle}</Text>
     </Surface>
   );
 
-  const renderMaintenanceCard = ({ item }: { item: MaintenanceRequest }) => (
+  const renderMaintenanceCard = (item: MaintenanceRequest, index: number) => (
     <MaintenanceCard
+      key={item.id}
+      id={item.id}
       title={item.title}
       status={item.status}
       category={item.category}
@@ -57,84 +219,120 @@ const Maintenance = () => {
   );
 
   return (
-    <View style={styles.container}>
-      {maintenanceRequests.length > 0 ? (
-        <>
-          {/* Stats Section */}
-          <View style={styles.statsContainer}>
-            <View style={styles.statsRow}>
+    <ScrollView
+      style={styles.container}
+      refreshControl={
+        <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
+      }
+      showsVerticalScrollIndicator={false}
+    >
+      {/* Stats Section */}
+      <View style={styles.statsContainer}>
+        <View style={styles.statsRow}>
+          {loading ? (
+            <>
+              {renderStatsCardSkeleton()}
+              {renderStatsCardSkeleton()}
+            </>
+          ) : (
+            <>
               {renderStatsCard(
                 "Open",
-                stats.openRequests,
-                "Open Maintenance Request"
+                "Open Maintenance Request",
+                stats.openRequests
               )}
-              {renderStatsCard("In Progress", stats.inProgress, "In Progress")}
-            </View>
-            <View style={styles.statsRow}>
-              {renderStatsCard("Submitted", stats.submitted, "Submitted")}
-              {renderStatsCard("Resolved", stats.resolved, "Resolved")}
-            </View>
-          </View>
+              {renderStatsCard("In Progress", "In Progress", stats.inProgress)}
+            </>
+          )}
+        </View>
+        <View style={styles.statsRow}>
+          {loading ? (
+            <>
+              {renderStatsCardSkeleton()}
+              {renderStatsCardSkeleton()}
+            </>
+          ) : (
+            <>
+              {renderStatsCard("Submitted", "Submitted", stats.submitted)}
+              {renderStatsCard("Resolved", "Resolved", stats.resolved)}
+            </>
+          )}
+        </View>
+      </View>
 
-          {/* Filter Chips */}
-          <View style={styles.filtersContent}>
-            {categories.map((category: string) => (
+      {/* Filter Chips - Improved Design */}
+      <View style={styles.filtersContainer}>
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          contentContainerStyle={styles.filtersContent}
+        >
+          {statuses.map((status: string) => {
+            const capitalizedWord = capitilizeFirstWord(status);
+            return (
               <Chip
-                key={category}
-                mode={selectedFilter === category ? "flat" : "outlined"}
-                onPress={() => setSelectedFilter(category)}
+                key={status}
+                mode={selectedFilter === status ? "flat" : "outlined"}
+                onPress={() => setSelectedFilter(status)}
                 style={[
                   styles.filterChip,
-                  selectedFilter === category && styles.selectedChip,
+                  selectedFilter === status && styles.selectedChip,
                 ]}
                 textStyle={[
                   styles.chipText,
-                  selectedFilter === category && styles.selectedChipText,
+                  selectedFilter === status && styles.selectedChipText,
                 ]}
               >
-                {category}
+                {capitalizedWord}
               </Chip>
-            ))}
-          </View>
+            );
+          })}
+        </ScrollView>
+      </View>
 
-          {/* Search Bar */}
-          <View style={styles.searchContainer}>
-            <Searchbar
-              placeholder="Search Maintenance"
-              onChangeText={setSearchQuery}
-              value={searchQuery}
-              style={styles.searchBar}
-              inputStyle={styles.searchInput}
-              iconColor={theme.colors.primary}
-              elevation={5}
+      {/* Search Bar */}
+      <View style={styles.searchContainer}>
+        <Searchbar
+          placeholder="Search Maintenance"
+          onChangeText={setSearchQuery}
+          value={searchQuery}
+          style={styles.searchBar}
+          inputStyle={styles.searchInput}
+          iconColor={theme.colors.primary}
+          elevation={2}
+        />
+      </View>
+
+      {/* Maintenance Cards List */}
+      <View style={styles.listContainer}>
+        {loading ? (
+          // Show skeleton loading
+          <>{[1, 2, 3].map((index) => renderMaintenanceCardSkeleton(index))}</>
+        ) : maintenanceRequests.length > 0 ? (
+          filteredRequests.length > 0 ? (
+            filteredRequests.map((item, index) =>
+              renderMaintenanceCard(item, index)
+            )
+          ) : (
+            <View style={styles.emptySearchContainer}>
+              <EmptyStateScreen
+                image={require("@/assets/images/tenant/NoRentPayment.png")}
+                title="No matching requests"
+                subtitle="Try adjusting your search or filter criteria."
+              />
+            </View>
+          )
+        ) : (
+          <View style={styles.emptyContainer}>
+            <EmptyStateScreen
+              image={require("@/assets/images/tenant/NoRentPayment.png")}
+              title="No maintenance Requests"
+              subtitle="All good for now! Create a new request if something needs attention."
             />
           </View>
-
-          {/* Maintenance Cards List */}
-          <FlatList
-            data={filteredRequests}
-            renderItem={renderMaintenanceCard}
-            keyExtractor={(item) => item.id}
-            showsVerticalScrollIndicator={false}
-            contentContainerStyle={styles.listContainer}
-          />
-        </>
-      ) : (
-        <View
-          style={{
-            flex: 1,
-            justifyContent: "center",
-            alignItems: "center",
-          }}
-        >
-          <EmptyStateScreen
-            image={require("@/assets/images/tenant/NoRentPayment.png")}
-            title="No maintenance Requests"
-            subtitle="All good for now! Create a new request if something needs attention."
-          />
-        </View>
-      )}
-    </View>
+        )}
+      </View>
+    </ScrollView>
   );
 };
 
@@ -148,7 +346,7 @@ const styles = StyleSheet.create({
   statsContainer: {
     paddingHorizontal: scale(16),
     paddingTop: verticalScale(16),
-    paddingBottom: verticalScale(8),
+    paddingBottom: verticalScale(12),
   },
   statsRow: {
     flexDirection: "row",
@@ -157,61 +355,89 @@ const styles = StyleSheet.create({
   },
   statsCard: {
     flex: 0.48,
-    padding: scale(16),
+    paddingVertical: verticalScale(12),
+    paddingHorizontal: scale(12),
     borderRadius: scale(12),
     backgroundColor: "#FFFFFF",
     alignItems: "center",
   },
   statsValue: {
-    fontSize: moderateScale(28),
+    fontSize: moderateScale(24),
     fontWeight: "bold",
     color: "#1A1A1A",
-    marginBottom: verticalScale(4),
+    marginBottom: verticalScale(2),
   },
   statsTitle: {
-    fontSize: moderateScale(12),
+    fontSize: moderateScale(11),
     color: "#666",
     textAlign: "center",
-    lineHeight: verticalScale(16),
+    lineHeight: verticalScale(14),
   },
   filtersContainer: {
-    paddingVertical: verticalScale(8),
+    paddingVertical: verticalScale(12),
   },
   filtersContent: {
     paddingHorizontal: scale(16),
-    flexDirection: "row",
-    flexWrap: "wrap",
+    gap: scale(8),
   },
   filterChip: {
-    marginRight: scale(8),
     backgroundColor: "#EBEFFA",
-    borderColor: "#2F61D5",
+    borderColor: theme.colors.primary,
     borderRadius: scale(20),
-    marginVertical: scale(2),
+    marginRight: scale(8),
   },
   selectedChip: {
-    backgroundColor: "#2F61D5",
-    borderColor: "#2F61D5",
+    backgroundColor: theme.colors.primary,
+    borderColor: theme.colors.primary,
   },
   chipText: {
     fontSize: moderateScale(12),
-    color: "#2F61D5",
+    color: theme.colors.primary,
   },
   selectedChipText: {
     color: "#FFFFFF",
   },
   searchContainer: {
     paddingHorizontal: scale(16),
-    paddingVertical: verticalScale(8),
+    paddingBottom: verticalScale(16),
   },
   searchBar: {
     backgroundColor: "#FFFFFF",
-    borderRadius: scale(40),
+    borderRadius: scale(12),
+    elevation: 2,
   },
   searchInput: {
     fontSize: moderateScale(14),
   },
   listContainer: {
     paddingBottom: verticalScale(20),
+  },
+  emptyContainer: {
+    flex: 1,
+    justifyContent: "center",
+    alignItems: "center",
+    minHeight: verticalScale(300),
+  },
+  emptySearchContainer: {
+    justifyContent: "center",
+    alignItems: "center",
+    minHeight: verticalScale(200),
+    paddingHorizontal: scale(16),
+  },
+  skeletonCard: {
+    margin: scale(16),
+    backgroundColor: "#FFFFFF",
+    padding: scale(16),
+    borderRadius: scale(12),
+  },
+  skeletonHeader: {
+    flexDirection: "row",
+    alignItems: "flex-start",
+    marginBottom: verticalScale(12),
+  },
+  skeletonHeaderContent: {
+    flex: 1,
+    marginLeft: scale(12),
+    marginRight: scale(12),
   },
 });
