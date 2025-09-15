@@ -4,6 +4,7 @@ import { managerFields } from "@/constants/manager/ManagerFields";
 import { UserContactInfo, UserSignupInfo } from "@/schemas/validation";
 import { useUserFormStore } from "@/store/userProfileForm";
 import { FieldType, Gender, Role, UserInfo } from "@/types/shared/userInfo";
+import { mapGenderEnumtoString } from "@/utils/gender";
 import DateTimePicker from "@react-native-community/datetimepicker";
 import { AxiosError } from "axios";
 import { BlurView } from "expo-blur";
@@ -96,9 +97,9 @@ const ManagerPersonalInfo = ({
           firstName: userDetails.firstName,
           lastName: userDetails.lastName,
           email: userDetails.email,
-          // dateOfBirth: userDetails.dob.toString(),
+          dateOfBirth: userDetails.dob.toISOString().split("T")[0],
           phone: userDetails.contactNum,
-          // gender: userDetails.gender,
+          gender: mapGenderEnumtoString(userDetails.gender),
           profileImageUrl: "",
         });
         ToastHelper.success({

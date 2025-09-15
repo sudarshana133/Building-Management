@@ -53,7 +53,7 @@ export interface UpdateProfileRequest {
     lastName?: string;
     email?: string;
     phone?: string;
-    gender?: string;
+    gender: string;
     profileImageUrl?: string;
-    dateOfBirth?: string;
+    dateOfBirth: string;
 }

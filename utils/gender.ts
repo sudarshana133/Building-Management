@@ -8,3 +8,12 @@ export const mapApiGenderToEnum = (apiGender: string): Gender => {
     };
     return genderMap[apiGender.toLowerCase()] || Gender.Other;
 };
+
+export const mapGenderEnumtoString = (gender: Gender): string => {
+    const genderMap: Record<Gender, string> = {
+        [Gender.Female]: 'female',
+        [Gender.Male]: 'male',
+        [Gender.Other]: 'other'
+    };
+    return genderMap[gender];
+};
