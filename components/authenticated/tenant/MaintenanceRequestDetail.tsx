@@ -1,15 +1,23 @@
-import { getStatusColor } from "@/utils/status";
-import React, { useState } from "react";
+import {
+  getMaintenanceDetail,
+  getMaintenanceProgress,
+} from "@/api/tenant/maintenance";
+import Skeleton from "@/components/ui/Skeleton";
+import { theme } from "@/styles/theme";
+import { STATUS } from "@/types/shared/maintenance";
+import { dateFormatFromString } from "@/utils/date-format";
+import { getStatusColor, getStatusIcon } from "@/utils/status";
+import { Ionicons } from "@expo/vector-icons";
+import React, { useEffect, useState } from "react";
 import { StyleSheet, View } from "react-native";
 import {
   Avatar,
+  Button,
   Card,
   Chip,
   IconButton,
   List,
-  Surface,
   Text,
-  TextInput,
 } from "react-native-paper";
 import { moderateScale, scale, verticalScale } from "react-native-size-matters";
 
@@ -17,242 +25,301 @@ export interface MaintenanceRequestData {
   id: string;
   title: string;
   category: string;
-  status: "In Progress" | "Completed" | "Pending" | "Cancelled";
+  status: STATUS;
   apartment: {
     name: string;
-    type: string;
     address: string;
   };
   submittedDate: string;
   lastUpdate: string;
-  landlord: {
-    name: string;
-    email: string;
-    phone: string;
-    avatar: string;
-  };
   description: string;
-  timeline: {
-    id: string;
-    type: "request" | "update" | "visit";
-    title: string;
-    date: string;
-    time: string;
-    description: string;
-  }[];
-  messages: {
-    id: string;
-    sender: "tenant" | "landlord";
-    message: string;
-    timestamp: string;
-  }[];
 }
 
-const MaintenanceRequestDetail = () => {
-  const [newMessage, setNewMessage] = useState("");
+interface MaintenanceRequestDetailProps {
+  maintenanceId: string;
+  refreshing?: boolean;
+  onRefresh?: () => void;
+}
 
-  const maintenanceData: MaintenanceRequestData = {
-    id: "MR-2025-001",
-    title: "Sunset Apartments",
-    category: "Plumbing",
-    status: "In Progress",
-    apartment: {
-      name: "Sunset Apartments",
-      type: "Apartment",
-      address: "789 Maple Street, Denver, CO 80202, USA",
-    },
-    submittedDate: "Jan 15, 2025",
-    lastUpdate: "Feb 10, 2025",
-    landlord: {
-      name: "Same Kane",
-      email: "samekane23@gmail.com",
-      phone: "(303) 555-6213",
-      avatar:
-        "https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=150&h=150&fit=crop&crop=face",
-    },
-    description:
-      "The television is not working as expected. It does not turn on, and there is no display, sound, or power indicator light. I have already checked the power cable, socket, and remote batteries, but the TV remains completely unresponsive. It seems to require professional inspection or repair to resolve the issue.",
-    timeline: [
-      {
-        id: "1",
-        type: "request",
-        title: "Maintenance Request Submit",
-        date: "Jan 15, 2025",
-        time: "12:15 am",
-        description: "Your Maintenance Request has been submitted.",
-      },
-      {
-        id: "2",
-        type: "visit",
-        title: "Visit Schedule",
-        date: "Jan 15, 2025",
-        time: "12:15 am",
-        description: "Plumber visit scheduled by manager.",
-      },
-      {
-        id: "3",
-        type: "visit",
-        title: "Visit Schedule",
-        date: "Jan 15, 2025",
-        time: "12:15 am",
-        description: "Plumber visit scheduled by manager.",
-      },
-    ],
-    messages: [
-      {
-        id: "1",
-        sender: "tenant",
-        message:
-          "Hi, I've submitted a maintenance request for the plumbing issue.",
-        timestamp: "Jan 15, 2025 • 12:20 pm",
-      },
-      {
-        id: "2",
-        sender: "landlord",
-        message:
-          "Thanks for reporting this. I've scheduled a plumber visit for tomorrow.",
-        timestamp: "Jan 15, 2025 • 2:30 pm",
-      },
-    ],
+const MaintenanceRequestDetail = ({
+  maintenanceId,
+  refreshing = false,
+  onRefresh,
+}: MaintenanceRequestDetailProps) => {
+  const [maintenanceData, setMaintenanceData] =
+    useState<MaintenanceRequestData | null>(null);
+  const [progressData, setProgressData] = useState<any[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  const formatProgressData = (progressArray: any[]) => {
+    return progressArray.map((item, index) => ({
+      id: item.id,
+      status: item.currentStatus,
+      title: getProgressTitle(item.updateType, item.currentStatus),
+      date: formatProgressDate(item.timestamp),
+      time: formatProgressTime(item.timestamp),
+      description: item.notes || item.message || "No additional details",
+      updatedBy: item.updatedByName,
+      role: item.updatedByRole,
+      isLast: index === progressArray.length - 1,
+    }));
   };
 
-  const getTimelineIcon = (type: string) => {
-    switch (type) {
-      case "request":
-        return "clipboard-check";
-      case "visit":
-        return "calendar-clock";
-      case "update":
-        return "update";
+  const getProgressTitle = (updateType: string, status: string) => {
+    switch (updateType.toLowerCase()) {
+      case "status_change":
+        return getStatusDisplayName(status);
       default:
-        return "information";
+        return updateType.replace("_", " ");
     }
   };
 
-  const handleSendMessage = () => {
-    if (newMessage.trim()) {
-      // Add message sending logic here
-      setNewMessage("");
+  const getStatusDisplayName = (status: string) => {
+    switch (status) {
+      case "SUBMITTED":
+        return "Maintenance Request Submit";
+      case "IN_PROGRESS":
+        return "Visit Schedule";
+      case "RESOLVED":
+        return "Issue Resolved";
+      case "CANCELLED":
+        return "Request Cancelled";
+      case "OPEN":
+        return "Request Opened";
+      default:
+        return status.replace("_", " ");
     }
   };
 
-  const renderTimelineItem = (item: any) => (
-    <List.Item
-      key={item.id}
-      title={item.title}
-      description={`${item.date} • ${item.time}\n${item.description}`}
-      left={(props) => (
-        <List.Icon
-          {...props}
-          icon={getTimelineIcon(item.type)}
-          color="#2F61D5"
-        />
-      )}
-      titleStyle={styles.timelineTitle}
-      descriptionStyle={styles.timelineDescription}
-      style={styles.timelineItem}
-    />
+  const formatProgressDate = (timestamp: string) => {
+    const date = new Date(timestamp);
+    return date.toLocaleDateString("en-US", {
+      month: "short",
+      day: "numeric",
+      year: "numeric",
+    });
+  };
+
+  const formatProgressTime = (timestamp: string) => {
+    const date = new Date(timestamp);
+    return date.toLocaleTimeString("en-US", {
+      hour: "numeric",
+      minute: "2-digit",
+      hour12: true,
+    });
+  };
+
+  const renderTimelineItem = (item: any, index: number) => (
+    <View key={item.id} style={styles.timelineItemContainer}>
+      {/* Timeline Icon and Line */}
+      <View style={styles.timelineIconContainer}>
+        <View
+          style={[
+            styles.timelineIcon,
+            { backgroundColor: getStatusColor(item.status) },
+          ]}
+        >
+          <Ionicons name={getStatusIcon(item.status)} size={16} color="white" />
+        </View>
+        {!item.isLast && <View style={styles.timelineLine} />}
+      </View>
+
+      {/* Timeline Content */}
+      <View style={styles.timelineContent}>
+        <Text variant="titleMedium" style={styles.timelineTitle}>
+          {item.title}
+        </Text>
+        <Text variant="bodySmall" style={styles.timelineDateTime}>
+          {item.date} • {item.time}
+        </Text>
+        <Text variant="bodyMedium" style={styles.timelineDescription}>
+          {item.description}
+        </Text>
+        {item.updatedBy && (
+          <Text variant="bodySmall" style={styles.timelineUpdatedBy}>
+            Updated by {item.updatedBy} ({item.role.replace("_", " ")})
+          </Text>
+        )}
+      </View>
+    </View>
   );
 
-  const renderMessage = (message: any) => (
-    <Card
-      key={message.id}
-      style={[
-        styles.messageCard,
-        message.sender === "tenant"
-          ? styles.tenantMessageCard
-          : styles.landlordMessageCard,
-      ]}
-      mode="contained"
-    >
-      <Card.Content style={styles.messageContent}>
-        <Text variant="bodyMedium" style={styles.messageText}>
-          {message.message}
+  const fetchData = async () => {
+    try {
+      setError(null);
+      setLoading(true);
+
+      const [detailRes, progressRes] = await Promise.all([
+        getMaintenanceDetail(maintenanceId),
+        getMaintenanceProgress(maintenanceId),
+      ]);
+
+      // Set maintenance data
+      const data = detailRes.data;
+      setMaintenanceData({
+        id: data.id,
+        title: data.apartmentUnitNumber,
+        category: data.serviceCategoryName,
+        apartment: {
+          name: data.apartmentUnitNumber,
+          address: "789 Maple Street, Denver, CO 80202, USA",
+        },
+        submittedDate: data.createdAt,
+        lastUpdate: data.updatedAt,
+        description: data.description,
+        status: data.status,
+      });
+
+      // Set progress data - sort by timestamp descending (newest first)
+      const sortedProgress = progressRes.data.sort(
+        (a: any, b: any) =>
+          new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime()
+      );
+      const formattedProgress = formatProgressData(sortedProgress);
+      setProgressData(formattedProgress);
+    } catch {
+      setError("Failed to load maintenance details. Please try again.");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    if (maintenanceId) {
+      fetchData();
+    }
+  }, [maintenanceId]);
+
+  const handleRefresh = () => {
+    fetchData();
+  };
+
+  useEffect(() => {
+    if (refreshing) {
+      fetchData();
+    }
+  }, [refreshing]);
+
+  if (loading) {
+    return <MaintenanceDetailSkeleton />;
+  }
+
+  if (error) {
+    return (
+      <View style={styles.errorContainer}>
+        <List.Icon icon="alert-circle" color="#F44336" />
+        <Text variant="headlineSmall" style={styles.errorTitle}>
+          Something went wrong
         </Text>
-        <Text variant="bodySmall" style={styles.messageTime}>
-          {message.timestamp}
+        <Text variant="bodyMedium" style={styles.errorMessage}>
+          {error}
         </Text>
-      </Card.Content>
-    </Card>
-  );
+        <Button
+          buttonColor={theme.colors.primary}
+          textColor="#fff"
+          mode="outlined"
+          onPress={handleRefresh}
+          style={styles.retryButtonStyle}
+          icon="refresh"
+        >
+          Try again
+        </Button>
+      </View>
+    );
+  }
+
+  if (!maintenanceData) {
+    return null;
+  }
 
   return (
     <View style={styles.container}>
-      {/* Header Card */}
-      <Card style={styles.card} mode="elevated">
-        <Card.Content>
-          <View style={styles.headerRow}>
-            <View style={styles.headerLeft}>
-              <List.Icon icon="tools" color="#2F61D5" />
-              <View style={styles.headerInfo}>
-                <Text variant="headlineSmall" style={styles.mainTitle}>
-                  {maintenanceData.title}
-                </Text>
-                <Text variant="bodyMedium" style={styles.category}>
-                  {maintenanceData.category}
-                </Text>
-              </View>
-            </View>
-            <Chip
-              mode="flat"
-              textStyle={[
-                styles.statusText,
-                { color: getStatusColor(maintenanceData.status) },
-              ]}
-              style={[
-                styles.statusChip,
-                {
-                  backgroundColor: `${getStatusColor(
-                    maintenanceData.status
-                  )}20`,
-                },
-              ]}
-            >
-              {maintenanceData.status}
-            </Chip>
-          </View>
-
-          <List.Item
-            title={maintenanceData.apartment.name}
-            description={maintenanceData.apartment.address}
-            left={(props) => <List.Icon {...props} icon="office-building" />}
-            titleStyle={styles.apartmentTitle}
-            descriptionStyle={styles.apartmentAddress}
-            style={styles.apartmentItem}
-          />
-
-          <View style={styles.dateRow}>
-            <View style={styles.dateItem}>
-              <Text variant="bodySmall" style={styles.dateLabel}>
-                Submitted:
+      {/* Unit Details - No Card Wrapper */}
+      <View style={styles.unitDetailsContainer}>
+        {/* Header with Title and Status */}
+        <View style={styles.headerRow}>
+          <View style={styles.headerLeft}>
+            <List.Icon
+              icon="tools"
+              color={theme.colors.primary}
+              style={{ marginTop: scale(5) }}
+            />
+            <View style={styles.headerInfo}>
+              <Text variant="headlineSmall" style={styles.mainTitle}>
+                {maintenanceData.title}
               </Text>
-              <Text variant="bodyLarge" style={styles.dateValue}>
-                {maintenanceData.submittedDate}
-              </Text>
-            </View>
-            <View style={styles.dateItem}>
-              <Text variant="bodySmall" style={styles.dateLabel}>
-                Last Update:
-              </Text>
-              <Text variant="bodyLarge" style={styles.dateValue}>
-                {maintenanceData.lastUpdate}
+              <Text variant="bodyMedium" style={styles.category}>
+                {maintenanceData.category}
               </Text>
             </View>
           </View>
-        </Card.Content>
-      </Card>
+          <Chip
+            mode="flat"
+            textStyle={[
+              styles.statusText,
+              { color: getStatusColor(maintenanceData.status) },
+            ]}
+            style={[
+              styles.statusChip,
+              {
+                backgroundColor: `${getStatusColor(maintenanceData.status)}20`,
+              },
+            ]}
+          >
+            {maintenanceData.status.replace("_", " ")}
+          </Chip>
+        </View>
 
-      {/* Landlord Details */}
+        {/* Apartment Info */}
+        <View style={styles.apartmentSection}>
+          <View style={styles.apartmentRow}>
+            <List.Icon icon="office-building" color="#666" />
+            <View style={styles.apartmentContent}>
+              <Text style={styles.apartmentTitle}>
+                {maintenanceData.apartment.name}
+              </Text>
+              <Text style={styles.apartmentAddress}>
+                {maintenanceData.apartment.address}
+              </Text>
+            </View>
+          </View>
+        </View>
+
+        {/* Dates */}
+        <View style={styles.dateRow}>
+          <View style={styles.dateItem}>
+            <Text variant="bodySmall" style={styles.dateLabel}>
+              Submitted:
+            </Text>
+            <Text variant="bodyLarge" style={styles.dateValue}>
+              {dateFormatFromString(maintenanceData.submittedDate)}
+            </Text>
+          </View>
+          <View style={styles.dateItem}>
+            <Text variant="bodySmall" style={styles.dateLabel}>
+              Last Update:
+            </Text>
+            <Text variant="bodyLarge" style={styles.dateValue}>
+              {dateFormatFromString(maintenanceData.lastUpdate)}
+            </Text>
+          </View>
+        </View>
+      </View>
+
+      {/* Landlord Details Card */}
+      <Card.Title title="Landlord Details" titleStyle={styles.cardTitle} />
       <Card style={styles.card} mode="elevated">
-        <Card.Title title="Landlord Details" titleStyle={styles.cardTitle} />
         <Card.Content>
           <List.Item
-            title={maintenanceData.landlord.name}
-            description={`${maintenanceData.landlord.email}\n${maintenanceData.landlord.phone}`}
+            title="Same Kane"
+            description="samekane23@gmail.com&#10;(303) 555-6213"
             left={() => (
               <Avatar.Image
                 size={moderateScale(48)}
-                source={{ uri: maintenanceData.landlord.avatar }}
+                source={{
+                  uri: "https://via.placeholder.com/150/4A90E2/FFFFFF?text=SK",
+                }}
               />
             )}
             right={() => (
@@ -269,9 +336,9 @@ const MaintenanceRequestDetail = () => {
         </Card.Content>
       </Card>
 
-      {/* Description */}
+      {/* Description Card */}
+      <Card.Title title="Description" titleStyle={styles.cardTitle} />
       <Card style={styles.card} mode="elevated">
-        <Card.Title title="Description" titleStyle={styles.cardTitle} />
         <Card.Content>
           <Text variant="bodyMedium" style={styles.description}>
             {maintenanceData.description}
@@ -279,61 +346,180 @@ const MaintenanceRequestDetail = () => {
         </Card.Content>
       </Card>
 
-      {/* Maintenance Progress */}
-      <Card style={styles.card} mode="elevated">
-        <Card.Title
-          title="Maintenance Progress"
-          titleStyle={styles.cardTitle}
-        />
-        <Card.Content style={styles.timelineContent}>
-          {maintenanceData.timeline.map(renderTimelineItem)}
-          <Text variant="bodyMedium" style={styles.repliesCount}>
-            {maintenanceData.messages.length} replies
-          </Text>
-        </Card.Content>
-      </Card>
-
-      {/* Messages */}
-      <Card style={styles.card} mode="elevated">
-        <Card.Content>
-          <View style={styles.messagesContainer}>
-            {maintenanceData.messages.map(renderMessage)}
-          </View>
-        </Card.Content>
-      </Card>
-
-      {/* Message Input */}
-      <Surface style={styles.messageInputContainer} elevation={4}>
-        <TextInput
-          placeholder="Enter message"
-          value={newMessage}
-          onChangeText={setNewMessage}
-          multiline
-          style={styles.messageInput}
-          contentStyle={styles.messageInputContent}
-          right={
-            <TextInput.Icon
-              icon="send"
-              onPress={handleSendMessage}
-              disabled={!newMessage.trim()}
-            />
-          }
-        />
-      </Surface>
+      {/* Maintenance Progress Card */}
+      {progressData.length > 0 && (
+        <Card style={styles.card} mode="elevated">
+          <Card.Title
+            title="Maintenance Progress"
+            titleStyle={styles.progressCardTitle}
+          />
+          <Card.Content style={styles.timelineContainer}>
+            {progressData.map(renderTimelineItem)}
+          </Card.Content>
+        </Card>
+      )}
     </View>
   );
 };
 
+// Skeleton Loader Component
+const MaintenanceDetailSkeleton = () => (
+  <View style={styles.container}>
+    {/* Unit Details Skeleton */}
+    <Card style={styles.card} mode="elevated">
+      <Card.Content>
+        {/* Header Skeleton */}
+        <View style={styles.headerRow}>
+          <View style={styles.headerLeft}>
+            <Skeleton width={24} height={24} borderRadius={12} animated />
+            <View style={styles.headerInfo}>
+              <Skeleton
+                width="60%"
+                height={24}
+                animated
+                style={{ marginBottom: 8 }}
+              />
+              <Skeleton width="40%" height={16} animated />
+            </View>
+          </View>
+          <Skeleton width={80} height={28} borderRadius={14} animated />
+        </View>
+
+        {/* Apartment Info Skeleton */}
+        <View
+          style={{
+            flexDirection: "row",
+            alignItems: "center",
+            marginBottom: scale(12),
+          }}
+        >
+          <Skeleton width={24} height={24} borderRadius={12} animated />
+          <View style={{ marginLeft: 16, flex: 1 }}>
+            <Skeleton
+              width="50%"
+              height={18}
+              animated
+              style={{ marginBottom: 4 }}
+            />
+            <Skeleton width="80%" height={14} animated />
+          </View>
+        </View>
+
+        {/* Dates Skeleton */}
+        <View style={styles.dateRow}>
+          <View style={styles.dateItem}>
+            <Skeleton
+              width="60%"
+              height={14}
+              animated
+              style={{ marginBottom: 4 }}
+            />
+            <Skeleton width="80%" height={18} animated />
+          </View>
+          <View style={styles.dateItem}>
+            <Skeleton
+              width="60%"
+              height={14}
+              animated
+              style={{ marginBottom: 4 }}
+            />
+            <Skeleton width="80%" height={18} animated />
+          </View>
+        </View>
+      </Card.Content>
+    </Card>
+
+    {/* Description Skeleton */}
+    <Card style={styles.card} mode="elevated">
+      <Card.Content>
+        <Skeleton
+          width="40%"
+          height={20}
+          animated
+          style={{ marginBottom: 16 }}
+        />
+        <Skeleton
+          width="100%"
+          height={16}
+          animated
+          style={{ marginBottom: 8 }}
+        />
+        <Skeleton
+          width="100%"
+          height={16}
+          animated
+          style={{ marginBottom: 8 }}
+        />
+        <Skeleton width="60%" height={16} animated />
+      </Card.Content>
+    </Card>
+
+    {/* Progress Skeleton */}
+    <Card style={styles.card} mode="elevated">
+      <Card.Content>
+        <Skeleton
+          width="50%"
+          height={20}
+          animated
+          style={{ marginBottom: 16 }}
+        />
+        {[1, 2, 3].map((item) => (
+          <View
+            key={item}
+            style={[
+              styles.timelineItem,
+              { flexDirection: "row", marginBottom: 16 },
+            ]}
+          >
+            <Skeleton width={32} height={32} borderRadius={16} animated />
+            <View style={{ marginLeft: 16, flex: 1 }}>
+              <Skeleton
+                width="70%"
+                height={18}
+                animated
+                style={{ marginBottom: 4 }}
+              />
+              <Skeleton
+                width="90%"
+                height={14}
+                animated
+                style={{ marginBottom: 2 }}
+              />
+              <Skeleton width="50%" height={14} animated />
+            </View>
+          </View>
+        ))}
+      </Card.Content>
+    </Card>
+  </View>
+);
+
 export default MaintenanceRequestDetail;
 
-const styles = StyleSheet.create({
+export const styles = StyleSheet.create({
   container: {
     flex: 1,
+  },
+  unitDetailsContainer: {
+    backgroundColor: "#fff",
+    marginHorizontal: scale(16),
+    marginBottom: scale(12),
+    paddingHorizontal: scale(16),
+    paddingVertical: verticalScale(16),
+    borderRadius: scale(12),
+    elevation: 2,
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.2,
+    shadowRadius: 2,
   },
   card: {
     marginHorizontal: scale(16),
     marginBottom: scale(12),
     backgroundColor: "#fff",
+    elevation: 2,
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.2,
+    shadowRadius: 2,
   },
   headerRow: {
     flexDirection: "row",
@@ -347,16 +533,18 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   headerInfo: {
-    marginLeft: scale(8),
+    marginLeft: scale(12),
     flex: 1,
   },
   mainTitle: {
     color: "#2c3e50",
     fontWeight: "bold",
+    fontSize: moderateScale(20),
   },
   category: {
     color: "#666",
     marginTop: verticalScale(4),
+    fontSize: moderateScale(14),
   },
   statusChip: {
     alignSelf: "flex-start",
@@ -365,19 +553,32 @@ const styles = StyleSheet.create({
     fontSize: moderateScale(12),
     fontWeight: "600",
   },
-  apartmentItem: {
-    paddingLeft: 0,
+
+  // Fixed Apartment Section Styles (removed apartmentItem)
+  apartmentSection: {
     marginBottom: verticalScale(16),
+  },
+  apartmentRow: {
+    flexDirection: "row",
+    alignItems: "flex-start",
+  },
+  apartmentContent: {
+    marginLeft: scale(12),
+    flex: 1,
   },
   apartmentTitle: {
     fontSize: moderateScale(16),
     color: "#2c3e50",
     fontWeight: "600",
+    marginBottom: verticalScale(2),
   },
   apartmentAddress: {
     fontSize: moderateScale(14),
     color: "#666",
+    lineHeight: moderateScale(20),
+    marginTop: 0,
   },
+
   dateRow: {
     flexDirection: "row",
     justifyContent: "space-between",
@@ -387,17 +588,33 @@ const styles = StyleSheet.create({
   },
   dateLabel: {
     color: "#666",
+    fontSize: moderateScale(12),
   },
   dateValue: {
     color: "#2c3e50",
     fontWeight: "600",
     marginTop: verticalScale(4),
+    fontSize: moderateScale(16),
   },
   cardTitle: {
     fontSize: moderateScale(18),
     fontWeight: "600",
     color: "#2F61D5",
+    marginTop: verticalScale(8),
   },
+  progressCardTitle: {
+    fontSize: moderateScale(18),
+    fontWeight: "600",
+    color: "#2c3e50",
+    marginTop: verticalScale(8),
+  },
+  description: {
+    color: "#2c3e50",
+    lineHeight: moderateScale(22),
+    fontSize: moderateScale(14),
+  },
+
+  // Landlord Styles
   landlordName: {
     fontSize: moderateScale(18),
     fontWeight: "bold",
@@ -407,77 +624,107 @@ const styles = StyleSheet.create({
     fontSize: moderateScale(14),
     color: "#666",
     marginTop: verticalScale(4),
+    lineHeight: moderateScale(20),
   },
   messageButton: {
     backgroundColor: "#f0f8ff",
     margin: 0,
   },
-  description: {
-    color: "#2c3e50",
-    lineHeight: moderateScale(20),
+
+  // Timeline Styles
+  timelineContainer: {
+    paddingVertical: verticalScale(8),
+  },
+  timelineItemContainer: {
+    flexDirection: "row",
+    marginBottom: verticalScale(16),
+  },
+  timelineIconContainer: {
+    alignItems: "center",
+    marginRight: scale(16),
+    width: scale(32),
+  },
+  timelineIcon: {
+    width: scale(32),
+    height: scale(32),
+    borderRadius: scale(16),
+    justifyContent: "center",
+    alignItems: "center",
+    elevation: 2,
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.2,
+    shadowRadius: 2,
+  },
+  timelineLine: {
+    width: 2,
+    flex: 1,
+    backgroundColor: "#E0E0E0",
+    marginTop: verticalScale(8),
   },
   timelineContent: {
-    paddingVertical: 0,
-  },
-  timelineItem: {
-    paddingLeft: 0,
-    marginBottom: verticalScale(8),
+    flex: 1,
+    paddingBottom: verticalScale(4),
   },
   timelineTitle: {
     fontSize: moderateScale(16),
     fontWeight: "600",
     color: "#2c3e50",
+    marginBottom: verticalScale(4),
+  },
+  timelineDateTime: {
+    fontSize: moderateScale(12),
+    color: "#666",
+    marginBottom: verticalScale(6),
   },
   timelineDescription: {
     fontSize: moderateScale(14),
-    color: "#666",
-    lineHeight: moderateScale(18),
-  },
-  repliesCount: {
-    color: "#666",
-    textAlign: "center",
-    marginTop: verticalScale(16),
-  },
-  messagesContainer: {
-    paddingVertical: verticalScale(8),
-  },
-  messageCard: {
-    marginBottom: verticalScale(12),
-    maxWidth: "85%",
-    elevation: 1,
-  },
-  tenantMessageCard: {
-    alignSelf: "flex-end",
-    backgroundColor: "#2F61D5",
-  },
-  landlordMessageCard: {
-    alignSelf: "flex-start",
-    backgroundColor: "#f8f9fa",
-  },
-  messageContent: {
-    paddingVertical: verticalScale(8),
-  },
-  messageText: {
     color: "#2c3e50",
+    lineHeight: moderateScale(20),
     marginBottom: verticalScale(4),
   },
-  messageTime: {
+  timelineUpdatedBy: {
+    fontSize: moderateScale(12),
     color: "#666",
+    fontStyle: "italic",
+    marginTop: verticalScale(2),
   },
-  messageInputContainer: {
-    marginHorizontal: scale(16),
-    marginTop: scale(12),
-    marginBottom: scale(16),
-    paddingHorizontal: scale(16),
-    paddingVertical: verticalScale(12),
-    backgroundColor: "#fff",
-    borderRadius: moderateScale(12),
+  timelineItem: {
+    paddingLeft: 0,
+    marginBottom: verticalScale(12),
   },
-  messageInput: {
-    backgroundColor: "transparent",
+
+  // Error Styles
+  errorContainer: {
+    flex: 1,
+    justifyContent: "center",
+    alignItems: "center",
+    paddingHorizontal: scale(32),
+  },
+  errorTitle: {
+    color: "#2c3e50",
+    fontWeight: "bold",
+    marginTop: verticalScale(16),
+    marginBottom: verticalScale(8),
+    textAlign: "center",
+    fontSize: moderateScale(18),
+  },
+  errorMessage: {
+    color: "#666",
+    textAlign: "center",
+    marginBottom: verticalScale(24),
+    lineHeight: moderateScale(20),
     fontSize: moderateScale(14),
   },
-  messageInputContent: {
-    paddingHorizontal: scale(12),
+  retryButton: {
+    width: "100%",
+    maxWidth: 200,
+  },
+  retryButtonStyle: {
+    marginTop: verticalScale(16),
+  },
+  retryText: {
+    color: "#2F61D5",
+    fontWeight: "600",
+    fontSize: moderateScale(16),
   },
 });

@@ -1,3 +1,4 @@
+import { STATUS } from "@/types/shared/maintenance";
 import { BaseResponse, UnitData } from "../types";
 
 export interface GetServiceCategoriesResponse {
@@ -67,6 +68,10 @@ export interface LeaseData {
     leaseEndDate: string;
     leaseId: string;
     leaseStartDate: string;
+    managerEmail: string;
+    managerId: string;
+    managerName: string;
+    managerPhone: string;
     maintenanceCharges: number;
     occupancyStatus: string;
     propertyAddress: string;
@@ -75,6 +80,7 @@ export interface LeaseData {
     propertyName: string;
     propertyType: string;
     rentAmount: number;
+    paymentFrequency: string;
     securityDeposit: number;
     squareFootage: number;
     tenantEmail: string;
@@ -104,7 +110,7 @@ export interface MaintenanceRequest {
     resolvedAt: string | null;
     scheduledAt: string | null;
     serviceCategoryName: string;
-    status: string;
+    status: STATUS;
     submittedAt: string | null;
     tenantEmail: string;
     title: string | null;
@@ -117,13 +123,6 @@ export enum Priority {
     LOW = "LOW",
 }
 
-export enum STATUS {
-    OPEN = "OPEN",
-    INPROGRESS = "INPROGRESS",
-    SUBMITTED = "SUBMITTED",
-    RESOLVED = "RESOLVED",
-    CANCELLED = "CANCELLED",
-}
 export interface GetMaintenanceDashboardSummaryResponse extends BaseResponse {
     data: {
         recentRequests: MaintenanceRequest[];
@@ -131,4 +130,53 @@ export interface GetMaintenanceDashboardSummaryResponse extends BaseResponse {
         totalRequests: number;
         statusBreakdown: Record<STATUS, number>;
     }
+}
+
+export interface GetMaintenaceDetailResponse extends BaseResponse {
+    data: {
+        apartmentId: string;
+        apartmentUnitNumber: string;
+        assignedToEmail: string | null;
+        assignedToId: string | null;
+        assignedToName: string | null;
+        createdAt: string;
+        description: string;
+        id: string;
+        managerInitiated: boolean;
+        photos: string[] | null;
+        priority: string;
+        progressHistory: any[];
+        requesterEmail: string;
+        requesterId: string;
+        requesterName: string;
+        resolvedAt: string | null;
+        scheduledAt: string | null;
+        serviceCategoryId: string;
+        serviceCategoryName: string;
+        status: STATUS;
+        submittedAt: string | null;
+        tenantEmail: string;
+        tenantId: string;
+        tenantName: string;
+        title: string | null;
+        updatedAt: string;
+    };
+}
+
+export interface GetMaintenanceProgressResponse extends BaseResponse {
+    data: MaintenanceProgress[];
+}
+
+export interface MaintenanceProgress {
+    currentStatus: STATUS;
+    id: string;
+    maintenanceRequestId: string;
+    message: string;
+    notes: string | null;
+    timestamp: string;
+    updateType: string;
+    updatedByEmail: string;
+    updatedById: string;
+    updatedByName: string;
+    updatedByRole: string;
 }

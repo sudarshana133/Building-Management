@@ -34,6 +34,7 @@ export const getLeaseFromId = async (leaseId: string): Promise<GetLeaseReponse> 
                 Authorization: `Bearer ${token}`
             }
         });
+        console.log(res.data)
         return res.data;
     } catch (error) {
         if (isAxiosError(error) && error.response?.status === 401) {

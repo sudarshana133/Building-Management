@@ -73,9 +73,9 @@ const LeaseDetails = () => {
           area: data.squareFootage,
           areaUnit: "sq ft",
           contact: {
-            name: data.tenantName,
-            email: data.tenantEmail,
-            phone: data.tenantPhone,
+            name: data.managerName,
+            email: data.managerEmail,
+            phone: data.managerPhone,
             avatar: "",
           },
           lease: {
@@ -120,7 +120,7 @@ const styles = StyleSheet.create({
     backgroundColor: "#fff",
   },
   content: {
-    padding: scale(16),
+    padding: scale(5),
     gap: scale(20),
   },
 });

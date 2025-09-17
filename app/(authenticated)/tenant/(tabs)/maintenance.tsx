@@ -6,7 +6,7 @@ import MaintenanceCard from "@/components/authenticated/tenant/MaintenanceCard";
 import EmptyStateScreen from "@/components/ui/EmptyStateScreen";
 import Skeleton from "@/components/ui/Skeleton";
 import { theme } from "@/styles/theme";
-import { capitilizeFirstWord } from "@/utils/word";
+import { STATUS } from "@/types/shared/maintenance";
 import React, { useCallback, useEffect, useState } from "react";
 import { RefreshControl, ScrollView, StyleSheet, View } from "react-native";
 
@@ -16,7 +16,7 @@ import { moderateScale, scale, verticalScale } from "react-native-size-matters";
 interface MaintenanceRequest {
   id: string;
   title: string;
-  status: string;
+  status: STATUS;
   category: string;
   description: string;
   images: string[];
@@ -33,11 +33,19 @@ const Maintenance = () => {
   const statuses = [
     "ALL",
     "OPEN",
-    "INPROGRESS",
+    "IN_PROGRESS",
     "SUBMITTED",
     "RESOLVED",
     "CANCELLED",
   ];
+  const STATUS_LABELS: Record<string, string> = {
+    ALL: "All",
+    OPEN: "Open",
+    IN_PROGRESS: "In Progress",
+    SUBMITTED: "Submitted",
+    RESOLVED: "Resolved",
+    CANCELLED: "Cancelled",
+  };
 
   const [stats, setStats] = useState<{
     openRequests: number | undefined;
@@ -66,7 +74,8 @@ const Maintenance = () => {
       if (dashboardSummaryRes.status === "fulfilled") {
         setStats({
           openRequests: dashboardSummaryRes.value.data.statusBreakdown.OPEN,
-          inProgress: dashboardSummaryRes.value.data.statusBreakdown.INPROGRESS,
+          inProgress:
+            dashboardSummaryRes.value.data.statusBreakdown.IN_PROGRESS,
           submitted: dashboardSummaryRes.value.data.statusBreakdown.SUBMITTED,
           resolved: dashboardSummaryRes.value.data.statusBreakdown.RESOLVED,
         });
@@ -267,26 +276,23 @@ const Maintenance = () => {
           showsHorizontalScrollIndicator={false}
           contentContainerStyle={styles.filtersContent}
         >
-          {statuses.map((status: string) => {
-            const capitalizedWord = capitilizeFirstWord(status);
-            return (
-              <Chip
-                key={status}
-                mode={selectedFilter === status ? "flat" : "outlined"}
-                onPress={() => setSelectedFilter(status)}
-                style={[
-                  styles.filterChip,
-                  selectedFilter === status && styles.selectedChip,
-                ]}
-                textStyle={[
-                  styles.chipText,
-                  selectedFilter === status && styles.selectedChipText,
-                ]}
-              >
-                {capitalizedWord}
-              </Chip>
-            );
-          })}
+          {statuses.map((status: string) => (
+            <Chip
+              key={status}
+              mode={selectedFilter === status ? "flat" : "outlined"}
+              onPress={() => setSelectedFilter(status)}
+              style={[
+                styles.filterChip,
+                selectedFilter === status && styles.selectedChip,
+              ]}
+              textStyle={[
+                styles.chipText,
+                selectedFilter === status && styles.selectedChipText,
+              ]}
+            >
+              {STATUS_LABELS[status] || status}
+            </Chip>
+          ))}
         </ScrollView>
       </View>
 
