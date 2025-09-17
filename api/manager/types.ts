@@ -109,3 +109,24 @@ export interface AddTenantRequest {
 export interface UnoccupiedUnitsResponse extends BaseResponse {
     data: UnitData[];
 }
+
+export interface GetTenantsResponse extends BaseResponse {
+    data: TenantDetail[];
+}
+
+export interface TenantDetail {
+    apartmentId: string;
+    isActive: boolean;
+    lastPaidOn: string | null;
+    notes: string | null;
+    paymentFrequency: string;
+    propertyId: string;
+    propertyName: string;
+    rentAmount: number;
+    rentEnd: string;
+    rentStart: string;
+    securityDeposit: number;
+    tenantEmail: string;
+    tenantName: string;
+    tenantPhone: string;
+}
