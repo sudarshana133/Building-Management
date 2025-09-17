@@ -1,3 +1,4 @@
+import { getTenants } from "@/api/manager/tenant";
 import TenantCard from "@/components/authenticated/manager/TenantCard";
 import CustomModal from "@/components/ui/CustomModal";
 import { theme } from "@/styles/theme";
@@ -9,14 +10,14 @@ import { verticalScale } from "react-native-size-matters";
 
 interface TenantData {
   tenantId: string;
-  image: string | number;
+  image: string | number | null;
   tenantName: string;
   unitName: string;
   propertyAddress: string;
   leaseStartDate: Date;
   leaseEndDate: Date;
   rentAmount: number;
-  paidOn?: Date;
+  paidOn?: Date | null;
 }
 
 const Tenant = () => {
@@ -28,70 +29,26 @@ const Tenant = () => {
 
   // Function to load tenants (simulate API call)
   const loadTenants = async (): Promise<TenantData[]> => {
-    setIsLoading(true);
-    // Simulate network delay
-    return new Promise((resolve) => {
-      setTimeout(() => {
-        setIsLoading(false);
-        resolve([
-          {
-            tenantId: "1",
-            image: require("../../../../assets/images/profile.png"), // Update path as needed
-            tenantName: "Carol White",
-            unitName: "Apt 4B",
-            propertyAddress: "Oak Street",
-            leaseStartDate: new Date("2023-01-01"),
-            leaseEndDate: new Date("2026-12-31"),
-            rentAmount: 1200,
-            paidOn: new Date("2025-01-15"),
-          },
-          {
-            tenantId: "2",
-            image: require("@/assets/images/dummy/avatar.png"), // Update path as needed
-            tenantName: "John Smith",
-            unitName: "Apt 2A",
-            propertyAddress: "Pine Avenue",
-            leaseStartDate: new Date("2024-03-01"),
-            leaseEndDate: new Date("2025-02-28"),
-            rentAmount: 1500,
-            paidOn: new Date("2025-01-10"),
-          },
-          {
-            tenantId: "3",
-            image: require("../../../../assets/images/profile.png"), // Update path as needed
-            tenantName: "Sarah Johnson",
-            unitName: "Unit 15",
-            propertyAddress: "Maple Drive",
-            leaseStartDate: new Date("2024-06-01"),
-            leaseEndDate: new Date("2025-05-31"),
-            rentAmount: 950,
-            paidOn: new Date("2025-01-12"),
-          },
-          {
-            tenantId: "4",
-            image: require("../../../../assets/images/profile.png"), // Update path as needed
-            tenantName: "Michael Brown",
-            unitName: "Suite 301",
-            propertyAddress: "Elm Boulevard",
-            leaseStartDate: new Date("2024-01-15"),
-            leaseEndDate: new Date("2024-12-31"),
-            rentAmount: 1800,
-            paidOn: new Date("2025-01-08"),
-          },
-          {
-            tenantId: "5",
-            image: require("../../../../assets/images/profile.png"), // Update path as needed
-            tenantName: "Emma Davis",
-            unitName: "Apt 7C",
-            propertyAddress: "Birch Lane",
-            leaseStartDate: new Date("2024-09-01"),
-            leaseEndDate: new Date("2025-08-31"),
-            rentAmount: 1350,
-            paidOn: new Date("2025-01-14"),
-          },
-        ]);
-      }, 1500); // 1.5 second delay to simulate network request
-    });
+    try {
+      // HIGH RISK -> UPDATE THE ADDRESS AND UNIT NAME NAD TENANT ID ON THIS
+      setIsLoading(true);
+      const res = await getTenants();
+      return res.data.map((item) => ({
+        tenantName: item.tenantName,
+        unitName: item.propertyName,
+        propertyAddress: "Shivamogga Temple",
+        leaseStartDate: new Date(item.rentStart),
+        leaseEndDate: new Date(item.rentEnd),
+        paidOn: item.lastPaidOn ? new Date(item.lastPaidOn) : null,
+        rentAmount: item.rentAmount,
+        image: null,
+        tenantId: item.apartmentId,
+      }));
+    } catch {
+      return [];
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   // Load tenants on component mount

@@ -11,14 +11,14 @@ import { moderateScale, scale, verticalScale } from "react-native-size-matters";
 
 interface TenantCardProps {
   tenantId: string;
-  image: string | number;
+  image: string | number | null;
   tenantName: string;
   unitName: string;
   propertyAddress: string;
   leaseStartDate: Date;
   leaseEndDate: Date;
   rentAmount: number;
-  paidOn?: Date;
+  paidOn?: Date | null;
   onDelete: (tenantId: string) => void;
   onEdit: (tenantId: string) => void;
   onViewDetails?: (tenantId: string) => void;
@@ -98,13 +98,23 @@ const TenantCard = ({
         <View style={styles.tenantCard}>
           {/* Profile Section */}
           <View style={styles.profileSection}>
-            <View style={styles.profileImageContainer}>
-              <Image
-                source={typeof image === "string" ? { uri: image } : image}
-                style={styles.profileImage}
-                resizeMode="cover"
-              />
-            </View>
+            {image ? (
+              <View style={styles.profileImageContainer}>
+                <Image
+                  source={typeof image === "string" ? { uri: image } : image}
+                  style={styles.profileImage}
+                  resizeMode="cover"
+                />
+              </View>
+            ) : (
+              <View style={styles.profileImageContainer}>
+                <Image
+                  source={require("@/assets/images/profile.png")}
+                  style={styles.profileImage}
+                  resizeMode="cover"
+                />
+              </View>
+            )}
 
             <View style={styles.profileInfo}>
               <Text style={styles.tenantName}>{tenantName}</Text>
@@ -146,11 +156,17 @@ const TenantCard = ({
 
             {/* Paid Date */}
             <View style={styles.viewDetailContainer}>
-              {paidOn && (
+              {paidOn ? (
                 <View style={styles.paidOnContainer}>
                   <Text style={styles.paidOnText}>
                     Paid On:{" "}
                     <Text style={styles.paidOnDate}>{formatDate(paidOn)}</Text>
+                  </Text>
+                </View>
+              ) : (
+                <View style={styles.paidOnContainer}>
+                  <Text style={styles.paidOnText}>
+                    Paid On: <Text style={styles.paidOnDate}>N/A</Text>
                   </Text>
                 </View>
               )}

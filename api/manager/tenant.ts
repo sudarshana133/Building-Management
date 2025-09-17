@@ -1,7 +1,7 @@
 import { getToken, handleAuthenticationFailure } from "@/utils/token";
 import axios, { isAxiosError } from "axios";
 import { BACKEND_URL } from "..";
-import { AddTenantRequest, GlobalTenantSearchResponse } from "./types";
+import { AddTenantRequest, GetTenantsResponse, GlobalTenantSearchResponse } from "./types";
 
 export const searchTenantsFromApi = async (searchTerm: string): Promise<GlobalTenantSearchResponse> => {
     try {
@@ -50,5 +50,25 @@ export const connectTenantToProperty = async (data: AddTenantRequest) => {
             await handleAuthenticationFailure();
         }
         throw new Error("Some error occured while connecting tenant to property")
+    }
+}
+
+export const getTenants = async (): Promise<GetTenantsResponse> => {
+    try {
+        const token = await getToken();
+        if (!token) {
+            throw new Error("Authentication required");
+        }
+        const res = await axios.get(`${BACKEND_URL}/tenants/connections`, {
+            headers: {
+                Authorization: `Bearer ${token}`
+            }
+        });
+        return res.data;
+    } catch (error) {
+        if (isAxiosError(error) && error.response?.status === 401) {
+            await handleAuthenticationFailure();
+        }
+        throw new Error("Some error occured while getting tenants")
     }
 }
