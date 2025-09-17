@@ -1,0 +1,1 @@
+export type STATUS = "ALL" | "OPEN" | "IN_PROGRESS" | "SUBMITTED" | "RESOLVED" | "CANCELLED"

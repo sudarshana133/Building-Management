@@ -1,6 +1,6 @@
+import { STATUS } from "@/types/shared/maintenance";
 import { dateFormatFromString } from "@/utils/date-format";
 import { getStatusColor } from "@/utils/status";
-import { capitilizeFirstWord } from "@/utils/word";
 import { router } from "expo-router";
 import React from "react";
 import { Pressable, StyleSheet, View } from "react-native";
@@ -11,7 +11,7 @@ import ImageCarousel from "../shared/ImageCarousel";
 interface MaintenanceCardProps {
   id: string;
   title: string;
-  status: string;
+  status: STATUS;
   category: string;
   description: string;
   images: string[] | number[];
@@ -29,6 +29,14 @@ const MaintenanceCard: React.FC<MaintenanceCardProps> = ({
   submittedDate,
   managerUpdate,
 }) => {
+  const STATUS_LABELS: Record<string, string> = {
+    ALL: "All",
+    OPEN: "Open",
+    IN_PROGRESS: "In Progress",
+    SUBMITTED: "Submitted",
+    RESOLVED: "Resolved",
+    CANCELLED: "Cancelled",
+  };
   return (
     <Pressable
       onPress={() => {
@@ -60,7 +68,7 @@ const MaintenanceCard: React.FC<MaintenanceCardProps> = ({
                 },
               ]}
             >
-              {capitilizeFirstWord(status)}
+              {STATUS_LABELS[status] || status}
             </Chip>
           </View>
 

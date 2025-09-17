@@ -1,32 +1,28 @@
 import MaintenanceImageCarousel from "@/components/authenticated/tenant/MaintenanceImageCarousel";
 import MaintenanceRequest from "@/components/authenticated/tenant/MaintenanceRequestDetail";
 import { useLocalSearchParams } from "expo-router";
-import { ScrollView, StyleSheet } from "react-native";
+import React, { useCallback, useState } from "react";
+import { RefreshControl, ScrollView, StyleSheet } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { verticalScale } from "react-native-size-matters";
 
 const MaintenanceRequestPage = () => {
   const { maintenanceId } = useLocalSearchParams();
+  const [refreshing, setRefreshing] = useState(false);
 
   // Sample maintenance images - replace with actual data
-  //   const maintenanceImages = [
-  //     {
-  //       uri: "https://images.unsplash.com/photo-1581244277943-fe4a9c777189?w=800&h=600&fit=crop",
-  //     }, // Broken TV
-  //     {
-  //       uri: "https://images.unsplash.com/photo-1593784991095-a205069470b6?w=800&h=600&fit=crop",
-  //     }, // TV repair
-  //     {
-  //       uri: "https://images.unsplash.com/photo-1574375927938-d5a98e8ffe85?w=800&h=600&fit=crop",
-  //     }, // Electronics repair
-  //   ];
-
-  // Alternative: If you want to use local images (like the apartment images)
   const maintenanceImages = [
     require("@/assets/images/dummy/broken-tv.png"),
     require("@/assets/images/dummy/broken-tv.png"),
     require("@/assets/images/dummy/broken-tv.png"),
   ];
+
+  const onRefresh = useCallback(() => {
+    setRefreshing(true);
+    setTimeout(() => {
+      setRefreshing(false);
+    }, 1000);
+  }, []);
 
   return (
     <SafeAreaView style={styles.safeArea}>
@@ -34,6 +30,17 @@ const MaintenanceRequestPage = () => {
         style={styles.container}
         showsVerticalScrollIndicator={false}
         contentContainerStyle={styles.contentContainer}
+        refreshControl={
+          <RefreshControl
+            refreshing={refreshing}
+            onRefresh={onRefresh}
+            tintColor="#2F61D5" // iOS spinner color
+            colors={["#2F61D5"]} // Android spinner color
+            progressBackgroundColor="#ffffff" // Android background
+            title="Pull to refresh..." // iOS title
+            titleColor="#666666" // iOS title color
+          />
+        }
       >
         {/* Image Carousel */}
         <MaintenanceImageCarousel
@@ -42,7 +49,11 @@ const MaintenanceRequestPage = () => {
         />
 
         {/* Maintenance Request Details */}
-        <MaintenanceRequest />
+        <MaintenanceRequest
+          maintenanceId={maintenanceId as string}
+          refreshing={refreshing}
+          onRefresh={onRefresh}
+        />
       </ScrollView>
     </SafeAreaView>
   );

@@ -41,7 +41,6 @@ const Leases = () => {
     try {
       setLoading(true);
       const res = await getTenantLeases();
-      console.log(res);
       setLeases(
         res.data.map((lease) => {
           const start = new Date(lease.startDate);

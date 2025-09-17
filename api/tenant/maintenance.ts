@@ -1,7 +1,7 @@
 import { getToken, handleAuthenticationFailure } from "@/utils/token";
 import axios, { isAxiosError } from "axios";
 import { BACKEND_URL } from "..";
-import { CreateMaintenanceRequestData, GetApartmentsResponse, GetMaintenanceDashboardSummaryResponse, GetMaintenanceRequestsResponse, GetServiceCategoriesResponse } from "./types";
+import { CreateMaintenanceRequestData, GetApartmentsResponse, GetMaintenaceDetailResponse, GetMaintenanceDashboardSummaryResponse, GetMaintenanceProgressResponse, GetMaintenanceRequestsResponse, GetServiceCategoriesResponse } from "./types";
 
 export const getServiceCategories = async (): Promise<GetServiceCategoriesResponse> => {
     try {
@@ -29,16 +29,14 @@ export const createMaintenanceRequest = async (data: CreateMaintenanceRequestDat
         if (!token) {
             throw new Error("Authentication required");
         }
-        const res = await axios.post(`${BACKEND_URL}/maintenance/requests`,
+        await axios.post(`${BACKEND_URL}/maintenance/requests`,
             data,
             {
                 headers: {
                     Authorization: `Bearer ${token}`
                 },
             });
-        console.log(res.data);
     } catch (error) {
-        console.log(JSON.stringify(error))
         if (isAxiosError(error) && error.response?.status === 401) {
             await handleAuthenticationFailure();
         }
@@ -103,5 +101,46 @@ export const getMaintenanceDashboardSummary = async (): Promise<GetMaintenanceDa
             await handleAuthenticationFailure();
         }
         throw new Error("Some error occured while getting maintenance requests");
+    }
+}
+
+// Get the maintenace details
+export const getMaintenanceDetail = async (maintenanceId: string): Promise<GetMaintenaceDetailResponse> => {
+    try {
+        const token = await getToken();
+        if (!token) {
+            throw new Error("Authentication required");
+        }
+        const res = await axios.get(`${BACKEND_URL}/maintenance/requests/${maintenanceId}/details`, {
+            headers: {
+                Authorization: `Bearer ${token}`
+            }
+        });
+        return res.data;
+    } catch (error) {
+        if (isAxiosError(error) && error.response?.status === 401) {
+            await handleAuthenticationFailure();
+        }
+        throw new Error("Some error occured while getting maintenance details");
+    }
+}
+
+export const getMaintenanceProgress = async (maintenanceId: string): Promise<GetMaintenanceProgressResponse> => {
+    try {
+        const token = await getToken();
+        if (!token) {
+            throw new Error("Authentication required");
+        }
+        const res = await axios.get(`${BACKEND_URL}/maintenance/requests/${maintenanceId}/progress`, {
+            headers: {
+                Authorization: `Bearer ${token}`
+            }
+        });
+        return res.data;
+    } catch (error) {
+        if (isAxiosError(error) && error.response?.status === 401) {
+            await handleAuthenticationFailure();
+        }
+        throw new Error("Some error occured while getting maintenance history");
     }
 }
