@@ -1,5 +1,6 @@
 import { handleSignup, updateProfile } from "@/api/auth";
 import { SignUpPayload } from "@/api/auth/types";
+import OTPValidatorInput from "@/components/ui/OTPValidatorInput";
 import ToastHelper from "@/components/ui/Toast";
 import { fields } from "@/constants/tenant/TenantFields";
 import { UserContactInfo, UserSignupInfo } from "@/schemas/validation";
@@ -49,6 +50,8 @@ const TenantPersonalInfo = ({
   const [isPasswordVisible, setIsPasswordVisible] = useState(false);
   const [isConfirmPasswordVisible, setIsConfirmPasswordVisible] =
     useState(false);
+
+  // Form validation errors from zod
   const [errors, setErrors] = useState<{
     firstName?: string;
     lastName?: string;
@@ -60,7 +63,53 @@ const TenantPersonalInfo = ({
     gender?: string;
     general?: string;
   }>({});
+
+  // Real-time validation errors
+  const [realTimeErrors, setRealTimeErrors] = useState<{
+    firstName?: string;
+    lastName?: string;
+    email?: string;
+    contactNum?: string;
+    password?: string;
+    confirmPassword?: string;
+    dob?: string;
+    gender?: string;
+  }>({});
+
   const [isLoading, setIsLoading] = useState(false);
+
+  // ✅ ADD THESE MISSING VERIFICATION STATES
+  const [phoneVerified, setPhoneVerified] = useState(false);
+  const [emailVerified, setEmailVerified] = useState(false);
+
+  // Real-time validation function
+  const validateFieldRealTime = (fieldName: string, value: any) => {
+    try {
+      const schema = isPasswordFieldToBeShown
+        ? UserSignupInfo
+        : UserContactInfo;
+
+      const fieldSchema = schema.pick({ [fieldName]: true });
+      fieldSchema.parse({ [fieldName]: value });
+
+      setRealTimeErrors((prev) => ({
+        ...prev,
+        [fieldName]: undefined,
+      }));
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        const formatted = error.format();
+
+        const formattedErrors = formatted as Record<string, any>;
+        const errorMessage = formattedErrors[fieldName]?._errors?.[0];
+
+        setRealTimeErrors((prev) => ({
+          ...prev,
+          [fieldName]: errorMessage,
+        }));
+      }
+    }
+  };
 
   const handleDateChange = (event: any, selectedDate?: Date) => {
     setShowDatePicker(false);
@@ -69,6 +118,8 @@ const TenantPersonalInfo = ({
         ...prev,
         dob: selectedDate,
       }));
+      // Validate date field in real-time
+      validateFieldRealTime("dob", selectedDate);
     }
   };
 
@@ -80,14 +131,37 @@ const TenantPersonalInfo = ({
     }
   };
 
+  // Check if signup should be disabled
+  const isSignupDisabled = () => {
+    if (isPasswordFieldToBeShown) {
+      return isLoading || !phoneVerified || !emailVerified;
+    }
+    return isLoading;
+  };
+
+  // ✅ ENHANCED handlePress with verification checks
   const handlePress = async () => {
     try {
       setIsLoading(true);
+
+      // Check OTP verifications first for signup
+      if (isPasswordFieldToBeShown) {
+        if (!phoneVerified) {
+          setErrors({ general: "Please verify your phone number first" });
+          return;
+        }
+        if (!emailVerified) {
+          setErrors({ general: "Please verify your email address first" });
+          return;
+        }
+      }
+
       const schema = isPasswordFieldToBeShown
         ? UserSignupInfo
         : UserContactInfo;
-      schema.parse(userDetails);
+      const validatedData = schema.parse(userDetails);
       setErrors({});
+      setRealTimeErrors({});
 
       if (isPasswordFieldToBeShown) {
         const { confirmPassword, ...data } = userDetails;
@@ -103,12 +177,12 @@ const TenantPersonalInfo = ({
         router.push("/(authenticated)/tenant/(tabs)");
       } else {
         await updateProfile({
-          firstName: userDetails.firstName,
-          lastName: userDetails.lastName,
-          email: userDetails.email,
-          dateOfBirth: userDetails.dob.toISOString().split("T")[0],
-          phone: userDetails.contactNum,
-          gender: mapGenderEnumtoString(userDetails.gender),
+          firstName: validatedData.firstName,
+          lastName: validatedData.lastName,
+          email: validatedData.email,
+          dateOfBirth: validatedData.dob.toISOString().split("T")[0],
+          phone: validatedData.contactNum,
+          gender: mapGenderEnumtoString(validatedData.gender),
           profileImageUrl: "",
         });
         ToastHelper.success({
@@ -116,6 +190,7 @@ const TenantPersonalInfo = ({
         });
       }
     } catch (error) {
+      console.log(JSON.stringify(error));
       if (error instanceof z.ZodError) {
         const formatted = error.format();
         setErrors({
@@ -171,6 +246,40 @@ const TenantPersonalInfo = ({
       {/* Scrollable Form Fields */}
       <View style={styles.formContainer}>
         {fields.map((tenantField, index) => {
+          // ✅ FIXED OTP VALIDATION FIELDS
+          if (tenantField.isOTPValidationRequired) {
+            const isPhone = tenantField.name === "contactNum";
+            const isEmail = tenantField.name === "email";
+
+            return (
+              <OTPValidatorInput
+                key={index}
+                setUserDetails={setUserDetails}
+                isPhoneOrEmail={isPhone ? "phone" : "email"}
+                onVerificationChange={(verified) => {
+                  if (isPhone) {
+                    setPhoneVerified(verified);
+                  } else if (isEmail) {
+                    setEmailVerified(verified);
+                  }
+                }}
+                onValidationError={(error) => {
+                  setRealTimeErrors((prev) => ({
+                    ...prev,
+                    [tenantField.name]: error,
+                  }));
+                }}
+                initialValue={
+                  isPhone
+                    ? userDetails.contactNum
+                    : isEmail
+                    ? userDetails.email
+                    : ""
+                }
+              />
+            );
+          }
+
           if (tenantField.type === FieldType.Text) {
             const isPassword = tenantField.name
               .toLowerCase()
@@ -184,6 +293,11 @@ const TenantPersonalInfo = ({
               return null;
             }
 
+            // ✅ COMBINE BOTH ERROR STATES
+            const fieldError =
+              errors[tenantField.name as keyof typeof errors] ||
+              realTimeErrors[tenantField.name as keyof typeof realTimeErrors];
+
             return (
               <View key={tenantField.name} style={styles.inputContainer}>
                 <TextInput
@@ -196,15 +310,20 @@ const TenantPersonalInfo = ({
                       ...prev,
                       [tenantField.name]: text,
                     }));
+
+                    // Clear existing errors
                     if (errors[tenantField.name as keyof typeof errors]) {
                       setErrors((prev) => ({
                         ...prev,
                         [tenantField.name]: undefined,
                       }));
                     }
+
+                    // Real-time validation
+                    validateFieldRealTime(tenantField.name, text);
                   }}
                   secureTextEntry={isPassword && !currentPasswordVisible}
-                  error={!!errors[tenantField.name as keyof typeof errors]}
+                  error={!!fieldError}
                   style={styles.textInput}
                   contentStyle={styles.textInputContent}
                   theme={{
@@ -227,14 +346,14 @@ const TenantPersonalInfo = ({
                     )
                   }
                 />
-                {errors[tenantField.name as keyof typeof errors] && (
-                  <Text style={styles.errorText}>
-                    {errors[tenantField.name as keyof typeof errors]}
-                  </Text>
+                {fieldError && (
+                  <Text style={styles.errorText}>{fieldError}</Text>
                 )}
               </View>
             );
           } else if (tenantField.type === FieldType.Date) {
+            const fieldError = errors.dob || realTimeErrors.dob;
+
             return (
               <View key={tenantField.name} style={styles.inputContainer}>
                 <TouchableOpacity onPress={() => setShowDatePicker(true)}>
@@ -248,7 +367,7 @@ const TenantPersonalInfo = ({
                     editable={false}
                     style={styles.textInput}
                     contentStyle={styles.textInputContent}
-                    error={!!errors.dob}
+                    error={!!fieldError}
                     theme={{
                       colors: {
                         primary: "#2F61D5",
@@ -274,21 +393,25 @@ const TenantPersonalInfo = ({
                   />
                 )}
 
-                {errors.dob && (
-                  <Text style={styles.errorText}>{errors.dob}</Text>
+                {fieldError && (
+                  <Text style={styles.errorText}>{fieldError}</Text>
                 )}
               </View>
             );
           } else if (tenantField.type === FieldType.Radio) {
+            const fieldError = errors.gender || realTimeErrors.gender;
+
             return (
               <View key={tenantField.name} style={styles.inputContainer}>
                 <RadioButton.Group
-                  onValueChange={(newValue) =>
+                  onValueChange={(newValue) => {
                     setUserDetails((prev) => ({
                       ...prev,
                       gender: newValue as Gender,
-                    }))
-                  }
+                    }));
+                    // Real-time validation for gender
+                    validateFieldRealTime("gender", newValue);
+                  }}
                   value={userDetails.gender!}
                 >
                   <View style={styles.radioGroup}>
@@ -301,8 +424,8 @@ const TenantPersonalInfo = ({
                   </View>
                 </RadioButton.Group>
 
-                {errors.gender && (
-                  <Text style={styles.errorText}>{errors.gender}</Text>
+                {fieldError && (
+                  <Text style={styles.errorText}>{fieldError}</Text>
                 )}
               </View>
             );
@@ -314,16 +437,34 @@ const TenantPersonalInfo = ({
         )}
       </View>
 
-      {/* Fixed Button at Bottom */}
+      {/* ✅ ENHANCED BUTTON SECTION with verification status */}
       <View style={styles.buttonContainer}>
+        {/* Verification Status Display */}
+        {isPasswordFieldToBeShown && (
+          <View style={styles.verificationStatus}>
+            <View style={styles.statusRow}>
+              <Text
+                style={phoneVerified ? styles.verifiedText : styles.pendingText}
+              >
+                {phoneVerified ? "✓" : "○"} Phone Verified
+              </Text>
+              <Text
+                style={emailVerified ? styles.verifiedText : styles.pendingText}
+              >
+                {emailVerified ? "✓" : "○"} Email Verified
+              </Text>
+            </View>
+          </View>
+        )}
+
         <Button
           mode="contained"
-          style={styles.button}
+          style={[styles.button, isSignupDisabled() && styles.disabledButton]}
           labelStyle={styles.buttonLabel}
           onPress={handlePress}
           contentStyle={styles.buttonContent}
           loading={isLoading}
-          disabled={isLoading}
+          disabled={isSignupDisabled()}
         >
           {isPasswordFieldToBeShown ? "Signup" : "Edit"}
         </Button>
@@ -418,7 +559,8 @@ const styles = StyleSheet.create({
   },
   formContainer: {
     flex: 1,
-    paddingBottom: verticalScale(100), // Space for fixed button
+    // ✅ INCREASED BOTTOM PADDING to prevent overlap
+    paddingBottom: verticalScale(160), // Was 120, now 160 for verification status + button
   },
   inputContainer: {
     marginBottom: verticalScale(16),
@@ -455,12 +597,52 @@ const styles = StyleSheet.create({
     bottom: 0,
     left: 0,
     right: 0,
-    paddingVertical: verticalScale(16),
+    // ✅ ADDED PROPER PADDING AND BACKGROUND
+    paddingTop: verticalScale(16),
+    paddingHorizontal: scale(16),
     paddingBottom: verticalScale(32),
+    backgroundColor: "#FFFFFF",
+    borderTopWidth: 1,
+    borderTopColor: "#E5E7EB",
+    // ✅ ADDED SHADOW for separation
+    shadowColor: "#000",
+    shadowOffset: {
+      width: 0,
+      height: -2,
+    },
+    shadowOpacity: 0.1,
+    shadowRadius: 4,
+    elevation: 5,
+  },
+  verificationStatus: {
+    marginBottom: verticalScale(16),
+    padding: moderateScale(12),
+    backgroundColor: "#F8FAFC",
+    borderRadius: moderateScale(8),
+    borderWidth: 1,
+    borderColor: "#E2E8F0",
+  },
+  statusRow: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+  },
+  verifiedText: {
+    color: "#22C55E",
+    fontSize: moderateScale(14),
+    fontWeight: "600",
+  },
+  pendingText: {
+    color: "#6B7280",
+    fontSize: moderateScale(14),
   },
   button: {
     backgroundColor: "#2F61D5",
     borderRadius: moderateScale(12),
+    // ✅ REMOVED MARGIN since it's handled by container padding
+  },
+  disabledButton: {
+    opacity: 0.6,
   },
   buttonContent: {
     paddingVertical: verticalScale(14),
@@ -484,6 +666,7 @@ const styles = StyleSheet.create({
   radioItem: {
     flexDirection: "row",
     alignItems: "center",
+    marginRight: scale(20), // ✅ ADDED SPACING between radio items
   },
   errorText: {
     color: "#FF4444",

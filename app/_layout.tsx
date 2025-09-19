@@ -94,8 +94,6 @@ export default function RootLayout() {
     );
   }
 
-  console.log(status);
-  // Main app content
   return (
     <>
       <PaperProvider theme={theme}>

@@ -1,4 +1,5 @@
 import { Gender } from "@/types/shared/userInfo";
+import parsePhoneNumberFromString from "libphonenumber-js";
 import * as z from "zod";
 
 export const User = z.object({
@@ -6,12 +7,32 @@ export const User = z.object({
   password: z.string().min(1, "Password is required")
 })
 
+const phoneSchema = z.string()
+  .min(1, "Contact number is required")
+  .transform((arg, ctx) => {
+    const phone = parsePhoneNumberFromString(arg, {
+      defaultCountry: "IN",
+      extract: false,
+    });
+
+    if (phone && phone.isValid()) {
+      return phone.number;
+    }
+
+    ctx.addIssue({
+      code: z.ZodIssueCode.custom,
+      message: "Please enter a valid phone number",
+    });
+    return z.NEVER;
+  });
+
+
 const BaseUserInfo = z.object({
   firstName: z.string().min(1, "First name is required"),
   lastName: z.string().min(1, "Last name is required"),
   dob: z.date(),
   gender: z.nativeEnum(Gender, { error: "Gender is required" }),
-  contactNum: z.string().length(10, "Contact number must be 10 digits"),
+  contactNum: phoneSchema,
   email: z.string().email("Invalid email format"),
 });
 

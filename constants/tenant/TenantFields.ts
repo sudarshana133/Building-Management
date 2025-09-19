@@ -24,12 +24,14 @@ export const fields = [
     {
         name: "contactNum",
         label: "Contact Number",
-        type: FieldType.Text
+        type: FieldType.Text,
+        isOTPValidationRequired: true
     },
     {
         name: "email",
         label: "Email Address",
-        type: FieldType.Text
+        type: FieldType.Text,
+        isOTPValidationRequired: true
     },
     {
         name: "password",

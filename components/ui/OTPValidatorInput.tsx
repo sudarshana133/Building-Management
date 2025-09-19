@@ -1,0 +1,689 @@
+import { sendOTPDemo, verifyOTPDemo } from "@/api/auth/otp";
+import { OTPData } from "@/types/shared/otp";
+import { UserInfo } from "@/types/shared/userInfo";
+import parsePhoneNumberFromString, { AsYouType } from "libphonenumber-js";
+import React, { useEffect, useState } from "react";
+import { StyleSheet, View } from "react-native";
+import { OtpInput } from "react-native-otp-entry";
+import { Button, Menu, Text, TextInput } from "react-native-paper";
+import { moderateScale, scale, verticalScale } from "react-native-size-matters";
+
+interface Country {
+  code: string;
+  name: string;
+  callingCode: string;
+  flag: string;
+}
+
+interface OTPValidatorInputProps {
+  setUserDetails: React.Dispatch<React.SetStateAction<UserInfo>>;
+  isPhoneOrEmail: "phone" | "email";
+  onVerificationChange?: (isVerified: boolean) => void; // New prop
+  onValidationError?: (error: string) => void; // New prop
+  initialValue?: string; // New prop
+}
+
+const OTPValidatorInput = ({
+  setUserDetails,
+  isPhoneOrEmail,
+  onVerificationChange,
+  onValidationError,
+  initialValue = "",
+}: OTPValidatorInputProps) => {
+  const [inputValue, setInputValue] = useState(initialValue);
+  const [selectedCountry, setSelectedCountry] = useState<Country>({
+    code: "IN",
+    name: "India",
+    callingCode: "+91",
+    flag: "🇮🇳",
+  });
+  const [showCountryMenu, setShowCountryMenu] = useState(false);
+  const [otpData, setOtpData] = useState<OTPData>({
+    code: "",
+    state: "idle",
+    error: "",
+    resendTimer: 0,
+    attempts: 0,
+  });
+  const [validationError, setValidationError] = useState("");
+
+  // Popular countries list - you can expand this
+  const countries: Country[] = [
+    { code: "IN", name: "India", callingCode: "+91", flag: "🇮🇳" },
+    { code: "US", name: "United States", callingCode: "+1", flag: "🇺🇸" },
+    { code: "GB", name: "United Kingdom", callingCode: "+44", flag: "🇬🇧" },
+    { code: "CA", name: "Canada", callingCode: "+1", flag: "🇨🇦" },
+    { code: "AU", name: "Australia", callingCode: "+61", flag: "🇦🇺" },
+    { code: "DE", name: "Germany", callingCode: "+49", flag: "🇩🇪" },
+    { code: "FR", name: "France", callingCode: "+33", flag: "🇫🇷" },
+    { code: "JP", name: "Japan", callingCode: "+81", flag: "🇯🇵" },
+    { code: "SG", name: "Singapore", callingCode: "+65", flag: "🇸🇬" },
+    { code: "AE", name: "UAE", callingCode: "+971", flag: "🇦🇪" },
+  ];
+
+  // Timer effect for resend countdown
+  useEffect(() => {
+    let interval: number;
+    if (otpData.resendTimer > 0) {
+      interval = setInterval(() => {
+        setOtpData((prev) => ({ ...prev, resendTimer: prev.resendTimer - 1 }));
+      }, 1000) as unknown as number;
+    }
+    return () => clearInterval(interval);
+  }, [otpData.resendTimer]);
+
+  // Enhanced input change handler with real-time validation
+  const handleInputChange = (text: string) => {
+    if (isPhoneOrEmail === "phone") {
+      // Format phone number as user types with selected country
+      const formatter = new AsYouType(selectedCountry.code as any);
+      const formatted = formatter.input(text.replace(/\D/g, ""));
+      setInputValue(formatted);
+
+      // Real-time validation for phone
+      const phone = parsePhoneNumberFromString(formatted, {
+        defaultCountry: selectedCountry.code as any,
+        extract: false,
+      });
+
+      if (phone && phone.isValid()) {
+        setValidationError("");
+        onValidationError?.("");
+      } else if (formatted.length > 0) {
+        // Only show error if user has entered something
+        const error = "Please enter a valid phone number";
+        setValidationError(error);
+        onValidationError?.(error);
+      }
+    } else {
+      // For email, just use the text as-is
+      setInputValue(text);
+
+      // Real-time validation for email
+      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+      if (emailRegex.test(text)) {
+        setValidationError("");
+        onValidationError?.("");
+      } else if (text.length > 0) {
+        // Only show error if user has entered something
+        const error = "Please enter a valid email address";
+        setValidationError(error);
+        onValidationError?.(error);
+      }
+    }
+
+    // Reset OTP state and verification when input changes
+    if (otpData.state !== "idle") {
+      setOtpData((prev) => ({
+        ...prev,
+        state: "idle",
+        code: "",
+        error: "",
+      }));
+      onVerificationChange?.(false); // Reset verification status
+    }
+  };
+
+  // Handle country selection
+  const handleCountrySelect = (country: Country) => {
+    setSelectedCountry(country);
+    setShowCountryMenu(false);
+
+    // Reformat existing input with new country
+    if (inputValue) {
+      const formatter = new AsYouType(country.code as any);
+      const formatted = formatter.input(inputValue.replace(/\D/g, ""));
+      setInputValue(formatted);
+    }
+
+    // Reset OTP state when country changes
+    if (otpData.state !== "idle") {
+      setOtpData((prev) => ({
+        ...prev,
+        state: "idle",
+        code: "",
+        error: "",
+      }));
+      onVerificationChange?.(false); // Reset verification status
+    }
+    setValidationError("");
+    onValidationError?.("");
+  };
+
+  // Enhanced validation with real-time feedback
+  const validateInput = (): boolean => {
+    if (isPhoneOrEmail === "phone") {
+      const phone = parsePhoneNumberFromString(inputValue, {
+        defaultCountry: selectedCountry.code as any,
+        extract: false,
+      });
+
+      if (!phone || !phone.isValid()) {
+        const error = "Please enter a valid phone number";
+        setValidationError(error);
+        onValidationError?.(error);
+        return false;
+      }
+
+      // Update user details with formatted phone
+      setUserDetails((prev) => ({
+        ...prev,
+        contactNum: phone.number, // Store in E.164 format
+      }));
+      onValidationError?.(""); // Clear error
+    } else {
+      // Email validation
+      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+      if (!emailRegex.test(inputValue)) {
+        const error = "Please enter a valid email address";
+        setValidationError(error);
+        onValidationError?.(error);
+        return false;
+      }
+
+      // Update user details with email
+      setUserDetails((prev) => ({
+        ...prev,
+        email: inputValue,
+      }));
+      onValidationError?.(""); // Clear error
+    }
+
+    return true;
+  };
+
+  // Get full phone number for API call
+  const getFullPhoneNumber = (): string => {
+    if (isPhoneOrEmail === "phone") {
+      const phone = parsePhoneNumberFromString(inputValue, {
+        defaultCountry: selectedCountry.code as any,
+        extract: false,
+      });
+      return phone?.number || `${selectedCountry.callingCode}${inputValue}`;
+    }
+    return inputValue;
+  };
+
+  // Send OTP
+  const handleSendOTP = async () => {
+    if (!validateInput()) return;
+
+    setOtpData((prev) => ({ ...prev, state: "sending", error: "" }));
+
+    try {
+      const valueToSend = getFullPhoneNumber();
+      const result = await sendOTPDemo(valueToSend, isPhoneOrEmail);
+
+      if (result.success) {
+        setOtpData((prev) => ({
+          ...prev,
+          state: "sent",
+          resendTimer: 30,
+          attempts: 0,
+        }));
+      } else {
+        setOtpData((prev) => ({
+          ...prev,
+          state: "failed",
+          error: result.message,
+        }));
+      }
+    } catch {
+      setOtpData((prev) => ({
+        ...prev,
+        state: "failed",
+        error: "Failed to send OTP. Please try again.",
+      }));
+    }
+  };
+
+  // Enhanced verify OTP with verification callback
+  const handleVerifyOTP = async () => {
+    if (otpData.code.length !== 4) return;
+
+    setOtpData((prev) => ({ ...prev, state: "verifying", error: "" }));
+
+    try {
+      const result = await verifyOTPDemo(otpData.code, isPhoneOrEmail);
+
+      if (result.success) {
+        setOtpData((prev) => ({ ...prev, state: "verified" }));
+        onVerificationChange?.(true); // Notify parent of successful verification
+      } else {
+        setOtpData((prev) => ({
+          ...prev,
+          state: "failed",
+          error: result.message,
+          attempts: prev.attempts + 1,
+        }));
+        onVerificationChange?.(false);
+      }
+    } catch {
+      setOtpData((prev) => ({
+        ...prev,
+        state: "failed",
+        error: "Verification failed. Please try again.",
+        attempts: prev.attempts + 1,
+      }));
+      onVerificationChange?.(false);
+    }
+  };
+
+  // Resend OTP
+  const handleResendOTP = async () => {
+    setOtpData((prev) => ({
+      ...prev,
+      state: "resending",
+      code: "",
+      error: "",
+    }));
+
+    try {
+      const valueToSend = getFullPhoneNumber();
+      const result = await sendOTPDemo(valueToSend, isPhoneOrEmail);
+
+      if (result.success) {
+        setOtpData((prev) => ({
+          ...prev,
+          state: "sent",
+          resendTimer: 30,
+        }));
+      } else {
+        setOtpData((prev) => ({
+          ...prev,
+          state: "failed",
+          error: result.message,
+        }));
+      }
+    } catch {
+      setOtpData((prev) => ({
+        ...prev,
+        state: "failed",
+        error: "Failed to resend OTP. Please try again.",
+      }));
+    }
+  };
+
+  // Enhanced button config to check proper phone length per country
+  const getButtonConfig = () => {
+    const isInputValidForSending = () => {
+      if (isPhoneOrEmail === "email") {
+        return (
+          inputValue.length > 0 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(inputValue)
+        );
+      }
+
+      // For phone: check if it's valid according to libphonenumber
+      const phone = parsePhoneNumberFromString(inputValue, {
+        defaultCountry: selectedCountry.code as any,
+        extract: false,
+      });
+      return phone && phone.isValid();
+    };
+
+    switch (otpData.state) {
+      case "idle":
+        return {
+          text: "Send OTP",
+          mode: "outlined" as const,
+          disabled: !isInputValidForSending(), // Smart validation
+          onPress: handleSendOTP,
+        };
+      case "sending":
+        return {
+          text: "Sending...",
+          mode: "outlined" as const,
+          disabled: true,
+          onPress: () => {},
+        };
+      case "sent":
+      case "entering":
+        return {
+          text: "Verify",
+          mode: "contained" as const,
+          disabled: otpData.code.length !== 4,
+          onPress: handleVerifyOTP,
+        };
+      case "verifying":
+        return {
+          text: "Verifying...",
+          mode: "contained" as const,
+          disabled: true,
+          onPress: () => {},
+        };
+      case "verified":
+        return {
+          text: "✓ Verified",
+          mode: "contained" as const,
+          disabled: true,
+          onPress: () => {},
+        };
+      case "failed":
+        return {
+          text: "Verify",
+          mode: "contained" as const,
+          disabled: otpData.code.length !== 4,
+          onPress: handleVerifyOTP,
+        };
+      case "resending":
+        return {
+          text: "Resending...",
+          mode: "outlined" as const,
+          disabled: true,
+          onPress: () => {},
+        };
+      default:
+        return {
+          text: "Send OTP",
+          mode: "outlined" as const,
+          disabled: true,
+          onPress: () => {},
+        };
+    }
+  };
+
+  const buttonConfig = getButtonConfig();
+
+  return (
+    <View style={styles.container}>
+      {/* Input Field with Country Code for Phone */}
+      <View style={styles.inputContainer}>
+        {isPhoneOrEmail === "phone" ? (
+          <View>
+            <Text style={styles.label}>Contact Number</Text>
+            <View style={styles.phoneInputContainer}>
+              {/* Country Code Selector */}
+              <Menu
+                visible={showCountryMenu}
+                onDismiss={() => setShowCountryMenu(false)}
+                anchor={
+                  <Button
+                    mode="outlined"
+                    onPress={() => setShowCountryMenu(true)}
+                    style={styles.countryButton}
+                    contentStyle={styles.countryButtonContent}
+                    labelStyle={styles.countryButtonLabel}
+                    disabled={otpData.state === "verified"}
+                  >
+                    {selectedCountry.flag} {selectedCountry.callingCode}
+                  </Button>
+                }
+              >
+                {countries.map((country) => (
+                  <Menu.Item
+                    key={country.code}
+                    onPress={() => handleCountrySelect(country)}
+                    title={`${country.flag} ${country.name} ${country.callingCode}`}
+                    titleStyle={styles.menuItemTitle}
+                  />
+                ))}
+              </Menu>
+
+              {/* Phone Number Input */}
+              <TextInput
+                value={inputValue}
+                onChangeText={handleInputChange}
+                keyboardType="phone-pad"
+                autoComplete="tel"
+                disabled={otpData.state === "verified"}
+                error={!!validationError}
+                style={[styles.textInput, styles.phoneTextInput]}
+                contentStyle={styles.textInputContent}
+                placeholder="Enter phone number"
+                theme={{
+                  colors: {
+                    primary:
+                      otpData.state === "verified" ? "#22C55E" : "#2F61D5",
+                    onSurfaceVariant: "#6B7280",
+                    error: "#FF4444",
+                  },
+                }}
+                right={
+                  otpData.state === "verified" ? (
+                    <TextInput.Icon icon="check-circle" />
+                  ) : undefined
+                }
+              />
+            </View>
+          </View>
+        ) : (
+          // Email Input
+          <TextInput
+            label="Email Address"
+            value={inputValue}
+            onChangeText={handleInputChange}
+            keyboardType="email-address"
+            autoCapitalize="none"
+            autoComplete="email"
+            disabled={otpData.state === "verified"}
+            error={!!validationError}
+            style={styles.textInput}
+            theme={{
+              colors: {
+                primary: otpData.state === "verified" ? "#22C55E" : "#2F61D5",
+                onSurfaceVariant: "#6B7280",
+                error: "#FF4444",
+              },
+            }}
+            right={
+              otpData.state === "verified" ? (
+                <TextInput.Icon icon="check-circle" />
+              ) : undefined
+            }
+          />
+        )}
+
+        {validationError && (
+          <Text style={styles.errorText}>{validationError}</Text>
+        )}
+
+        <Button
+          mode={buttonConfig.mode}
+          onPress={buttonConfig.onPress}
+          disabled={buttonConfig.disabled}
+          style={[
+            styles.otpButton,
+            otpData.state === "verified" && styles.verifiedButton,
+          ]}
+          labelStyle={[
+            styles.buttonLabel,
+            otpData.state === "verified" && styles.verifiedButtonLabel,
+          ]}
+          loading={
+            otpData.state === "sending" ||
+            otpData.state === "verifying" ||
+            otpData.state === "resending"
+          }
+        >
+          {buttonConfig.text}
+        </Button>
+      </View>
+
+      {/* OTP Input Section */}
+      {(otpData.state === "sent" ||
+        otpData.state === "entering" ||
+        otpData.state === "verifying" ||
+        otpData.state === "failed" ||
+        otpData.state === "resending") && (
+        <View style={styles.otpSection}>
+          <Text style={styles.otpLabel}>Enter 4-digit OTP</Text>
+          <Text style={styles.otpSubtext}>
+            We{`'`}ve sent a verification code to your{" "}
+            {isPhoneOrEmail === "phone" ? "phone number" : "email address"}
+          </Text>
+
+          <OtpInput
+            numberOfDigits={4}
+            focusColor="#2F61D5"
+            focusStickBlinkingDuration={500}
+            onTextChange={(text) => {
+              setOtpData((prev) => ({ ...prev, code: text, error: "" }));
+              if (text.length === 4) {
+                setOtpData((prev) => ({ ...prev, state: "entering" }));
+              }
+            }}
+            textInputProps={{
+              accessibilityLabel: "One-Time Password",
+            }}
+            theme={{
+              containerStyle: styles.otpContainer,
+              inputsContainerStyle: styles.otpInputsContainer,
+              pinCodeContainerStyle: styles.otpPinContainer,
+              pinCodeTextStyle: styles.otpPinText,
+              focusStickStyle: styles.otpFocusStick,
+              focusedPinCodeContainerStyle: styles.otpFocusedContainer,
+            }}
+          />
+
+          {/* OTP Error */}
+          {otpData.error && (
+            <Text style={styles.errorText}>{otpData.error}</Text>
+          )}
+
+          {/* Resend Section */}
+          {otpData.state !== "resending" && (
+            <View style={styles.resendSection}>
+              {otpData.resendTimer > 0 ? (
+                <Text style={styles.resendTimer}>
+                  Resend OTP in {Math.floor(otpData.resendTimer / 60)}:
+                  {String(otpData.resendTimer % 60).padStart(2, "0")}
+                </Text>
+              ) : (
+                <Button
+                  mode="text"
+                  onPress={handleResendOTP}
+                  labelStyle={styles.resendButtonLabel}
+                >
+                  Resend OTP
+                </Button>
+              )}
+            </View>
+          )}
+
+          {/* Show resending state separately */}
+          {otpData.state === "resending" && (
+            <View style={styles.resendSection}>
+              <Text style={styles.resendTimer}>Resending OTP...</Text>
+            </View>
+          )}
+        </View>
+      )}
+    </View>
+  );
+};
+
+const styles = StyleSheet.create({
+  container: {
+    marginVertical: verticalScale(8),
+  },
+  inputContainer: {
+    marginBottom: verticalScale(16),
+  },
+  label: {
+    fontSize: moderateScale(16),
+    fontWeight: "500",
+    color: "#374151",
+    marginBottom: verticalScale(8),
+  },
+  phoneInputContainer: {
+    flexDirection: "row",
+    gap: scale(8),
+    alignItems: "flex-start",
+  },
+  countryButton: {
+    minWidth: scale(100),
+    height: moderateScale(56),
+    justifyContent: "center",
+  },
+  countryButtonContent: {
+    height: moderateScale(56),
+  },
+  countryButtonLabel: {
+    fontSize: moderateScale(14),
+    fontWeight: "600",
+  },
+  menuItemTitle: {
+    fontSize: moderateScale(14),
+  },
+  textInput: {
+    marginBottom: verticalScale(8),
+  },
+  phoneTextInput: {
+    flex: 1,
+  },
+  textInputContent: {
+    paddingHorizontal: moderateScale(12),
+  },
+  otpButton: {
+    marginTop: verticalScale(8),
+  },
+  verifiedButton: {
+    backgroundColor: "#22C55E",
+  },
+  buttonLabel: {
+    fontSize: moderateScale(14),
+    fontWeight: "600",
+  },
+  verifiedButtonLabel: {
+    color: "#FFFFFF",
+  },
+  otpSection: {
+    backgroundColor: "#F8FAFC",
+    borderRadius: moderateScale(12),
+    padding: moderateScale(16),
+    marginTop: verticalScale(12),
+  },
+  otpLabel: {
+    fontSize: moderateScale(16),
+    fontWeight: "600",
+    color: "#1F2937",
+    marginBottom: verticalScale(4),
+  },
+  otpSubtext: {
+    fontSize: moderateScale(14),
+    color: "#6B7280",
+    marginBottom: verticalScale(16),
+  },
+  otpContainer: {
+    marginBottom: verticalScale(16),
+  },
+  otpInputsContainer: {
+    justifyContent: "center",
+  },
+  otpPinContainer: {
+    borderWidth: 1,
+    borderColor: "#D1D5DB",
+    borderRadius: moderateScale(8),
+    width: moderateScale(45),
+    height: moderateScale(50),
+  },
+  otpFocusedContainer: {
+    borderColor: "#2F61D5",
+    borderWidth: 2,
+  },
+  otpPinText: {
+    fontSize: moderateScale(18),
+    fontWeight: "600",
+  },
+  otpFocusStick: {
+    backgroundColor: "#2F61D5",
+  },
+  resendSection: {
+    alignItems: "center",
+  },
+  resendTimer: {
+    fontSize: moderateScale(14),
+    color: "#6B7280",
+  },
+  resendButtonLabel: {
+    fontSize: moderateScale(14),
+    color: "#2F61D5",
+  },
+  errorText: {
+    fontSize: moderateScale(12),
+    color: "#FF4444",
+    marginTop: verticalScale(4),
+  },
+});
+
+export default OTPValidatorInput;
