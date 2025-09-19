@@ -559,8 +559,7 @@ const styles = StyleSheet.create({
   },
   formContainer: {
     flex: 1,
-    // ✅ INCREASED BOTTOM PADDING to prevent overlap
-    paddingBottom: verticalScale(160), // Was 120, now 160 for verification status + button
+    paddingBottom: verticalScale(160),
   },
   inputContainer: {
     marginBottom: verticalScale(16),
@@ -594,17 +593,15 @@ const styles = StyleSheet.create({
   },
   buttonContainer: {
     position: "absolute",
-    bottom: 0,
+    bottom: -40,
     left: 0,
     right: 0,
-    // ✅ ADDED PROPER PADDING AND BACKGROUND
     paddingTop: verticalScale(16),
     paddingHorizontal: scale(16),
     paddingBottom: verticalScale(32),
     backgroundColor: "#FFFFFF",
     borderTopWidth: 1,
     borderTopColor: "#E5E7EB",
-    // ✅ ADDED SHADOW for separation
     shadowColor: "#000",
     shadowOffset: {
       width: 0,
@@ -617,7 +614,6 @@ const styles = StyleSheet.create({
   verificationStatus: {
     marginBottom: verticalScale(16),
     padding: moderateScale(12),
-    backgroundColor: "#F8FAFC",
     borderRadius: moderateScale(8),
     borderWidth: 1,
     borderColor: "#E2E8F0",
@@ -639,7 +635,6 @@ const styles = StyleSheet.create({
   button: {
     backgroundColor: "#2F61D5",
     borderRadius: moderateScale(12),
-    // ✅ REMOVED MARGIN since it's handled by container padding
   },
   disabledButton: {
     opacity: 0.6,
@@ -666,7 +661,7 @@ const styles = StyleSheet.create({
   radioItem: {
     flexDirection: "row",
     alignItems: "center",
-    marginRight: scale(20), // ✅ ADDED SPACING between radio items
+    marginRight: scale(20),
   },
   errorText: {
     color: "#FF4444",

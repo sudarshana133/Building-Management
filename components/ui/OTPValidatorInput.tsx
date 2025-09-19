@@ -458,6 +458,7 @@ const OTPValidatorInput = ({
             disabled={otpData.state === "verified"}
             error={!!validationError}
             style={styles.textInput}
+            contentStyle={styles.textInputContent}
             theme={{
               colors: {
                 primary: otpData.state === "verified" ? "#22C55E" : "#2F61D5",
@@ -606,12 +607,13 @@ const styles = StyleSheet.create({
     fontSize: moderateScale(14),
   },
   textInput: {
-    marginBottom: verticalScale(8),
+    fontSize: moderateScale(16),
   },
   phoneTextInput: {
     flex: 1,
   },
   textInputContent: {
+    backgroundColor: "#FFFFFF",
     paddingHorizontal: moderateScale(12),
   },
   otpButton: {
