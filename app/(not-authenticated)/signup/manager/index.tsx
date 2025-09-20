@@ -1,30 +1,50 @@
 import ManagerPersonalInfo from "@/components/non-authenticated/signup/manager/ManagerPersonalInfo";
-import { ScrollView, StyleSheet, Text, View } from "react-native";
+import {
+  KeyboardAvoidingView,
+  Platform,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
+} from "react-native";
 import { moderateScale, scale, verticalScale } from "react-native-size-matters";
 
 const ManagerSignup = () => {
+  const renderContent = () => (
+    <ScrollView
+      style={styles.scrollView}
+      contentContainerStyle={styles.scrollContent}
+      showsVerticalScrollIndicator={false}
+    >
+      {/* Header Section */}
+      <View style={styles.headerContainer}>
+        <Text style={styles.welcomeText}>Welcome! Let{`'`}s set up</Text>
+        <Text style={styles.welcomeText}>your account.</Text>
+        <Text style={styles.roleText}>As a Manager</Text>
+      </View>
+
+      {/* Dynamic Component */}
+      <View style={styles.componentContainer}>
+        <ManagerPersonalInfo
+          isHeaderRequired={true}
+          isPasswordFieldToBeShown={true}
+        />
+      </View>
+    </ScrollView>
+  );
   return (
     <View style={styles.container}>
-      <ScrollView
-        style={styles.scrollView}
-        contentContainerStyle={styles.scrollContent}
-        showsVerticalScrollIndicator={false}
-      >
-        {/* Header Section */}
-        <View style={styles.headerContainer}>
-          <Text style={styles.welcomeText}>Welcome! Let{`'`}s set up</Text>
-          <Text style={styles.welcomeText}>your account.</Text>
-          <Text style={styles.roleText}>As a Manager</Text>
-        </View>
-
-        {/* Dynamic Component */}
-        <View style={styles.componentContainer}>
-          <ManagerPersonalInfo 
-            isHeaderRequired={true}
-            isPasswordFieldToBeShown={true}
-          />
-        </View>
-      </ScrollView>
+      {Platform.OS === "ios" ? (
+        <KeyboardAvoidingView
+          style={{ flex: 1 }}
+          behavior="padding"
+          keyboardVerticalOffset={80}
+        >
+          {renderContent()}
+        </KeyboardAvoidingView>
+      ) : (
+        renderContent()
+      )}
     </View>
   );
 };

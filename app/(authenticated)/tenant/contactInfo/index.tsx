@@ -4,7 +4,14 @@ import { useUserFormStore } from "@/store/userProfileForm";
 import { theme } from "@/styles/theme";
 import { mapApiGenderToEnum } from "@/utils/gender";
 import { useEffect, useState } from "react";
-import { ScrollView, StyleSheet, Text, View } from "react-native";
+import {
+  KeyboardAvoidingView,
+  Platform,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
+} from "react-native";
 
 import { ActivityIndicator } from "react-native-paper";
 import { scale } from "react-native-size-matters";
@@ -53,13 +60,24 @@ const ContactInformation = () => {
     );
   }
 
-  return (
+  const renderContent = () => (
     <ScrollView style={styles.componentContainer}>
       <TenantPersonalInfo
         isHeaderRequired={false}
         isPasswordFieldToBeShown={false}
       />
     </ScrollView>
+  );
+  return Platform.OS === "ios" ? (
+    <KeyboardAvoidingView
+      style={{ flex: 1 }}
+      behavior="padding"
+      keyboardVerticalOffset={80}
+    >
+      {renderContent()}
+    </KeyboardAvoidingView>
+  ) : (
+    renderContent()
   );
 };
 export default ContactInformation;
