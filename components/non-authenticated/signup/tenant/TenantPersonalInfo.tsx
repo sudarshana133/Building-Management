@@ -549,7 +549,11 @@ const TenantPersonalInfo = ({
       <View
         style={[
           styles.buttonContainer,
-          isPasswordFieldToBeShown ? { bottom: -30 } : { bottom: 50 },
+          isPasswordFieldToBeShown
+            ? { bottom: -30 }
+            : fieldsChanged.has("email") || fieldsChanged.has("contactNum")
+            ? { bottom: 10 }
+            : { bottom: 50 },
         ]}
       >
         {/* Verification Status Display */}

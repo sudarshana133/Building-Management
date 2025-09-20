@@ -4,7 +4,7 @@ import { AddTenantType } from "@/types/shared/tenant";
 import { useNavigation } from "@react-navigation/native";
 import { useLocalSearchParams } from "expo-router";
 import { useEffect, useState } from "react";
-import { StyleSheet, View } from "react-native";
+import { KeyboardAvoidingView, Platform, StyleSheet, View } from "react-native";
 import { ActivityIndicator, Text } from "react-native-paper";
 import { moderateScale, scale } from "react-native-size-matters";
 
@@ -66,7 +66,8 @@ const AddTenant = () => {
         <ActivityIndicator color={theme.colors.primary} size={"large"} />
       </View>
     );
-  return (
+
+  const renderContennt = () => (
     <View style={styles.container}>
       <View style={styles.textContainer}>
         <Text variant="titleLarge">
@@ -78,6 +79,17 @@ const AddTenant = () => {
       </View>
       <AddTenantForm initialData={initialData} />
     </View>
+  );
+  return Platform.OS === "ios" ? (
+    <KeyboardAvoidingView
+      style={{ flex: 1 }}
+      behavior="padding"
+      keyboardVerticalOffset={80}
+    >
+      {renderContennt()}
+    </KeyboardAvoidingView>
+  ) : (
+    renderContennt()
   );
 };
 

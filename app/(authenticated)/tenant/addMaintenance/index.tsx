@@ -11,7 +11,13 @@ import {
 import DropDown from "@/components/ui/DropDown";
 import ToastHelper from "@/components/ui/Toast";
 import React, { useEffect, useState } from "react";
-import { ScrollView, StyleSheet, View } from "react-native";
+import {
+  KeyboardAvoidingView,
+  Platform,
+  ScrollView,
+  StyleSheet,
+  View,
+} from "react-native";
 import { Button, Card, RadioButton, Text, TextInput } from "react-native-paper";
 import { moderateScale, scale, verticalScale } from "react-native-size-matters";
 
@@ -131,7 +137,7 @@ const AddMaintenance = () => {
     }
   };
 
-  return (
+  const renderContent = () => (
     <ScrollView
       style={styles.container}
       showsVerticalScrollIndicator={false}
@@ -239,6 +245,17 @@ const AddMaintenance = () => {
         Add Maintenance
       </Button>
     </ScrollView>
+  );
+  return Platform.OS === "ios" ? (
+    <KeyboardAvoidingView
+      style={{ flex: 1 }}
+      behavior="padding"
+      keyboardVerticalOffset={80}
+    >
+      {renderContent()}
+    </KeyboardAvoidingView>
+  ) : (
+    renderContent()
   );
 };
 

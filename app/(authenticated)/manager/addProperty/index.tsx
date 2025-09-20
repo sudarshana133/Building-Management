@@ -2,12 +2,20 @@ import PropertyDetail from "@/components/non-authenticated/signup/manager/Proper
 import UnitDetais from "@/components/non-authenticated/signup/manager/UnitDetails";
 import { theme } from "@/styles/theme";
 import { useState } from "react";
-import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import {
+  KeyboardAvoidingView,
+  Platform,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
+} from "react-native";
 import { moderateScale, scale, verticalScale } from "react-native-size-matters";
 
 const TenantSignup = () => {
   const [currentStep, setCurrentStep] = useState(1);
-  const [propertyId,setPropertyId] = useState("");
+  const [propertyId, setPropertyId] = useState("");
 
   const steps = [
     {
@@ -29,7 +37,7 @@ const TenantSignup = () => {
     },
   ];
 
-  return (
+  const renderContent = () => (
     <View style={styles.container}>
       {/* This header is likely part of your navigation stack, but the title/subtitle are here */}
       <View style={styles.headerSection}>
@@ -43,10 +51,7 @@ const TenantSignup = () => {
         {steps.map((step) => {
           const isActive = currentStep === step.stepIndex;
           return (
-            <Pressable
-              key={step.stepIndex}
-              style={styles.tab}
-            >
+            <Pressable key={step.stepIndex} style={styles.tab}>
               <Text style={[styles.tabText, isActive && styles.activeTabText]}>
                 {step.stepName}
               </Text>
@@ -66,6 +71,17 @@ const TenantSignup = () => {
         </View>
       </ScrollView>
     </View>
+  );
+  return Platform.OS === "ios" ? (
+    <KeyboardAvoidingView
+      style={{ flex: 1 }}
+      behavior="padding"
+      keyboardVerticalOffset={80}
+    >
+      {renderContent()}
+    </KeyboardAvoidingView>
+  ) : (
+    renderContent()
   );
 };
 
