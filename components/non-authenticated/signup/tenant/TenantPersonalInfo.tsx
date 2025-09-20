@@ -12,6 +12,7 @@ import { AxiosError } from "axios";
 import { BlurView } from "expo-blur";
 import { router } from "expo-router";
 import * as SecureStore from "expo-secure-store";
+import parsePhoneNumberFromString from "libphonenumber-js";
 import { useState } from "react";
 import {
   Dimensions,
@@ -79,8 +80,13 @@ const TenantPersonalInfo = ({
   const [isLoading, setIsLoading] = useState(false);
 
   // ✅ ADD THESE MISSING VERIFICATION STATES
-  const [phoneVerified, setPhoneVerified] = useState(false);
-  const [emailVerified, setEmailVerified] = useState(false);
+  const [phoneVerified, setPhoneVerified] = useState(
+    isPasswordFieldToBeShown ? false : true
+  );
+  const [emailVerified, setEmailVerified] = useState(
+    isPasswordFieldToBeShown ? false : true
+  );
+  const [fieldsChanged, setFieldsChanged] = useState<Set<string>>(new Set());
 
   // Real-time validation function
   const validateFieldRealTime = (fieldName: string, value: any) => {
@@ -118,6 +124,16 @@ const TenantPersonalInfo = ({
         ...prev,
         dob: selectedDate,
       }));
+      const originalDate = tenantUserDetails?.dob;
+      if (selectedDate.getTime() !== originalDate?.getTime()) {
+        setFieldsChanged((prev) => new Set([...prev, "dob"]));
+      } else {
+        setFieldsChanged((prev) => {
+          const newSet = new Set(prev);
+          newSet.delete("dob");
+          return newSet;
+        });
+      }
       // Validate date field in real-time
       validateFieldRealTime("dob", selectedDate);
     }
@@ -130,13 +146,36 @@ const TenantPersonalInfo = ({
       setIsConfirmPasswordVisible(!isConfirmPasswordVisible);
     }
   };
-
   // Check if signup should be disabled
   const isSignupDisabled = () => {
     if (isPasswordFieldToBeShown) {
-      return isLoading || !phoneVerified || !emailVerified;
+      // Signup mode logic
+      if (isLoading) return true;
+      if (!phoneVerified || !emailVerified) return true;
+
+      const hasErrors = Object.keys(realTimeErrors).some(
+        (key) => realTimeErrors[key as keyof typeof realTimeErrors]
+      );
+
+      // ✅ FIXED: Also check if required fields are empty
+      const hasEmptyRequiredFields =
+        !userDetails.firstName.trim() ||
+        !userDetails.lastName.trim() ||
+        !userDetails.email.trim() ||
+        !userDetails.contactNum.trim() ||
+        !userDetails.password.trim() ||
+        !userDetails.confirmPassword.trim();
+
+      return hasErrors || hasEmptyRequiredFields;
     }
-    return isLoading;
+
+    // Edit mode logic (unchanged)
+    if (isLoading) return true;
+    if (fieldsChanged.size === 0) return true;
+    if (fieldsChanged.has("contactNum") && !phoneVerified) return true;
+    if (fieldsChanged.has("email") && !emailVerified) return true;
+
+    return false;
   };
 
   // ✅ ENHANCED handlePress with verification checks
@@ -165,7 +204,15 @@ const TenantPersonalInfo = ({
 
       if (isPasswordFieldToBeShown) {
         const { confirmPassword, ...data } = userDetails;
-        const signupRes: SignUpPayload = await handleSignup(data, Role.Tenant);
+        const phoneNumber = parsePhoneNumberFromString(userDetails.contactNum);
+        const nationalPhoneNumber = phoneNumber?.nationalNumber || "";
+        const signupRes: SignUpPayload = await handleSignup(
+          {
+            ...data,
+            contactNum: nationalPhoneNumber,
+          },
+          Role.Tenant
+        );
         console.log(signupRes);
         const { accessToken, refreshToken } = signupRes.data;
 
@@ -176,12 +223,16 @@ const TenantPersonalInfo = ({
 
         router.push("/(authenticated)/tenant/(tabs)");
       } else {
+        const phoneNumber = parsePhoneNumberFromString(
+          validatedData.contactNum
+        );
+        const nationalPhoneNumber = phoneNumber?.nationalNumber;
         await updateProfile({
           firstName: validatedData.firstName,
           lastName: validatedData.lastName,
           email: validatedData.email,
           dateOfBirth: validatedData.dob.toISOString().split("T")[0],
-          phone: validatedData.contactNum,
+          phone: nationalPhoneNumber,
           gender: mapGenderEnumtoString(validatedData.gender),
           profileImageUrl: "",
         });
@@ -206,6 +257,11 @@ const TenantPersonalInfo = ({
       } else if (error instanceof AxiosError) {
         setErrors({ general: error.message });
       }
+      ToastHelper.error({
+        title: isPasswordFieldToBeShown
+          ? "Signup Failed"
+          : "Failed to updated profile.",
+      });
     } finally {
       setIsLoading(false);
     }
@@ -276,6 +332,34 @@ const TenantPersonalInfo = ({
                     ? userDetails.email
                     : ""
                 }
+                onFieldChange={(fieldName: string, hasChanged: boolean) => {
+                  if (hasChanged) {
+                    setFieldsChanged((prev) => new Set([...prev, fieldName]));
+                    if (fieldName === "contactNum") {
+                      setPhoneVerified(false);
+                    }
+                    if (fieldName === "email") {
+                      setEmailVerified(false);
+                    }
+                  } else {
+                    setFieldsChanged((prev) => {
+                      const newSet = new Set(prev);
+                      newSet.delete(fieldName);
+                      return newSet;
+                    });
+                    if (fieldName === "contactNum") {
+                      setPhoneVerified(!isPasswordFieldToBeShown);
+                    }
+                    if (fieldName === "email") {
+                      setEmailVerified(!isPasswordFieldToBeShown);
+                    }
+                  }
+                }}
+                originalValue={
+                  isPhone
+                    ? tenantUserDetails?.contactNum || ""
+                    : tenantUserDetails?.email || ""
+                }
               />
             );
           }
@@ -311,6 +395,20 @@ const TenantPersonalInfo = ({
                       [tenantField.name]: text,
                     }));
 
+                    // track field changes
+                    const originalValue =
+                      tenantUserDetails?.[tenantField.name as keyof UserInfo];
+                    if (text !== originalValue) {
+                      setFieldsChanged(
+                        (prev) => new Set([...prev, tenantField.name])
+                      );
+                    } else {
+                      setFieldsChanged((prev) => {
+                        const newSet = new Set(prev);
+                        newSet.delete(tenantField.name);
+                        return newSet;
+                      });
+                    }
                     // Clear existing errors
                     if (errors[tenantField.name as keyof typeof errors]) {
                       setErrors((prev) => ({
@@ -409,6 +507,16 @@ const TenantPersonalInfo = ({
                       ...prev,
                       gender: newValue as Gender,
                     }));
+                    const originalGender = tenantUserDetails?.gender;
+                    if (newValue !== originalGender) {
+                      setFieldsChanged((prev) => new Set([...prev, "gender"]));
+                    } else {
+                      setFieldsChanged((prev) => {
+                        const newSet = new Set(prev);
+                        newSet.delete("gender");
+                        return newSet;
+                      });
+                    }
                     // Real-time validation for gender
                     validateFieldRealTime("gender", newValue);
                   }}
@@ -438,21 +546,38 @@ const TenantPersonalInfo = ({
       </View>
 
       {/* ✅ ENHANCED BUTTON SECTION with verification status */}
-      <View style={styles.buttonContainer}>
+      <View
+        style={[
+          styles.buttonContainer,
+          isPasswordFieldToBeShown ? { bottom: -30 } : { bottom: 50 },
+        ]}
+      >
         {/* Verification Status Display */}
-        {isPasswordFieldToBeShown && (
+
+        {(isPasswordFieldToBeShown ||
+          fieldsChanged.has("contactNum") ||
+          fieldsChanged.has("email")) && (
           <View style={styles.verificationStatus}>
             <View style={styles.statusRow}>
-              <Text
-                style={phoneVerified ? styles.verifiedText : styles.pendingText}
-              >
-                {phoneVerified ? "✓" : "○"} Phone Verified
-              </Text>
-              <Text
-                style={emailVerified ? styles.verifiedText : styles.pendingText}
-              >
-                {emailVerified ? "✓" : "○"} Email Verified
-              </Text>
+              {(isPasswordFieldToBeShown ||
+                fieldsChanged.has("contactNum")) && (
+                <Text
+                  style={
+                    phoneVerified ? styles.verifiedText : styles.pendingText
+                  }
+                >
+                  {phoneVerified ? "✓" : "○"} Phone Verified
+                </Text>
+              )}
+              {(isPasswordFieldToBeShown || fieldsChanged.has("email")) && (
+                <Text
+                  style={
+                    emailVerified ? styles.verifiedText : styles.pendingText
+                  }
+                >
+                  {emailVerified ? "✓" : "○"} Email Verified
+                </Text>
+              )}
             </View>
           </View>
         )}
@@ -593,7 +718,6 @@ const styles = StyleSheet.create({
   },
   buttonContainer: {
     position: "absolute",
-    bottom: -40,
     left: 0,
     right: 0,
     paddingTop: verticalScale(16),

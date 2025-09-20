@@ -18,9 +18,11 @@ interface Country {
 interface OTPValidatorInputProps {
   setUserDetails: React.Dispatch<React.SetStateAction<UserInfo>>;
   isPhoneOrEmail: "phone" | "email";
-  onVerificationChange?: (isVerified: boolean) => void; // New prop
-  onValidationError?: (error: string) => void; // New prop
-  initialValue?: string; // New prop
+  onVerificationChange?: (isVerified: boolean) => void;
+  onValidationError?: (error: string) => void;
+  initialValue?: string;
+  onFieldChange?: (fieldName: string, hasChanged: boolean) => void;
+  originalValue?: string;
 }
 
 const OTPValidatorInput = ({
@@ -29,6 +31,8 @@ const OTPValidatorInput = ({
   onVerificationChange,
   onValidationError,
   initialValue = "",
+  onFieldChange,
+  originalValue = "",
 }: OTPValidatorInputProps) => {
   const [inputValue, setInputValue] = useState(initialValue);
   const [selectedCountry, setSelectedCountry] = useState<Country>({
@@ -72,6 +76,12 @@ const OTPValidatorInput = ({
     return () => clearInterval(interval);
   }, [otpData.resendTimer]);
 
+  useEffect(() => {
+    if (initialValue !== inputValue) {
+      setInputValue(initialValue);
+    }
+  }, [initialValue]);
+
   // Enhanced input change handler with real-time validation
   const handleInputChange = (text: string) => {
     if (isPhoneOrEmail === "phone") {
@@ -79,6 +89,11 @@ const OTPValidatorInput = ({
       const formatter = new AsYouType(selectedCountry.code as any);
       const formatted = formatter.input(text.replace(/\D/g, ""));
       setInputValue(formatted);
+
+      // Check if field name changed from origianal value
+      const fieldName = "contactNum";
+      const hasChanged = formatted !== originalValue;
+      onFieldChange?.(fieldName, hasChanged);
 
       // Real-time validation for phone
       const phone = parsePhoneNumberFromString(formatted, {
@@ -98,6 +113,11 @@ const OTPValidatorInput = ({
     } else {
       // For email, just use the text as-is
       setInputValue(text);
+
+      // Check if initial value changed
+      const fieldName = "email";
+      const hasChanged = text !== originalValue;
+      onFieldChange?.(fieldName, hasChanged);
 
       // Real-time validation for email
       const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -168,7 +188,7 @@ const OTPValidatorInput = ({
       // Update user details with formatted phone
       setUserDetails((prev) => ({
         ...prev,
-        contactNum: phone.number, // Store in E.164 format
+        contactNum: phone.number,
       }));
       onValidationError?.(""); // Clear error
     } else {
@@ -321,12 +341,15 @@ const OTPValidatorInput = ({
       return phone && phone.isValid();
     };
 
+    // check if field has actually changed from initial value
+    const hasFieldChanged = inputValue !== originalValue;
+
     switch (otpData.state) {
       case "idle":
         return {
           text: "Send OTP",
           mode: "outlined" as const,
-          disabled: !isInputValidForSending(), // Smart validation
+          disabled: !hasFieldChanged || !isInputValidForSending(),
           onPress: handleSendOTP,
         };
       case "sending":
