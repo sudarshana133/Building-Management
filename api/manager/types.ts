@@ -120,6 +120,7 @@ export interface TenantDetail {
     lastPaidOn: string | null;
     notes: string | null;
     paymentFrequency: string;
+    propertyAddress: string;
     propertyId: string;
     propertyName: string;
     rentAmount: number;
@@ -127,6 +128,9 @@ export interface TenantDetail {
     rentStart: string;
     securityDeposit: number;
     tenantEmail: string;
+    tenantId: string;
+    tenantImage: string | null;
     tenantName: string;
     tenantPhone: string;
+    unitName: string;
 }

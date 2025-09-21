@@ -33,6 +33,12 @@ export interface MaintenanceRequestData {
   submittedDate: string;
   lastUpdate: string;
   description: string;
+  type: string;
+  landlord: {
+    name: string;
+    email: string;
+    phoneNumber: string;
+  };
 }
 
 interface MaintenanceRequestDetailProps {
@@ -169,6 +175,12 @@ const MaintenanceRequestDetail = ({
         lastUpdate: data.updatedAt,
         description: data.description,
         status: data.status,
+        type: data.apartmentUnitType,
+        landlord: {
+          name: data.landlordName,
+          email: data.landlordEmail,
+          phoneNumber: data.landlordPhone,
+        },
       });
 
       // Set progress data - sort by timestamp descending (newest first)
@@ -277,7 +289,7 @@ const MaintenanceRequestDetail = ({
             <List.Icon icon="office-building" color="#666" />
             <View style={styles.apartmentContent}>
               <Text style={styles.apartmentTitle}>
-                {maintenanceData.apartment.name}
+                {maintenanceData.type}
               </Text>
               <Text style={styles.apartmentAddress}>
                 {maintenanceData.apartment.address}
@@ -312,8 +324,10 @@ const MaintenanceRequestDetail = ({
       <Card style={styles.card} mode="elevated">
         <Card.Content>
           <List.Item
-            title="Same Kane"
-            description="samekane23@gmail.com&#10;(303) 555-6213"
+            title={maintenanceData.landlord.name}
+            description={`${maintenanceData.landlord.email.slice(0, 10)}...\n${
+              maintenanceData.landlord.phoneNumber
+            }`}
             left={() => (
               <Avatar.Image
                 size={moderateScale(48)}
