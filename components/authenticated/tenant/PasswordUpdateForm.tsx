@@ -5,7 +5,6 @@ import { PasswordUpdateField } from "@/types/passwordUpdate";
 import { FieldType } from "@/types/shared/userInfo";
 import { useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
-import { KeyboardAwareScrollView } from "react-native-keyboard-aware-scroll-view";
 import { Button, TextInput } from "react-native-paper";
 import { scale, verticalScale } from "react-native-size-matters";
 import { z } from "zod";
@@ -61,16 +60,7 @@ const PasswordUpdateForm = () => {
   };
 
   return (
-    <KeyboardAwareScrollView
-      style={styles.container}
-      contentContainerStyle={styles.contentContainer}
-      showsVerticalScrollIndicator={false}
-      keyboardShouldPersistTaps="handled"
-      enableOnAndroid={true}
-      extraScrollHeight={50}
-      enableAutomaticScroll={true}
-      keyboardOpeningTime={250}
-    >
+    <View style={styles.container}>
       {passwordUpdateFields.map((passwordField, index) => {
         if (passwordField.type === FieldType.Text) {
           const isPasswordField =
@@ -153,7 +143,7 @@ const PasswordUpdateForm = () => {
       >
         Change Password
       </Button>
-    </KeyboardAwareScrollView>
+    </View>
   );
 };
 

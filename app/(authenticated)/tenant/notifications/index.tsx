@@ -2,7 +2,8 @@ import NotificationCard from "@/components/authenticated/shared/NotificationCard
 import CustomModal from "@/components/ui/CustomModal";
 import EmptyStateScreen from "@/components/ui/EmptyStateScreen";
 import { useEffect, useState } from "react";
-import { FlatList, SafeAreaView, StyleSheet, View } from "react-native";
+import { FlatList, StyleSheet, View } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
 import { verticalScale } from "react-native-size-matters";
 
 interface NotificationItem {

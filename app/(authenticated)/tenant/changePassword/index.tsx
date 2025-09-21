@@ -2,17 +2,19 @@ import PasswordUpdateForm from "@/components/authenticated/tenant/PasswordUpdate
 import { Ionicons } from "@expo/vector-icons";
 import { router } from "expo-router";
 import {
-    Image,
-    StatusBar,
-    StyleSheet,
-    Text,
-    TouchableOpacity,
-    View,
+  Image,
+  KeyboardAvoidingView,
+  Platform,
+  StatusBar,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
 } from "react-native";
 import { scale, verticalScale } from "react-native-size-matters";
 
 const ChangePassword = () => {
-  return (
+  const renderContent = () => (
     <View style={styles.container}>
       <StatusBar barStyle="dark-content" backgroundColor="#f5f5f5" />
 
@@ -37,6 +39,17 @@ const ChangePassword = () => {
         <PasswordUpdateForm />
       </View>
     </View>
+  );
+  return Platform.OS === "ios" ? (
+    <KeyboardAvoidingView
+      style={{ flex: 1 }}
+      behavior="padding"
+      keyboardVerticalOffset={80}
+    >
+      {renderContent()}
+    </KeyboardAvoidingView>
+  ) : (
+    renderContent()
   );
 };
 
