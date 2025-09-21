@@ -3,11 +3,11 @@ import RentCollectedCard from "@/components/authenticated/manager/RentCollectedC
 import ActiveMaintenaceCard from "@/components/authenticated/shared/ActiveMaintenaceCard";
 import Welcome from "@/components/authenticated/shared/Welcome";
 import { router } from "expo-router";
-import { SafeAreaView } from "react-native";
-import { scale } from "react-native-size-matters";
+import { SafeAreaView } from "react-native-safe-area-context";
+
 const index = () => {
   return (
-    <SafeAreaView style={{ flex: 1, marginTop: scale(20) }}>
+    <SafeAreaView style={{ flex: 1 }}>
       <Welcome
         notifications={5}
         onClick={() => {

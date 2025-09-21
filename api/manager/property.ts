@@ -101,7 +101,6 @@ export const getUnoccupiedProperties = async () => {
                 Authorization: `Bearer ${token}`
             }
         });
-        console.log(res.data);
         const data = res.data;
         return data;
     } catch (error) {

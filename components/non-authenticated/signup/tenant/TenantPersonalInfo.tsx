@@ -213,7 +213,6 @@ const TenantPersonalInfo = ({
           },
           Role.Tenant
         );
-        console.log(signupRes);
         const { accessToken, refreshToken } = signupRes.data;
 
         await Promise.all([

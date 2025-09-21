@@ -91,7 +91,7 @@ const AddTenantForm = ({
         (unit) => unit.unitNumber === addTenantData.unit
       )?.id!;
       if (!initialData) {
-        const res = await connectTenantToProperty({
+        await connectTenantToProperty({
           tenantEmail: addTenantData.tenant.trim(),
           apartmentId: apartmentId,
           startDate: addTenantData.leaseStartDate.toISOString().split("T")[0],
@@ -99,7 +99,6 @@ const AddTenantForm = ({
           monthlyRent: addTenantData.rentAmount,
           securityDeposit: addTenantData.securityDeposit,
         });
-        console.log(res);
         router.push("/(authenticated)/manager/");
       }
       // TODO -> CHECK FOR EDIT OR ADD OR NEW TENANT
