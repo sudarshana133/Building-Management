@@ -27,22 +27,20 @@ const Tenant = () => {
   const [selectedTenantId, setSelectedTenantId] = useState<string | null>(null);
   const [isloading, setIsLoading] = useState(false);
 
-  // Function to load tenants (simulate API call)
   const loadTenants = async (): Promise<TenantData[]> => {
     try {
-      // HIGH RISK -> UPDATE THE ADDRESS AND UNIT NAME NAD TENANT ID ON THIS
       setIsLoading(true);
       const res = await getTenants();
       return res.data.map((item) => ({
         tenantName: item.tenantName,
-        unitName: item.propertyName,
-        propertyAddress: "Shivamogga Temple",
+        unitName: item.unitName,
+        propertyAddress: item.propertyAddress,
         leaseStartDate: new Date(item.rentStart),
         leaseEndDate: new Date(item.rentEnd),
         paidOn: item.lastPaidOn ? new Date(item.lastPaidOn) : null,
         rentAmount: item.rentAmount,
-        image: null,
-        tenantId: item.apartmentId,
+        image: item.tenantImage,
+        tenantId: item.tenantId,
       }));
     } catch {
       return [];

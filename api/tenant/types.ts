@@ -136,6 +136,7 @@ export interface GetMaintenaceDetailResponse extends BaseResponse {
     data: {
         apartmentId: string;
         apartmentUnitNumber: string;
+        apartmentUnitType: string;
         assignedToEmail: string | null;
         assignedToId: string | null;
         assignedToName: string | null;
@@ -143,6 +144,10 @@ export interface GetMaintenaceDetailResponse extends BaseResponse {
         description: string;
         id: string;
         managerInitiated: boolean;
+        landlordEmail: string;
+        landlordId: string;
+        landlordName: string;
+        landlordPhone: string;
         photos: string[] | null;
         priority: string;
         progressHistory: any[];
