@@ -9,7 +9,9 @@ import {
   ServiceCategory,
 } from "@/api/tenant/types";
 import DropDown from "@/components/ui/DropDown";
+import ImageUploader from "@/components/ui/ImageUploader";
 import ToastHelper from "@/components/ui/Toast";
+import { theme } from "@/styles/theme";
 import React, { useEffect, useState } from "react";
 import {
   KeyboardAvoidingView,
@@ -33,7 +35,9 @@ const AddMaintenance = () => {
   const [selectedUnit, setSelectedUnit] = useState("");
   const [selectedService, setSelectedService] = useState("");
   const [priority, setPriority] = useState("low");
+  const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
+  const [photoUrls, setPhotoUrls] = useState<string[]>([]);
 
   const handleSubmit = async () => {
     const serviceCategoryId = serviceCategories.find(
@@ -47,6 +51,7 @@ const AddMaintenance = () => {
       serviceCategoryId: serviceCategoryId,
       priority: priority.toUpperCase(),
       description: description,
+      title: title,
     };
     try {
       await createMaintenanceRequest(maintenanceRequest);
@@ -143,6 +148,20 @@ const AddMaintenance = () => {
       showsVerticalScrollIndicator={false}
       contentContainerStyle={styles.contentContainer}
     >
+      {/* Title of the maintenance Detail */}
+      <View style={styles.fieldContainer}>
+        <Text style={styles.sectionTitle}>Title</Text>
+        <TextInput
+          value={title}
+          onChangeText={setTitle}
+          mode="outlined"
+          style={styles.titleInput}
+          outlineStyle={styles.titleInputOutline}
+          placeholder="Add Title"
+          placeholderTextColor="#98A2B3"
+          textColor="#101828"
+        />
+      </View>
       {/* Property Dropdown */}
       <View style={styles.fieldContainer}>
         <Text style={styles.label}>Unit</Text>
@@ -232,8 +251,15 @@ const AddMaintenance = () => {
           placeholderTextColor="#98A2B3"
           textColor="#101828"
         />
+        <Text style={styles.subTitle}>
+          Be as detailed as posssible to help us understand your needs.
+        </Text>
       </View>
 
+      <View style={styles.fieldContainer}>
+        <Text style={styles.sectionTitle}>Photos (Optional)</Text>
+        <ImageUploader imageURLs={photoUrls} setPhotoUrls={setPhotoUrls} />
+      </View>
       {/* Submit Button */}
       <Button
         mode="contained"
@@ -361,12 +387,28 @@ const styles = StyleSheet.create({
     borderRadius: moderateScale(8),
     borderColor: "#D0D5DD",
   },
+  titleInput: {
+    backgroundColor: "#FFFFFF",
+    fontSize: moderateScale(14),
+    textAlignVertical: "top",
+  },
+  titleInputOutline: {
+    borderRadius: moderateScale(8),
+    borderColor: "#D0D5DD",
+  },
   submitButton: {
     marginTop: verticalScale(8),
     borderRadius: moderateScale(8),
     paddingVertical: verticalScale(8),
     elevation: 0,
     shadowOpacity: 0,
+  },
+  subTitle: {
+    fontSize: moderateScale(14),
+    fontWeight: "400",
+    color: theme.colors.secondaryTextColor,
+    marginTop: verticalScale(8),
+    paddingHorizontal: scale(4),
   },
   submitButtonText: {
     fontSize: moderateScale(16),
