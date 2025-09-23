@@ -12,6 +12,7 @@ import DropDown from "@/components/ui/DropDown";
 import ImageUploader from "@/components/ui/ImageUploader";
 import ToastHelper from "@/components/ui/Toast";
 import { theme } from "@/styles/theme";
+import { router } from "expo-router";
 import React, { useEffect, useState } from "react";
 import {
   KeyboardAvoidingView,
@@ -57,6 +58,7 @@ const AddMaintenance = () => {
     try {
       await createMaintenanceRequest(maintenanceRequest);
       ToastHelper.success("Maintenance request submitted successfully!");
+      router.push("/(authenticated)/manager/");
     } catch {
       ToastHelper.error({
         title: "Failed to submit request",
