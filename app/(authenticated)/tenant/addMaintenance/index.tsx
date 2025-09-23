@@ -52,6 +52,7 @@ const AddMaintenance = () => {
       priority: priority.toUpperCase(),
       description: description,
       title: title,
+      photos: photoUrls,
     };
     try {
       await createMaintenanceRequest(maintenanceRequest);
@@ -258,7 +259,11 @@ const AddMaintenance = () => {
 
       <View style={styles.fieldContainer}>
         <Text style={styles.sectionTitle}>Photos (Optional)</Text>
-        <ImageUploader imageURLs={photoUrls} setPhotoUrls={setPhotoUrls} />
+        <ImageUploader
+          photoUrls={photoUrls}
+          setPhotoUrls={setPhotoUrls}
+          fileType="MAINTENANCE_IMAGE"
+        />
       </View>
       {/* Submit Button */}
       <Button

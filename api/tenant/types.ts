@@ -148,7 +148,13 @@ export interface GetMaintenaceDetailResponse extends BaseResponse {
         landlordId: string;
         landlordName: string;
         landlordPhone: string;
-        photos: string[] | null;
+        photos: {
+            id: string;
+            photoData: string;
+            fileName: string | null;
+            contentType: string | null;
+            description: string | null;
+        }[] | null;
         priority: string;
         progressHistory: any[];
         requesterEmail: string;
