@@ -23,7 +23,6 @@ const ContactInformation = () => {
     (async () => {
       try {
         const res = await getProfile();
-        console.log(JSON.stringify(res));
         if (!res) throw new Error("No profile data received");
         setUserDetails({
           firstName: res?.firstName,
@@ -32,6 +31,7 @@ const ContactInformation = () => {
           gender: mapApiGenderToEnum(res?.gender),
           contactNum: res?.phone,
           email: res?.email,
+          profileImageUrl: res?.profileImageUrl,
         });
         setIsDataLoaded(true);
       } catch {

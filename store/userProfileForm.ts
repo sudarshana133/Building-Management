@@ -17,6 +17,7 @@ const initialState: UserInfo = {
     confirmPassword: "",
     gender: Gender.Male,
     dob: undefined,
+    profileImageUrl: null
 };
 
 export const useUserFormStore = create<UserInfoState>((set) => ({

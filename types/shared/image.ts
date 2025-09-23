@@ -1,0 +1,5 @@
+export type FileType = "PROFILE_IMAGE"
+    | "MAINTENANCE_IMAGE"
+    | "DOCUMENT"
+    | "PROPERTY_IMAGE"
+    | "PROPERTY_DOCUMENT"

@@ -1,13 +1,13 @@
+import AsyncImage from "@/components/ui/AsyncImage";
 import React, { useRef, useState } from "react";
 import {
   Dimensions,
-  Image,
   NativeScrollEvent,
   NativeSyntheticEvent,
   ScrollView,
   StyleSheet,
   TouchableOpacity,
-  View,
+  View
 } from "react-native";
 import { IconButton, Surface } from "react-native-paper";
 import { moderateScale, scale, verticalScale } from "react-native-size-matters";
@@ -16,8 +16,10 @@ const { width: screenWidth } = Dimensions.get("window");
 const CARD_WIDTH = screenWidth * 0.8; // Main image takes 80% of screen width
 const CARD_SPACING = scale(16); // Space between cards
 
+type ImageSource = { uri: string } | number;
+
 interface MaintenanceImageCarouselProps {
-  images: ({ uri: string } | number)[];
+  images: ImageSource[];
   height?: number;
 }
 
@@ -56,12 +58,6 @@ const MaintenanceImageCarousel = ({
     return null;
   }
 
-  const getItemLayout = (data: any, index: number) => ({
-    length: CARD_WIDTH + CARD_SPACING,
-    offset: (CARD_WIDTH + CARD_SPACING) * index,
-    index,
-  });
-
   return (
     <Surface style={[styles.container, { height }]} elevation={2}>
       <ScrollView
@@ -92,8 +88,8 @@ const MaintenanceImageCarousel = ({
             activeOpacity={0.9}
             onPress={() => goToSlide(index)}
           >
-            <Image
-              source={typeof image === "number" ? image : { uri: image.uri }}
+            <AsyncImage
+              image={image}
               style={[
                 styles.image,
                 {

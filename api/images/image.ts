@@ -42,3 +42,36 @@ export const deleteImage = async (file_url: string) => {
         throw new Error("Failed to delete image");
     }
 }
+
+const arrayBufferToBase64 = (buffer: ArrayBuffer): string => {
+    let binary = '';
+    let bytes = new Uint8Array(buffer);
+    let len = bytes.byteLength;
+    for (let i = 0; i < len; i++) {
+        binary += String.fromCharCode(bytes[i]);
+    }
+    return btoa(binary);
+};
+
+export const readImage = async (file_url: string): Promise<string> => {
+    try {
+        const token = await getToken();
+        if (!token) throw new Error("Authentication required");
+
+        const res = await axios.get(
+            `${BACKEND_URL}/files/image?fileUrl=${file_url}`,
+            {
+                headers: { Authorization: `Bearer ${token}` },
+                responseType: "arraybuffer",
+            }
+        );
+
+        // Convert binary to base64 string
+        return arrayBufferToBase64(res.data);
+    } catch (error) {
+        if (isAxiosError(error) && error.response?.status === 401) {
+            await handleAuthenticationFailure();
+        }
+        throw new Error("Failed to read image");
+    }
+};

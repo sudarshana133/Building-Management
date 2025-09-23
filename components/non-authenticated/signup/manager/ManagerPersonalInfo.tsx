@@ -1,23 +1,26 @@
 import { handleSignup, updateProfile } from "@/api/auth";
+import { uploadImage } from "@/api/images/image";
+import AsyncImage from "@/components/ui/AsyncImage";
 import ToastHelper from "@/components/ui/Toast";
 import { managerFields } from "@/constants/manager/ManagerFields";
 import { UserContactInfo, UserSignupInfo } from "@/schemas/validation";
 import { useUserFormStore } from "@/store/userProfileForm";
 import { FieldType, Gender, Role, UserInfo } from "@/types/shared/userInfo";
 import { mapGenderEnumtoString } from "@/utils/gender";
+import { getFormData } from "@/utils/image";
 import DateTimePicker from "@react-native-community/datetimepicker";
 import { AxiosError } from "axios";
 import { BlurView } from "expo-blur";
+import * as ImagePicker from "expo-image-picker";
 import { router } from "expo-router";
 import { useState } from "react";
 import {
   Dimensions,
-  Image,
   Modal,
   Platform,
   StyleSheet,
   TouchableOpacity,
-  View,
+  View
 } from "react-native";
 import { Button, RadioButton, Text, TextInput } from "react-native-paper";
 import { moderateScale, scale, verticalScale } from "react-native-size-matters";
@@ -59,6 +62,11 @@ const ManagerPersonalInfo = ({
     general?: string;
   }>({});
   const [isLoading, setIsLoading] = useState(false);
+  const [selectedImage, setSelectedImage] = useState<string | null>(null);
+  const [profileImageUrl, setProfileImageUrl] = useState<string | null>(
+    managerUserDetails.profileImageUrl || null
+  );
+  const [imageUploadLoading, setImageUploadLoading] = useState(false);
 
   const handleDateChange = (event: any, selectedDate?: Date) => {
     setShowDatePicker(false);
@@ -81,18 +89,35 @@ const ManagerPersonalInfo = ({
   const handleSignupPress = async () => {
     try {
       setIsLoading(true);
+      setImageUploadLoading(false);
+
       const schema = isPasswordFieldToBeShown
         ? UserSignupInfo
         : UserContactInfo;
+
       schema.parse(userDetails);
       setErrors({});
+
+      let s3Url = profileImageUrl;
+
+      if (selectedImage) {
+        setImageUploadLoading(true);
+        const pickedImage = {
+          uri: selectedImage,
+          fileName: "profile.jpg",
+        } as ImagePicker.ImagePickerAsset;
+        const formData = getFormData(pickedImage, "PROFILE_IMAGE");
+        const imageResponse = await uploadImage(formData);
+        s3Url = imageResponse.data.fileUrl;
+        setImageUploadLoading(false);
+        setProfileImageUrl(s3Url);
+      }
 
       if (isPasswordFieldToBeShown) {
         const { confirmPassword, ...data } = userDetails;
         await handleSignup(data, Role.Manager);
         router.push("/(not-authenticated)/login");
       } else {
-        // TODO -> update the GENDER and DOB
         await updateProfile({
           firstName: userDetails.firstName,
           lastName: userDetails.lastName,
@@ -100,28 +125,31 @@ const ManagerPersonalInfo = ({
           dateOfBirth: userDetails.dob.toISOString().split("T")[0],
           phone: userDetails.contactNum,
           gender: mapGenderEnumtoString(userDetails.gender),
-          profileImageUrl: "",
+          profileImageUrl: s3Url || "",
         });
         ToastHelper.success({
           title: "Successfully updated profile",
         });
       }
-    } catch (error) {
+    } catch (error: any) {
       if (error instanceof z.ZodError) {
         const formatted = error.format();
         setErrors({
-          firstName: formatted.firstName?._errors[0],
-          lastName: formatted.lastName?._errors[0],
-          email: formatted.email?._errors[0],
-          contactNum: formatted.contactNum?._errors[0],
-          password: formatted.password?._errors[0],
-          confirmPassword: formatted.confirmPassword?._errors[0],
-          dob: formatted.dob?._errors[0],
-          gender: formatted.gender?._errors[0],
+          firstName: formatted.firstName?._errors?.[0],
+          lastName: formatted.lastName?._errors?.[0],
+          email: formatted.email?._errors?.[0],
+          contactNum: formatted.contactNum?._errors?.[0],
+          password: formatted.password?._errors?.[0],
+          confirmPassword: formatted.confirmPassword?._errors?.[0],
+          dob: formatted.dob?._errors?.[0],
+          gender: formatted.gender?._errors?.[0],
         });
       } else if (error instanceof AxiosError) {
         setErrors({ general: error.message });
+      } else {
+        setErrors({ general: error?.message || "Unknown error occurred." });
       }
+
       if (!isPasswordFieldToBeShown) {
         ToastHelper.error({
           title: "Failed to update profile",
@@ -129,30 +157,40 @@ const ManagerPersonalInfo = ({
       }
     } finally {
       setIsLoading(false);
+      setImageUploadLoading(false);
     }
   };
 
   return (
     <View style={styles.container}>
       {/* Profile Image Section */}
-      <View style={styles.profileSection}>
-        <TouchableOpacity
-          onPress={() => setIsModalOpen(true)}
-          style={styles.profileImageContainer}
-          activeOpacity={0.8}
-        >
-          <View style={styles.profileImageWrapper}>
-            <Image
-              source={require("../../../../assets/images/profile.png")}
-              style={styles.profileImage}
-              resizeMode="cover"
-            />
-            <View style={styles.cameraIconContainer}>
-              <Text style={styles.cameraIcon}>📷</Text>
+      {!isPasswordFieldToBeShown && (
+        <View style={styles.profileSection}>
+          <TouchableOpacity
+            onPress={() => setIsModalOpen(true)}
+            style={styles.profileImageContainer}
+            activeOpacity={0.8}
+          >
+            <View style={styles.profileImageWrapper}>
+              <AsyncImage
+                image={
+                  selectedImage
+                    ? { uri: selectedImage }
+                    : profileImageUrl
+                    ? { uri: profileImageUrl }
+                    : require("../../../../assets/images/profile.png")
+                }
+                style={styles.profileImage}
+                resizeMode="cover"
+              />
+
+              <View style={styles.cameraIconContainer}>
+                <Text style={styles.cameraIcon}>📷</Text>
+              </View>
             </View>
-          </View>
-        </TouchableOpacity>
-      </View>
+          </TouchableOpacity>
+        </View>
+      )}
 
       {/* Scrollable Form Fields */}
       <View style={styles.formContainer}>
@@ -305,10 +343,18 @@ const ManagerPersonalInfo = ({
           labelStyle={styles.buttonLabel}
           onPress={handleSignupPress}
           contentStyle={styles.buttonContent}
-          loading={isLoading}
-          disabled={isLoading}
+          loading={isLoading || imageUploadLoading}
+          disabled={isLoading || imageUploadLoading}
         >
-          {isPasswordFieldToBeShown ? "Signup" : "Edit"}
+          {imageUploadLoading
+            ? "Uploading Image..."
+            : isLoading
+            ? isPasswordFieldToBeShown
+              ? "Signing Up..."
+              : "Editing..."
+            : isPasswordFieldToBeShown
+            ? "Signup"
+            : "Edit"}
         </Button>
       </View>
 
@@ -326,7 +372,10 @@ const ManagerPersonalInfo = ({
             style={StyleSheet.absoluteFill}
           />
           <View style={styles.modalContent}>
-            <ProfileSelectModal onClose={() => setIsModalOpen(false)} />
+            <ProfileSelectModal
+              onClose={() => setIsModalOpen(false)}
+              setSelectedImage={setSelectedImage}
+            />
           </View>
         </View>
       </Modal>

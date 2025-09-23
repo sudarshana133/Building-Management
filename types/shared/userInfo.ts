@@ -7,6 +7,7 @@ export interface UserInfo {
     email: string;
     password: string;
     confirmPassword: string;
+    profileImageUrl?: string | null;
 }
 export enum Gender {
     Male = "male",

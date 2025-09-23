@@ -1,5 +1,7 @@
 import { handleSignup, updateProfile } from "@/api/auth";
 import { SignUpPayload } from "@/api/auth/types";
+import { uploadImage } from "@/api/images/image";
+import AsyncImage from "@/components/ui/AsyncImage";
 import OTPValidatorInput from "@/components/ui/OTPValidatorInput";
 import ToastHelper from "@/components/ui/Toast";
 import { fields } from "@/constants/tenant/TenantFields";
@@ -7,16 +9,17 @@ import { UserContactInfo, UserSignupInfo } from "@/schemas/validation";
 import { useUserFormStore } from "@/store/userProfileForm";
 import { FieldType, Gender, Role, UserInfo } from "@/types/shared/userInfo";
 import { mapGenderEnumtoString } from "@/utils/gender";
+import { getFormData } from "@/utils/image";
 import DateTimePicker from "@react-native-community/datetimepicker";
 import { AxiosError } from "axios";
 import { BlurView } from "expo-blur";
+import * as ImagePicker from "expo-image-picker";
 import { router } from "expo-router";
 import * as SecureStore from "expo-secure-store";
 import parsePhoneNumberFromString from "libphonenumber-js";
 import { useState } from "react";
 import {
   Dimensions,
-  Image,
   Modal,
   Platform,
   StyleSheet,
@@ -51,6 +54,11 @@ const TenantPersonalInfo = ({
   const [isPasswordVisible, setIsPasswordVisible] = useState(false);
   const [isConfirmPasswordVisible, setIsConfirmPasswordVisible] =
     useState(false);
+  const [selectedImage, setSelectedImage] = useState<string | null>(null);
+  const [profileImageUrl, setProfileImageUrl] = useState<string | null>(
+    tenantUserDetails?.profileImageUrl || null
+  );
+  const [imageUploadLoading, setImageUploadLoading] = useState(false);
 
   // Form validation errors from zod
   const [errors, setErrors] = useState<{
@@ -146,10 +154,9 @@ const TenantPersonalInfo = ({
       setIsConfirmPasswordVisible(!isConfirmPasswordVisible);
     }
   };
-  // Check if signup should be disabled
   const isSignupDisabled = () => {
+    // Signup mode (new user)
     if (isPasswordFieldToBeShown) {
-      // Signup mode logic
       if (isLoading) return true;
       if (!phoneVerified || !emailVerified) return true;
 
@@ -157,7 +164,6 @@ const TenantPersonalInfo = ({
         (key) => realTimeErrors[key as keyof typeof realTimeErrors]
       );
 
-      // ✅ FIXED: Also check if required fields are empty
       const hasEmptyRequiredFields =
         !userDetails.firstName.trim() ||
         !userDetails.lastName.trim() ||
@@ -166,11 +172,18 @@ const TenantPersonalInfo = ({
         !userDetails.password.trim() ||
         !userDetails.confirmPassword.trim();
 
+      // Enable button if image is selected, even if fields are unchanged.
+      if (selectedImage) return false;
+
       return hasErrors || hasEmptyRequiredFields;
     }
 
-    // Edit mode logic (unchanged)
+    // Edit mode (profile update)
     if (isLoading) return true;
+
+    // Enable button if image is selected, even if nothing else changed
+    if (selectedImage) return false;
+
     if (fieldsChanged.size === 0) return true;
     if (fieldsChanged.has("contactNum") && !phoneVerified) return true;
     if (fieldsChanged.has("email") && !emailVerified) return true;
@@ -178,7 +191,6 @@ const TenantPersonalInfo = ({
     return false;
   };
 
-  // ✅ ENHANCED handlePress with verification checks
   const handlePress = async () => {
     try {
       setIsLoading(true);
@@ -202,6 +214,19 @@ const TenantPersonalInfo = ({
       setErrors({});
       setRealTimeErrors({});
 
+      let s3Url = profileImageUrl;
+      if (selectedImage) {
+        setImageUploadLoading(true);
+        const pickedImage = {
+          uri: selectedImage,
+          fileName: "profile.jpg",
+        } as ImagePicker.ImagePickerAsset;
+        const formData = getFormData(pickedImage, "PROFILE_IMAGE"); // Use your enum/type
+        const imageResponse = await uploadImage(formData);
+        s3Url = imageResponse.data.fileUrl;
+        setImageUploadLoading(false);
+        setProfileImageUrl(s3Url);
+      }
       if (isPasswordFieldToBeShown) {
         const { confirmPassword, ...data } = userDetails;
         const phoneNumber = parsePhoneNumberFromString(userDetails.contactNum);
@@ -233,7 +258,7 @@ const TenantPersonalInfo = ({
           dateOfBirth: validatedData.dob.toISOString().split("T")[0],
           phone: nationalPhoneNumber,
           gender: mapGenderEnumtoString(validatedData.gender),
-          profileImageUrl: "",
+          profileImageUrl: s3Url || "",
         });
         ToastHelper.success({
           title: "Successfully updated profile",
@@ -263,6 +288,7 @@ const TenantPersonalInfo = ({
       });
     } finally {
       setIsLoading(false);
+      setImageUploadLoading(false);
     }
   };
 
@@ -279,24 +305,32 @@ const TenantPersonalInfo = ({
       )}
 
       {/* Profile Image Section */}
-      <View style={styles.profileSection}>
-        <TouchableOpacity
-          onPress={() => setIsModalOpen(true)}
-          style={styles.profileImageContainer}
-          activeOpacity={0.8}
-        >
-          <View style={styles.profileImageWrapper}>
-            <Image
-              source={require("../../../../assets/images/profile.png")}
-              style={styles.profileImage}
-              resizeMode="cover"
-            />
-            <View style={styles.cameraIconContainer}>
-              <Text style={styles.cameraIcon}>📷</Text>
+      {!isPasswordFieldToBeShown && (
+        <View style={styles.profileSection}>
+          <TouchableOpacity
+            onPress={() => setIsModalOpen(true)}
+            style={styles.profileImageContainer}
+            activeOpacity={0.8}
+          >
+            <View style={styles.profileImageWrapper}>
+              <AsyncImage
+                image={
+                  selectedImage
+                    ? { uri: selectedImage }
+                    : profileImageUrl
+                    ? { uri: profileImageUrl }
+                    : require("../../../../assets/images/profile.png")
+                }
+                style={styles.profileImage}
+                resizeMode="cover"
+              />
+              <View style={styles.cameraIconContainer}>
+                <Text style={styles.cameraIcon}>📷</Text>
+              </View>
             </View>
-          </View>
-        </TouchableOpacity>
-      </View>
+          </TouchableOpacity>
+        </View>
+      )}
 
       {/* Scrollable Form Fields */}
       <View style={styles.formContainer}>
@@ -591,10 +625,18 @@ const TenantPersonalInfo = ({
           labelStyle={styles.buttonLabel}
           onPress={handlePress}
           contentStyle={styles.buttonContent}
-          loading={isLoading}
-          disabled={isSignupDisabled()}
+          loading={isLoading || imageUploadLoading}
+          disabled={isSignupDisabled() || imageUploadLoading || isLoading}
         >
-          {isPasswordFieldToBeShown ? "Signup" : "Edit"}
+          {imageUploadLoading
+            ? "Uploading Image..."
+            : isLoading
+            ? isPasswordFieldToBeShown
+              ? "Signing Up..."
+              : "Editing..."
+            : isPasswordFieldToBeShown
+            ? "Signup"
+            : "Edit"}
         </Button>
       </View>
 
@@ -612,7 +654,10 @@ const TenantPersonalInfo = ({
             style={StyleSheet.absoluteFill}
           />
           <View style={styles.modalContent}>
-            <ProfileSelectModal onClose={() => setIsModalOpen(false)} />
+            <ProfileSelectModal
+              onClose={() => setIsModalOpen(false)}
+              setSelectedImage={setSelectedImage}
+            />
           </View>
         </View>
       </Modal>

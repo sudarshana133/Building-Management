@@ -39,7 +39,7 @@ export interface ProfileData {
     accountStatus: string
     emailVerified: boolean
     phoneVerified: boolean
-    profileImageUrl: any
+    profileImageUrl: string | null;
     dateOfBirth: string
     createdAt: string
     lastLogin: string
