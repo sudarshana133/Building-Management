@@ -1,4 +1,5 @@
-import { uploadImage } from "@/api/images/image";
+import { deleteImage, uploadImage } from "@/api/images/image";
+import { ImageS3 } from "@/api/images/types";
 import { theme } from "@/styles/theme";
 import { getMimeType } from "@/utils/image";
 import { MaterialCommunityIcons } from "@expo/vector-icons";
@@ -12,8 +13,9 @@ import {
   TouchableOpacity,
   View,
 } from "react-native";
-import { Button } from "react-native-paper";
+import { ActivityIndicator, Button } from "react-native-paper";
 import { scale } from "react-native-size-matters";
+import ImagePreview from "./ImagePreview";
 import ToastHelper from "./Toast";
 
 const IMAGE_SIZE = scale(100);
@@ -37,6 +39,12 @@ const ImageUploader = ({
 }: ImageUploaderProps) => {
   const [selectedPhotos, setSelectedPhotos] = useState<string[]>([]);
   const [isLoading, setIsLoading] = useState(false);
+  const [images, setImages] = useState<ImageS3[]>([]);
+  const [removingIndexes, setRemovingIndexes] = useState<number[]>([]);
+  const [previewVisible, setPreviewVisible] = useState(false);
+  const [currentPreviewUri, setCurrentPreviewUri] = useState<string | null>(
+    null
+  );
 
   const handleAddPhotos = async () => {
     setIsLoading(true);
@@ -48,17 +56,14 @@ const ImageUploader = ({
         throw new Error("Failed to pick image");
       }
 
-      // Add to UI immediately (only once!)
       setSelectedPhotos([...selectedPhotos, pickedImage.uri]);
       const formData = new FormData();
 
-      // Get file extension and create proper filename
       const uriParts = pickedImage.uri.split(".");
       const fileExtension = uriParts[uriParts.length - 1] || "jpg";
       const fileName =
         pickedImage.fileName || `image_${Date.now()}.${fileExtension}`;
 
-      // Create proper MIME type for Android compatibility
       const mimeType = getMimeType(pickedImage.uri);
 
       console.log("File details:", {
@@ -86,7 +91,7 @@ const ImageUploader = ({
       console.log("Uploading with FormData...");
       const response = await uploadImage(formData);
       setPhotoUrls([...photoUrls, response.data.fileUrl]);
-      console.log("Upload successful:", response);
+      setImages([...images, response.data]);
     } catch (error) {
       console.error("Upload error:", error);
 
@@ -123,9 +128,32 @@ const ImageUploader = ({
     }
   };
 
-  const removePhoto = (index: number) => {
-    const newUrls = selectedPhotos.filter((_, i) => i !== index);
-    setSelectedPhotos(newUrls);
+  const removePhoto = async (index: number, localUrl: string) => {
+    setRemovingIndexes((prev) => [...prev, index]);
+
+    try {
+      const s3Url = images[index]?.fileUrl;
+      await deleteImage(s3Url);
+
+      setSelectedPhotos((prev) => prev.filter((_, i) => i !== index));
+      setImages((prev) => prev.filter((_, i) => i !== index));
+      setPhotoUrls((prev) => prev.filter((_, i) => i !== index));
+      ToastHelper.success("Image removed!");
+    } catch {
+      ToastHelper.error({ title: "Failed to remove image. Please try again." });
+    } finally {
+      setRemovingIndexes((prev) => prev.filter((i) => i !== index));
+    }
+  };
+
+  const openPreview = (uri: string) => {
+    setCurrentPreviewUri(uri);
+    setPreviewVisible(true);
+  };
+
+  const closePreview = () => {
+    setPreviewVisible(false);
+    setCurrentPreviewUri(null);
   };
 
   return (
@@ -151,14 +179,24 @@ const ImageUploader = ({
       >
         {isLoading ? "Uploading..." : "Add Photos"}
       </Button>
-      {selectedPhotos.length > 0 && (
-        <View style={styles.photoRow}>
-          {selectedPhotos.map((url, index) => (
-            <View style={styles.photoWrapper} key={index}>
+      <View style={styles.photoRow}>
+        {selectedPhotos.map((url, index) => (
+          <TouchableOpacity key={index} onPress={() => openPreview(url)}>
+            <View style={styles.photoWrapper}>
               <Image source={{ uri: url }} style={styles.photo} />
+              {removingIndexes.includes(index) && (
+                <View style={styles.removingOverlay}>
+                  <Text style={styles.removingText}>Removing...</Text>
+                  <ActivityIndicator
+                    size="small"
+                    color={theme.colors.primary}
+                  />
+                </View>
+              )}
               <TouchableOpacity
                 style={styles.cross}
-                onPress={() => removePhoto(index)}
+                onPress={() => removePhoto(index, url)}
+                disabled={removingIndexes.includes(index)}
               >
                 <MaterialCommunityIcons
                   name="close-circle"
@@ -167,16 +205,20 @@ const ImageUploader = ({
                 />
               </TouchableOpacity>
             </View>
-          ))}
-        </View>
-      )}
+          </TouchableOpacity>
+        ))}
+      </View>
+
+      <ImagePreview
+        visible={previewVisible}
+        imageUri={currentPreviewUri}
+        onClose={closePreview}
+      />
     </View>
   );
 };
 
 export default ImageUploader;
-
-// Your existing styles...
 
 const styles = StyleSheet.create({
   container: {
@@ -252,5 +294,22 @@ const styles = StyleSheet.create({
     height: scale(28),
     alignItems: "center",
     justifyContent: "center",
+  },
+  removingOverlay: {
+    position: "absolute",
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+    backgroundColor: "rgba(0,0,0,0.4)",
+    justifyContent: "center",
+    alignItems: "center",
+    borderRadius: scale(12),
+    zIndex: 3,
+  },
+  removingText: {
+    color: "white",
+    fontWeight: "bold",
+    fontSize: scale(14),
   },
 });
