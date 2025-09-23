@@ -1,42 +1,131 @@
+import { uploadImage } from "@/api/images/image";
 import { theme } from "@/styles/theme";
+import { getMimeType } from "@/utils/image";
 import { MaterialCommunityIcons } from "@expo/vector-icons";
 import * as ImagePicker from "expo-image-picker";
-import { Image, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { useState } from "react";
+import {
+  Image,
+  Platform,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
+} from "react-native";
 import { Button } from "react-native-paper";
 import { scale } from "react-native-size-matters";
+import ToastHelper from "./Toast";
 
 const IMAGE_SIZE = scale(100);
 const IMAGE_MARGIN = scale(8);
 
 interface ImageUploaderProps {
-  imageURLs: string[];
-  setPhotoUrls: (urls: string[]) => void;
+  photoUrls: string[];
+  setPhotoUrls: React.Dispatch<React.SetStateAction<string[]>>;
+  fileType:
+    | "PROFILE_IMAGE"
+    | "MAINTENANCE_IMAGE"
+    | "DOCUMENT"
+    | "PROPERTY_IMAGE"
+    | "PROPERTY_DOCUMENT";
 }
 
-const ImageUploader = ({ imageURLs, setPhotoUrls }: ImageUploaderProps) => {
-  const handleAddPhotos = () => {
-    pickImage();
+const ImageUploader = ({
+  photoUrls,
+  setPhotoUrls,
+  fileType,
+}: ImageUploaderProps) => {
+  const [selectedPhotos, setSelectedPhotos] = useState<string[]>([]);
+  const [isLoading, setIsLoading] = useState(false);
+
+  const handleAddPhotos = async () => {
+    setIsLoading(true);
+    let pickedImage: ImagePicker.ImagePickerAsset | null = null;
+
+    try {
+      pickedImage = await pickImage();
+      if (!pickedImage) {
+        throw new Error("Failed to pick image");
+      }
+
+      // Add to UI immediately (only once!)
+      setSelectedPhotos([...selectedPhotos, pickedImage.uri]);
+      const formData = new FormData();
+
+      // Get file extension and create proper filename
+      const uriParts = pickedImage.uri.split(".");
+      const fileExtension = uriParts[uriParts.length - 1] || "jpg";
+      const fileName =
+        pickedImage.fileName || `image_${Date.now()}.${fileExtension}`;
+
+      // Create proper MIME type for Android compatibility
+      const mimeType = getMimeType(pickedImage.uri);
+
+      console.log("File details:", {
+        uri: pickedImage.uri,
+        fileName: fileName,
+        mimeType: mimeType,
+        platform: Platform.OS,
+      });
+
+      formData.append("file", {
+        uri: pickedImage.uri,
+        type: mimeType,
+        name: fileName,
+      } as any);
+
+      formData.append(
+        "uploadRequest",
+        JSON.stringify({
+          fileType: fileType,
+          description:
+            fileType === "MAINTENANCE_IMAGE" ? "Maintenance Image" : "Image",
+        })
+      );
+
+      console.log("Uploading with FormData...");
+      const response = await uploadImage(formData);
+      setPhotoUrls([...photoUrls, response.data.fileUrl]);
+      console.log("Upload successful:", response);
+    } catch (error) {
+      console.error("Upload error:", error);
+
+      if (pickedImage) {
+        setSelectedPhotos((prev) =>
+          prev.filter((url) => url !== pickedImage!.uri)
+        );
+      }
+      ToastHelper.error({
+        title: "Failed to upload image. Please try again.",
+      });
+    } finally {
+      setIsLoading(false);
+    }
   };
 
-  const pickImage = async () => {
+  const pickImage = async (): Promise<ImagePicker.ImagePickerAsset | null> => {
     try {
       let result = await ImagePicker.launchImageLibraryAsync({
         mediaTypes: ["images"],
         allowsEditing: false,
         aspect: [4, 3],
         quality: 1,
+        allowsMultipleSelection: false,
       });
-      if (!result.canceled) {
-        setPhotoUrls([...imageURLs, result.assets[0].uri]);
+
+      if (!result.canceled && result.assets && result.assets.length > 0) {
+        return result.assets[0];
       }
+      return null;
     } catch (error) {
-      console.log(JSON.stringify(error));
+      console.error("Error picking image:", error);
+      throw new Error("Failed to pick image");
     }
   };
 
   const removePhoto = (index: number) => {
-    const newUrls = imageURLs.filter((_, i) => i !== index);
-    setPhotoUrls(newUrls);
+    const newUrls = selectedPhotos.filter((_, i) => i !== index);
+    setSelectedPhotos(newUrls);
   };
 
   return (
@@ -57,12 +146,14 @@ const ImageUploader = ({ imageURLs, setPhotoUrls }: ImageUploaderProps) => {
         contentStyle={styles.buttonContent}
         buttonColor="white"
         textColor={theme.colors.primary}
+        disabled={isLoading}
+        loading={isLoading}
       >
-        Add Photos
+        {isLoading ? "Uploading..." : "Add Photos"}
       </Button>
-      {imageURLs.length > 0 && (
+      {selectedPhotos.length > 0 && (
         <View style={styles.photoRow}>
-          {imageURLs.map((url, index) => (
+          {selectedPhotos.map((url, index) => (
             <View style={styles.photoWrapper} key={index}>
               <Image source={{ uri: url }} style={styles.photo} />
               <TouchableOpacity
@@ -84,6 +175,8 @@ const ImageUploader = ({ imageURLs, setPhotoUrls }: ImageUploaderProps) => {
 };
 
 export default ImageUploader;
+
+// Your existing styles...
 
 const styles = StyleSheet.create({
   container: {

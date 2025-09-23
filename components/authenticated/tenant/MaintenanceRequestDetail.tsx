@@ -20,6 +20,7 @@ import {
   Text,
 } from "react-native-paper";
 import { moderateScale, scale, verticalScale } from "react-native-size-matters";
+import MaintenanceImageCarousel from "./MaintenanceImageCarousel";
 
 export interface MaintenanceRequestData {
   id: string;
@@ -39,6 +40,7 @@ export interface MaintenanceRequestData {
     email: string;
     phoneNumber: string;
   };
+  images: string[] | null;
 }
 
 interface MaintenanceRequestDetailProps {
@@ -181,6 +183,9 @@ const MaintenanceRequestDetail = ({
           email: data.landlordEmail,
           phoneNumber: data.landlordPhone,
         },
+        images:
+          data.photos?.map((photo: { photoData: string }) => photo.photoData) ??
+          null,
       });
 
       // Set progress data - sort by timestamp descending (newest first)
@@ -247,6 +252,12 @@ const MaintenanceRequestDetail = ({
 
   return (
     <View style={styles.container}>
+      {maintenanceData.images && (
+        <MaintenanceImageCarousel
+          images={maintenanceData.images.map((url) => ({ uri: url }))}
+          height={verticalScale(250)}
+        />
+      )}
       {/* Unit Details - No Card Wrapper */}
       <View style={styles.unitDetailsContainer}>
         {/* Header with Title and Status */}
@@ -288,9 +299,7 @@ const MaintenanceRequestDetail = ({
           <View style={styles.apartmentRow}>
             <List.Icon icon="office-building" color="#666" />
             <View style={styles.apartmentContent}>
-              <Text style={styles.apartmentTitle}>
-                {maintenanceData.type}
-              </Text>
+              <Text style={styles.apartmentTitle}>{maintenanceData.type}</Text>
               <Text style={styles.apartmentAddress}>
                 {maintenanceData.apartment.address}
               </Text>

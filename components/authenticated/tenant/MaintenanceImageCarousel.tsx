@@ -1,13 +1,13 @@
 import React, { useRef, useState } from "react";
 import {
-    Dimensions,
-    Image,
-    NativeScrollEvent,
-    NativeSyntheticEvent,
-    ScrollView,
-    StyleSheet,
-    TouchableOpacity,
-    View,
+  Dimensions,
+  Image,
+  NativeScrollEvent,
+  NativeSyntheticEvent,
+  ScrollView,
+  StyleSheet,
+  TouchableOpacity,
+  View,
 } from "react-native";
 import { IconButton, Surface } from "react-native-paper";
 import { moderateScale, scale, verticalScale } from "react-native-size-matters";
@@ -15,7 +15,6 @@ import { moderateScale, scale, verticalScale } from "react-native-size-matters";
 const { width: screenWidth } = Dimensions.get("window");
 const CARD_WIDTH = screenWidth * 0.8; // Main image takes 80% of screen width
 const CARD_SPACING = scale(16); // Space between cards
-const SIDE_PREVIEW = scale(20); // How much of the side images to show
 
 interface MaintenanceImageCarouselProps {
   images: ({ uri: string } | number)[];

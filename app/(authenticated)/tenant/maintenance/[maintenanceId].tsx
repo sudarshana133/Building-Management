@@ -1,4 +1,3 @@
-import MaintenanceImageCarousel from "@/components/authenticated/tenant/MaintenanceImageCarousel";
 import MaintenanceRequest from "@/components/authenticated/tenant/MaintenanceRequestDetail";
 import { useLocalSearchParams } from "expo-router";
 import React, { useCallback, useState } from "react";
@@ -9,13 +8,6 @@ import { verticalScale } from "react-native-size-matters";
 const MaintenanceRequestPage = () => {
   const { maintenanceId } = useLocalSearchParams();
   const [refreshing, setRefreshing] = useState(false);
-
-  // Sample maintenance images - replace with actual data
-  const maintenanceImages = [
-    require("@/assets/images/dummy/broken-tv.png"),
-    require("@/assets/images/dummy/broken-tv.png"),
-    require("@/assets/images/dummy/broken-tv.png"),
-  ];
 
   const onRefresh = useCallback(() => {
     setRefreshing(true);
@@ -42,11 +34,6 @@ const MaintenanceRequestPage = () => {
           />
         }
       >
-        {/* Image Carousel */}
-        <MaintenanceImageCarousel
-          images={maintenanceImages}
-          height={verticalScale(250)}
-        />
 
         {/* Maintenance Request Details */}
         <MaintenanceRequest
