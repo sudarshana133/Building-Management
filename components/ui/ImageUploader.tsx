@@ -1,17 +1,17 @@
 import { deleteImage, uploadImage } from "@/api/images/image";
 import { ImageS3 } from "@/api/images/types";
 import { theme } from "@/styles/theme";
-import { getMimeType } from "@/utils/image";
+import { FileType } from "@/types/shared/image";
+import { getFormData } from "@/utils/image";
 import { MaterialCommunityIcons } from "@expo/vector-icons";
 import * as ImagePicker from "expo-image-picker";
 import { useState } from "react";
 import {
   Image,
-  Platform,
   StyleSheet,
   Text,
   TouchableOpacity,
-  View,
+  View
 } from "react-native";
 import { ActivityIndicator, Button } from "react-native-paper";
 import { scale } from "react-native-size-matters";
@@ -24,12 +24,7 @@ const IMAGE_MARGIN = scale(8);
 interface ImageUploaderProps {
   photoUrls: string[];
   setPhotoUrls: React.Dispatch<React.SetStateAction<string[]>>;
-  fileType:
-    | "PROFILE_IMAGE"
-    | "MAINTENANCE_IMAGE"
-    | "DOCUMENT"
-    | "PROPERTY_IMAGE"
-    | "PROPERTY_DOCUMENT";
+  fileType: FileType;
 }
 
 const ImageUploader = ({
@@ -57,38 +52,7 @@ const ImageUploader = ({
       }
 
       setSelectedPhotos([...selectedPhotos, pickedImage.uri]);
-      const formData = new FormData();
-
-      const uriParts = pickedImage.uri.split(".");
-      const fileExtension = uriParts[uriParts.length - 1] || "jpg";
-      const fileName =
-        pickedImage.fileName || `image_${Date.now()}.${fileExtension}`;
-
-      const mimeType = getMimeType(pickedImage.uri);
-
-      console.log("File details:", {
-        uri: pickedImage.uri,
-        fileName: fileName,
-        mimeType: mimeType,
-        platform: Platform.OS,
-      });
-
-      formData.append("file", {
-        uri: pickedImage.uri,
-        type: mimeType,
-        name: fileName,
-      } as any);
-
-      formData.append(
-        "uploadRequest",
-        JSON.stringify({
-          fileType: fileType,
-          description:
-            fileType === "MAINTENANCE_IMAGE" ? "Maintenance Image" : "Image",
-        })
-      );
-
-      console.log("Uploading with FormData...");
+      const formData = getFormData(pickedImage, fileType);
       const response = await uploadImage(formData);
       setPhotoUrls([...photoUrls, response.data.fileUrl]);
       setImages([...images, response.data]);

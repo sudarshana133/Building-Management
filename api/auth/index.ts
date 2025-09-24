@@ -8,7 +8,6 @@ import { AuthApiError, LoginPayload, ProfileResponse, SignUpPayload, UpdateProfi
 
 export const handleLoginWithEmail = async (email: string, password: string, role: Role): Promise<LoginPayload> => {
     try {
-        console.log(role)
         const res = await axios.post(`${BACKEND_URL}/auth/login`, {
             identifier: email,
             password,

@@ -34,6 +34,12 @@
         }
       ],
       [
+        "expo-camera",
+        {
+          "cameraPermission": "Allow to access your camera for uploading profile pictures"
+        }
+      ],
+      [
         "expo-splash-screen",
         {
           "image": "./assets/images/splash-icon.png",

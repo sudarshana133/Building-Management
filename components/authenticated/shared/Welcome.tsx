@@ -1,10 +1,11 @@
 import { getProfile } from "@/api/auth";
 import { ProfileData } from "@/api/auth/types";
+import AsyncImage from "@/components/ui/AsyncImage";
 import Skeleton from "@/components/ui/Skeleton";
 import { router, useFocusEffect } from "expo-router";
 import React, { useState } from "react";
 import { Pressable, StyleSheet, View } from "react-native";
-import { Avatar, Badge, Button, IconButton, Text } from "react-native-paper";
+import { Badge, Button, IconButton, Text } from "react-native-paper";
 import { moderateScale, scale, verticalScale } from "react-native-size-matters";
 
 interface WelcomeProps {
@@ -94,10 +95,6 @@ export default function Welcome({
   if (hasError && !isLoading) {
     return (
       <View style={styles.container}>
-        <Avatar.Image
-          size={scale(48)}
-          source={require("@/assets/images/dummy/avatar.png")}
-        />
         <View style={styles.textContainer}>
           <Text variant="titleMedium" style={styles.errorText}>
             Unable to load profile
@@ -151,14 +148,31 @@ export default function Welcome({
           animated
         />
       ) : (
-        <Avatar.Image
-          size={scale(48)}
-          source={
-            imageUrl
-              ? { uri: imageUrl }
-              : require("@/assets/images/dummy/avatar.png")
-          }
-        />
+        <View
+          style={{
+            width: scale(48),
+            height: scale(48),
+            borderRadius: scale(24),
+            overflow: "hidden",
+            backgroundColor: "#f0f0f0", // fallback background
+            alignItems: "center",
+            justifyContent: "center",
+          }}
+        >
+          <AsyncImage
+            image={
+              user?.profileImageUrl?.trim()
+                ? { uri: user.profileImageUrl }
+                : require("@/assets/images/profile.png")
+            }
+            style={{
+              width: scale(48),
+              height: scale(48),
+              borderRadius: scale(24),
+            }}
+            resizeMode="cover"
+          />
+        </View>
       )}
 
       <View style={styles.textContainer}>
