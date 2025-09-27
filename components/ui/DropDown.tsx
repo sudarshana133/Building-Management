@@ -1,5 +1,5 @@
 import { useDebounce } from "@/hooks/useDebounce";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
 import { Dropdown } from "react-native-element-dropdown";
 import { moderateScale, scale, verticalScale } from "react-native-size-matters";
@@ -35,6 +35,108 @@ const DropDown = <T,>({
 
   const debouncedSearchTerm = useDebounce(searchTerm, 500);
 
+  // ✅ Memoized string conversion function
+  const safeToString = useCallback(
+    (item: T): string => {
+      if (typeof item === "string") {
+        return item;
+      }
+      if (typeof item === "object" && item !== null) {
+        if (label in (item as any)) {
+          return String((item as any)[label]);
+        }
+      }
+      try {
+        return String(item);
+      } catch {
+        return "";
+      }
+    },
+    [label]
+  );
+
+  // ✅ Memoized transformed data - only recalculates when filteredData changes
+  const transformedData = useMemo(() => {
+    return filteredData.map((item, index) => {
+      const itemLabel = safeToString(item);
+      return {
+        label: itemLabel,
+        value: itemLabel,
+        originalItem: item,
+        index: index,
+      };
+    });
+  }, [filteredData, safeToString]);
+
+  // ✅ Memoized render item function
+  const renderItem = useCallback(
+    (item: any) => (
+      <View style={styles.item}>
+        <Text style={styles.itemText}>{item.label}</Text>
+      </View>
+    ),
+    []
+  );
+
+  // ✅ Memoized empty list component
+  const EmptyListComponent = useCallback(
+    ({ message }: { message?: string }) => (
+      <View style={styles.emptyListContainer}>
+        <Text style={styles.emptyListText}>{message || "No items found"}</Text>
+      </View>
+    ),
+    []
+  );
+
+  // ✅ Memoized flatListProps to prevent unnecessary re-renders
+  const flatListProps = useMemo(
+    () => ({
+      ListEmptyComponent: <EmptyListComponent message={emptyListMessage} />,
+    }),
+    [EmptyListComponent, emptyListMessage]
+  );
+
+  // ✅ Memoized event handlers
+  const handleChange = useCallback(
+    (item: any) => {
+      const newValue = item.label;
+      const newLabel = item.label;
+
+      setSelectedValue(newValue);
+      setSelectedLabel(newLabel);
+      onSelecteItem(item.originalItem);
+
+      setSearchTerm("");
+      setIsFocus(false);
+    },
+    [onSelecteItem]
+  );
+
+  const handleBlur = useCallback(() => {
+    setIsFocus(false);
+    if (!selectedLabel) {
+      setSearchTerm("");
+      setFilteredData(data);
+    }
+  }, [selectedLabel, data]);
+
+  const handleFocus = useCallback(() => {
+    setIsFocus(true);
+  }, []);
+
+  // ✅ Memoized dropdown style
+  const dropdownStyle = useMemo(
+    () => [styles.dropdown, isFocus && { borderColor: "#3366FF" }],
+    [isFocus]
+  );
+
+  // ✅ Optimized selection validation
+  const selectedExists = useMemo(() => {
+    return selectedLabel && transformedData.length > 0
+      ? transformedData.some((item) => item.label === selectedLabel)
+      : true;
+  }, [transformedData, selectedLabel]);
+
   useEffect(() => {
     if (externalSelectedValue) {
       setSelectedValue(externalSelectedValue);
@@ -43,36 +145,6 @@ const DropDown = <T,>({
     }
   }, [externalSelectedValue]);
 
-  // Safe string conversion function to fix TypeScript error
-  const safeToString = (item: T): string => {
-    if (typeof item === "string") {
-      return item;
-    }
-    if (typeof item === "object" && item !== null) {
-      // Check if it has the label property
-      if (label in (item as any)) {
-        return String((item as any)[label]);
-      }
-    }
-    try {
-      return String(item);
-    } catch {
-      return "";
-    }
-  };
-
-  // Transform data to work with react-native-element-dropdown
-  const transformedData = filteredData.map((item, index) => {
-    const itemLabel = safeToString(item);
-    return {
-      label: itemLabel,
-      value: itemLabel, // Using label as value for consistency
-      originalItem: item,
-      index: index,
-    };
-  });
-
-  // Handle search
   useEffect(() => {
     const performSearch = async () => {
       if (debouncedSearchTerm && onSearch) {
@@ -91,69 +163,28 @@ const DropDown = <T,>({
     performSearch();
   }, [debouncedSearchTerm, onSearch, data]);
 
-  // Update filtered data when original data changes
   useEffect(() => {
     if (!debouncedSearchTerm) {
       setFilteredData(data);
     }
   }, [data, debouncedSearchTerm]);
 
-  // Check if selected value still exists in current data
   useEffect(() => {
-    if (selectedLabel && transformedData.length > 0) {
-      const exists = transformedData.some(
-        (item) => item.label === selectedLabel
-      );
-      if (!exists) {
-        setSelectedValue(selectedLabel);
-      }
+    if (!selectedExists) {
+      setSelectedValue(selectedLabel);
     }
-  }, [transformedData, selectedLabel]);
-
-  const handleChange = (item: any) => {
-    const newValue = item.label;
-    const newLabel = item.label;
-
-    setSelectedValue(newValue);
-    setSelectedLabel(newLabel);
-    onSelecteItem(item.originalItem);
-
-    // Clear search term after selection
-    setSearchTerm("");
-    setIsFocus(false);
-  };
-
-  const handleBlur = () => {
-    setIsFocus(false);
-    // Reset to original data when not searching
-    if (!selectedLabel) {
-      setSearchTerm("");
-      setFilteredData(data);
-    }
-  };
-
-  const renderItem = (item: any) => (
-    <View style={styles.item}>
-      <Text style={styles.itemText}>{item.label}</Text>
-    </View>
-  );
-
-  const EmptyListComponent = ({ message }: { message?: string }) => (
-    <View style={styles.emptyListContainer}>
-      <Text style={styles.emptyListText}>{message || "No items found"}</Text>
-    </View>
-  );
+  }, [selectedExists, selectedLabel]);
 
   return (
     <View>
       <Dropdown
         data={transformedData}
         search={isSearchable && data.length > 0}
-        style={[styles.dropdown, isFocus && { borderColor: "#3366FF" }]}
+        style={dropdownStyle}
         placeholderStyle={styles.placeholderStyle}
         selectedTextStyle={styles.selectedTextStyle}
         inputSearchStyle={styles.inputSearchStyle}
-        onFocus={() => setIsFocus(true)}
+        onFocus={handleFocus}
         onBlur={handleBlur}
         onChange={handleChange}
         labelField="label"
@@ -165,9 +196,7 @@ const DropDown = <T,>({
         onChangeText={setSearchTerm}
         maxHeight={200}
         autoScroll={false}
-        flatListProps={{
-          ListEmptyComponent: <EmptyListComponent message={emptyListMessage} />,
-        }}
+        flatListProps={flatListProps}
       />
     </View>
   );

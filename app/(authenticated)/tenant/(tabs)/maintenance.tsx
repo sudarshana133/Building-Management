@@ -7,6 +7,7 @@ import EmptyStateScreen from "@/components/ui/EmptyStateScreen";
 import Skeleton from "@/components/ui/Skeleton";
 import { theme } from "@/styles/theme";
 import { STATUS } from "@/types/shared/maintenance";
+import { router } from "expo-router";
 import React, { useCallback, useEffect, useState } from "react";
 import { RefreshControl, ScrollView, StyleSheet, View } from "react-native";
 
@@ -224,6 +225,9 @@ const Maintenance = () => {
       images={item.images}
       submittedDate={item.submittedDate}
       managerUpdate={item.managerUpdate}
+      onPress={(id: string) => {
+        router.push(`/(authenticated)/tenant/maintenance/${id}`);
+      }}
     />
   );
 

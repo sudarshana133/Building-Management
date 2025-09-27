@@ -58,7 +58,7 @@ const AddMaintenance = () => {
     try {
       await createMaintenanceRequest(maintenanceRequest);
       ToastHelper.success("Maintenance request submitted successfully!");
-      router.push("/(authenticated)/manager/");
+      router.push("/(authenticated)/tenant/");
     } catch {
       ToastHelper.error({
         title: "Failed to submit request",

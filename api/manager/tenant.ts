@@ -71,3 +71,24 @@ export const getTenants = async (): Promise<GetTenantsResponse> => {
         throw new Error("Some error occured while getting tenants")
     }
 }
+
+export const getTenant = async (tenantId: string) => {
+    try {
+        const token = await getToken();
+        if (!token) {
+            throw new Error("Authentication required");
+        }
+        const res = await axios.get(`${BACKEND_URL}/tenants/details/${tenantId}`, {
+            headers: {
+                Authorization: `Bearer ${token}`
+            }
+        });
+        return res.data;
+    } catch (error) {
+        console.log(JSON.stringify(error))
+        if (isAxiosError(error) && error.response?.status === 401) {
+            await handleAuthenticationFailure();
+        }
+        throw new Error("Some error occured while getting tenant")
+    }
+}

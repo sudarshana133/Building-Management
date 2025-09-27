@@ -1,7 +1,6 @@
 import { STATUS } from "@/types/shared/maintenance";
 import { dateFormatFromString } from "@/utils/date-format";
 import { getStatusColor } from "@/utils/status";
-import { router } from "expo-router";
 import React from "react";
 import { Pressable, StyleSheet, View } from "react-native";
 import { Card, Chip, Icon, Text } from "react-native-paper";
@@ -17,6 +16,7 @@ interface MaintenanceCardProps {
   images: string[] | number[];
   submittedDate: string;
   managerUpdate?: string;
+  onPress: (id:string) => void;
 }
 
 const MaintenanceCard: React.FC<MaintenanceCardProps> = ({
@@ -28,6 +28,7 @@ const MaintenanceCard: React.FC<MaintenanceCardProps> = ({
   images,
   submittedDate,
   managerUpdate,
+  onPress,
 }) => {
   const STATUS_LABELS: Record<string, string> = {
     ALL: "All",
@@ -39,9 +40,7 @@ const MaintenanceCard: React.FC<MaintenanceCardProps> = ({
   };
   return (
     <Pressable
-      onPress={() => {
-        router.push(`/(authenticated)/tenant/maintenance/${id}`);
-      }}
+      onPress={()=>onPress(id)}
     >
       <Card style={styles.card} mode="elevated">
         <Card.Content>
