@@ -1,7 +1,7 @@
 import { getToken, handleAuthenticationFailure } from "@/utils/token";
 import axios, { isAxiosError } from "axios";
 import { BACKEND_URL } from "..";
-import { AddTenantRequest, GetTenantsResponse, GlobalTenantSearchResponse } from "./types";
+import { AddTenantRequest, GetTenantResponse, GetTenantsResponse, GlobalTenantSearchResponse } from "./types";
 
 export const searchTenantsFromApi = async (searchTerm: string): Promise<GlobalTenantSearchResponse> => {
     try {
@@ -72,7 +72,7 @@ export const getTenants = async (): Promise<GetTenantsResponse> => {
     }
 }
 
-export const getTenant = async (tenantId: string) => {
+export const getTenant = async (tenantId: string): Promise<GetTenantResponse> => {
     try {
         const token = await getToken();
         if (!token) {

@@ -1,10 +1,7 @@
 import { getTenant } from "@/api/manager/tenant";
+import TenantDetailsSkeleton from "@/components/authenticated/tenant/TenantDetailsSkeleton";
 import { theme } from "@/styles/theme";
-import {
-    formatCurrency,
-    getStatusBgColor,
-    getStatusColor,
-} from "@/utils/tenant-detail";
+import { formatCurrency } from "@/utils/tenant-detail";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import MaterialCommunityIcons from "@expo/vector-icons/MaterialCommunityIcons";
 import MaterialIcons from "@expo/vector-icons/MaterialIcons";
@@ -12,22 +9,23 @@ import { useLocalSearchParams } from "expo-router";
 import React, { useEffect, useState } from "react";
 import { ScrollView, TextStyle, View, ViewStyle } from "react-native";
 import {
-    Avatar,
-    Button,
-    Card,
-    Chip,
-    Divider,
-    Surface,
-    Text,
+  Avatar,
+  Button,
+  Card,
+  Chip,
+  Divider,
+  Surface,
+  Text,
 } from "react-native-paper";
 import { SafeAreaView } from "react-native-safe-area-context";
 import {
-    moderateScale,
-    scale,
-    ScaledSheet,
-    verticalScale,
+  moderateScale,
+  scale,
+  ScaledSheet,
+  verticalScale,
 } from "react-native-size-matters";
 
+// --- Types ---
 interface TenantUnit {
   id: string;
   type: string;
@@ -61,8 +59,8 @@ interface TenantData {
   profilePicture?: string | null;
   contractPeriod: ContractPeriod;
   rentAmount: number;
-  lastPaidRent: PaymentInfo;
-  nextDueRent: NextDue;
+  // lastPaidRent: PaymentInfo;
+  // nextDueRent: NextDue;
   units: TenantUnit[];
   totalUnits: number;
 }
@@ -91,60 +89,53 @@ interface PaymentCardProps {
   getStatusBgColor: (status: string) => string;
 }
 
-// Mock data
-const mockTenantData: TenantData = {
-  id: "1",
-  name: "tenant one",
-  email: "tenant.one@email.com",
-  contactNumber: "+91 9876543210",
-  address: "A3457, Basvanagudi, Bangalore, Karnataka 560004",
-  propertyName: "Greenfield Apartments",
-  profilePicture: null,
-  contractPeriod: {
-    start: "Sep 24, 2025",
-    end: "Sep 24, 2031",
-  },
-  rentAmount: 2500,
-  lastPaidRent: {
-    amount: 2500,
-    date: "Aug 25, 2025",
-    status: "paid",
-  },
-  nextDueRent: {
-    amount: 2500,
-    dueDate: "Sep 25, 2025",
-  },
-  units: [
-    {
-      id: "u1",
-      type: "2BHK",
-      number: "A3457",
-      size: "1200 sq ft",
-    },
-    {
-      id: "u2",
-      type: "1BHK",
-      number: "A3458",
-      size: "800 sq ft",
-    },
-  ],
-  totalUnits: 2,
-};
-
 const TenantDetails: React.FC = () => {
   const { tenantId } = useLocalSearchParams<{ tenantId: string }>();
-  const [tenant] = useState<TenantData>(mockTenantData);
+  const [tenant, setTenant] = useState<TenantData | null>(null);
+  const [isLoading, setIsLoading] = useState<boolean>(false);
 
   useEffect(() => {
     (async () => {
       try {
-        const tenantDetails = await getTenant(tenantId);
-        console.log(tenantDetails);
+        setIsLoading(true);
+        const response = await getTenant(tenantId);
+        const tenantDetails = response.data;
+        const units = tenantDetails.properties.map((p: any, idx: number) => ({
+          id: p.apartmentId || p.propertyId || String(idx),
+          type: `${p.bedrooms}BHK`,
+          number: p.unitNumber,
+          size: `${p.squareFootage} sq ft`,
+        }));
+
+        setTenant({
+          id: tenantDetails.tenantId,
+          name: `${tenantDetails.firstName} ${tenantDetails.lastName}`,
+          email: tenantDetails.email,
+          contactNumber: tenantDetails.phone,
+          address: tenantDetails.properties[0]?.propertyAddress || "",
+          propertyName: tenantDetails.properties[0]?.propertyName || "",
+          profilePicture: null, // Not present in API
+          contractPeriod: {
+            start: tenantDetails.properties[0]?.leaseStartDate || "",
+            end: tenantDetails.properties[0]?.leaseEndDate || "",
+          },
+          rentAmount: tenantDetails.properties[0]?.monthlyRent || 0,
+          units,
+          totalUnits: units.length,
+          // lastPaidRent, nextDueRent: Not present in API, so NOT included
+        });
       } catch (error) {
         console.log(error);
+        setTenant(null);
+      } finally {
+        setIsLoading(false);
       }
     })();
   }, [tenantId]);
+
+  if (isLoading || !tenant) {
+    return <TenantDetailsSkeleton />;
+  }
 
   return (
     <SafeAreaView style={styles.container}>
@@ -179,7 +170,6 @@ const TenantDetails: React.FC = () => {
                 </Text>
               </View>
             </View>
-
             <View style={styles.contactInfo}>
               <ContactItem
                 iconName="email"
@@ -213,16 +203,12 @@ const TenantDetails: React.FC = () => {
                 Property Information
               </Text>
             </View>
-
             <View style={styles.propertyInfo}>
               <InfoRow label="Property Name" value={tenant.propertyName} />
-
               <Divider style={styles.divider} />
-
               <Text variant="bodyMedium" style={styles.unitsLabel}>
                 Units ({tenant.totalUnits})
               </Text>
-
               <View style={styles.unitsContainer}>
                 {tenant.units.map((unit) => (
                   <Surface key={unit.id} style={styles.unitCard} elevation={0}>
@@ -261,23 +247,18 @@ const TenantDetails: React.FC = () => {
                 Contract & Payment
               </Text>
             </View>
-
             <View style={styles.contractInfo}>
               <InfoRow
                 label="Contract Period"
                 value={`${tenant.contractPeriod.start} - ${tenant.contractPeriod.end}`}
               />
-
               <Divider style={styles.divider} />
-
               <InfoRow
                 label="Monthly Rent"
                 value={formatCurrency(tenant.rentAmount)}
               />
-
               <Divider style={styles.divider} />
-
-              <View style={styles.paymentGrid}>
+              {/* <View style={styles.paymentGrid}>
                 <PaymentCard
                   title="Last Payment"
                   amount={formatCurrency(tenant.lastPaidRent.amount)}
@@ -286,7 +267,6 @@ const TenantDetails: React.FC = () => {
                   getStatusColor={getStatusBgColor}
                   getStatusBgColor={getStatusBgColor}
                 />
-
                 <PaymentCard
                   title="Next Due"
                   amount={formatCurrency(tenant.nextDueRent.amount)}
@@ -295,7 +275,7 @@ const TenantDetails: React.FC = () => {
                   getStatusColor={getStatusColor}
                   getStatusBgColor={getStatusBgColor}
                 />
-              </View>
+              </View> */}
             </View>
           </Card.Content>
         </Card>
@@ -313,7 +293,6 @@ const TenantDetails: React.FC = () => {
           >
             Record Payment
           </Button>
-
           <Button
             mode="outlined"
             style={styles.secondaryButton}
@@ -335,7 +314,7 @@ const TenantDetails: React.FC = () => {
   );
 };
 
-// Helper Components
+// --- Helper Components ---
 const ContactItem: React.FC<ContactItemProps> = ({
   iconName,
   iconFamily,
