@@ -4,6 +4,7 @@ import {
   EvilIcons,
   FontAwesome,
   FontAwesome6,
+  Ionicons
 } from "@expo/vector-icons";
 import { router, Tabs } from "expo-router";
 import { TouchableOpacity } from "react-native";
@@ -67,6 +68,24 @@ const TabLayout = () => {
               <AntDesign name="plus" size={24} color="black" />
             </TouchableOpacity>
           ),
+        }}
+      />
+      <Tabs.Screen
+        name="maintenance"
+        options={{
+          title: "Maintenance",
+          tabBarIcon: ({ color }) => (
+            <Ionicons name="settings" size={24} color={color} />
+          ),
+          // IF REQUIRED ADD LATER
+          // headerRight: () => (
+          //   <TouchableOpacity
+          //     style={{ marginRight: scale(20) }}
+          //     onPress={handleAddMaintenance}
+          //   >
+          //     <AntDesign name="plus" size={24} color="black" />
+          //   </TouchableOpacity>
+          // ),
         }}
       />
       <Tabs.Screen

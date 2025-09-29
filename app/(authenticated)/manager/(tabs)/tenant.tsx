@@ -104,9 +104,10 @@ const Tenant = () => {
   };
 
   const handleViewDetails = (tenantId: string) => {
-    console.log("View details:", tenantId);
-    // TODO: Navigate to tenant details screen
-    // Example: navigation.navigate('TenantDetails', { tenantId });
+    router.push({
+      pathname: "/(authenticated)/manager/tenant/[tenantId]",
+      params: { tenantId: tenantId },
+    });
   };
 
   if (isloading) {
@@ -131,9 +132,9 @@ const Tenant = () => {
           />
         }
       >
-        {tenants.map((tenant) => (
+        {tenants.map((tenant, index) => (
           <TenantCard
-            key={tenant.tenantId}
+            key={index}
             tenantId={tenant.tenantId}
             image={tenant.image}
             tenantName={tenant.tenantName}

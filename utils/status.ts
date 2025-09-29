@@ -33,3 +33,16 @@ export const getStatusIcon = (status: STATUS) => {
             return "information-circle";
     }
 };
+
+export const getPriorityColor = (priority: string) => {
+    switch (priority) {
+        case "HIGH":
+            return "#FF0000";
+        case "MEDIUM":
+            return "#FFC107";
+        case "LOW":
+            return "#008000";
+        default:
+            return "#666666";
+    }
+};

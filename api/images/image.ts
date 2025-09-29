@@ -18,6 +18,7 @@ export const uploadImage = async (data: FormData): Promise<UploadImageResponse> 
         });
         return res.data;
     } catch (error) {
+        console.log(JSON.stringify(error));
         if (isAxiosError(error) && error.response?.status === 401) {
             await handleAuthenticationFailure();
         }

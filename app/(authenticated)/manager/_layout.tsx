@@ -1,6 +1,5 @@
 import { theme } from "@/styles/theme";
 import { Stack } from "expo-router";
-import { StyleSheet } from "react-native";
 const ManagerLayout = () => {
   return (
     <Stack
@@ -51,8 +50,20 @@ const ManagerLayout = () => {
           headerTitle: "Privacy Policy",
         }}
       />
+      <Stack.Screen
+        name="tenant/[tenantId]"
+        options={{
+          headerTitle: "Tenant Details",
+        }}
+      />
+      <Stack.Screen
+        name="maintenance/[maintenanceId]"
+        options={{
+          headerTitle: "Maintenance Detail",
+          headerTitleStyle: { color: theme.colors.primary },
+        }}
+      />
     </Stack>
   );
 };
 export default ManagerLayout;
-const styles = StyleSheet.create({});

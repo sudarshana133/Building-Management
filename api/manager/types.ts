@@ -1,3 +1,4 @@
+import { STATUS } from "@/types/shared/maintenance";
 import { BaseResponse, UnitData } from "../types";
 
 export interface AddPropertyResponse {
@@ -133,4 +134,133 @@ export interface TenantDetail {
     tenantName: string;
     tenantPhone: string;
     unitName: string;
+}
+
+export interface GetAllMaitenanceRequestsResponse extends BaseResponse {
+    data: MaintenanceRequest[];
+}
+
+export interface MaintenanceRequest {
+    createdAt: string;
+    description: string;
+    id: string;
+    managerInitiated: boolean;
+    photos: string[] | null;
+    priority: string;
+    resolvedAt: string | null;
+    scheduledAt: string | null;
+    status: STATUS;
+    submittedAt: string | null;
+    title: string;
+    updatedAt: string;
+    updates: string | null;
+}
+
+export interface GetMaintenaceDetailResponse extends BaseResponse {
+    data: {
+        apartmentId: string;
+        apartmentUnitNumber: string;
+        apartmentUnitType: string;
+        assignedToEmail: string | null;
+        assignedToId: string | null;
+        assignedToName: string | null;
+        createdAt: string;
+        description: string;
+        id: string;
+        managerInitiated: boolean;
+        landlordEmail: string;
+        landlordId: string;
+        landlordName: string;
+        landlordPhone: string;
+        photos: {
+            id: string;
+            photoData: string;
+            fileName: string | null;
+            contentType: string | null;
+            description: string | null;
+        }[] | null;
+        priority: string;
+        progressHistory: any[];
+        requesterEmail: string;
+        requesterId: string;
+        requesterName: string;
+        resolvedAt: string | null;
+        scheduledAt: string | null;
+        serviceCategoryId: string;
+        serviceCategoryName: string;
+        status: STATUS;
+        submittedAt: string | null;
+        tenantEmail: string;
+        tenantId: string;
+        tenantName: string;
+        title: string | null;
+        updatedAt: string;
+    };
+}
+
+export interface GetMaintenanceProgressResponse extends BaseResponse {
+    data: MaintenanceProgress[];
+}
+
+export interface MaintenanceProgress {
+    currentStatus: STATUS;
+    id: string;
+    maintenanceRequestId: string;
+    message: string;
+    notes: string | null;
+    timestamp: string;
+    updateType: string;
+    updatedByEmail: string;
+    updatedById: string;
+    updatedByName: string;
+    updatedByRole: string;
+}
+
+export interface GetTenantResponse extends BaseResponse {
+    data: {
+        tenantId: string;
+        tenantName: string;
+        firstName: string;
+        lastName: string;
+        email: string;
+        phone: string;
+        accountStatus: string;
+        createdAt: string;
+        properties: TenantPropertyLease[];
+        totalActiveLeases: number;
+        totalProperties: number;
+        totalMonthlyRent: number;
+    }
+}
+
+export interface TenantPropertyLease {
+    connectionId: string;
+    propertyId: string;
+    propertyName: string;
+    propertyType: string;
+    propertyAddress: string;
+    apartmentId: string;
+    unitNumber: string;
+    floor: number;
+    bedrooms: number;
+    bathrooms: number;
+    squareFootage: number;
+    occupancyStatus: string;
+    furnished: string;
+    leaseStartDate: string;
+    leaseEndDate: string;
+    leaseDuration: string;
+    monthlyRent: number;
+    securityDeposit: number;
+    maintenanceCharges: number;
+    paymentFrequency: string;
+    notes: string | null;
+    isActive: boolean;
+    managerId: string;
+    managerName: string;
+    managerEmail: string;
+    managerPhone: string;
+    hasMaintenanceRequests: boolean;
+    hasDocuments: boolean;
+    utilityMeterNumbers: string;
 }
