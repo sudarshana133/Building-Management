@@ -270,6 +270,7 @@ const AddMaintenance = () => {
       {/* Submit Button */}
       <Button
         mode="contained"
+        contentStyle={styles.submitButtonContentStyle}
         style={styles.submitButton}
         labelStyle={styles.submitButtonText}
         onPress={handleSubmit}
@@ -404,11 +405,13 @@ const styles = StyleSheet.create({
     borderColor: "#D0D5DD",
   },
   submitButton: {
-    marginTop: verticalScale(8),
     borderRadius: moderateScale(8),
-    paddingVertical: verticalScale(8),
     elevation: 0,
+    marginTop: verticalScale(8),
     shadowOpacity: 0,
+  },
+  submitButtonContentStyle: {
+    paddingVertical: verticalScale(8),
   },
   subTitle: {
     fontSize: moderateScale(14),

@@ -132,9 +132,9 @@ const Tenant = () => {
           />
         }
       >
-        {tenants.map((tenant) => (
+        {tenants.map((tenant, index) => (
           <TenantCard
-            key={tenant.tenantId}
+            key={index}
             tenantId={tenant.tenantId}
             image={tenant.image}
             tenantName={tenant.tenantName}

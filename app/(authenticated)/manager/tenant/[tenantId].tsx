@@ -2,8 +2,8 @@ import { getTenant } from "@/api/manager/tenant";
 import TenantDetailsSkeleton from "@/components/authenticated/tenant/TenantDetailsSkeleton";
 import { theme } from "@/styles/theme";
 import { formatCurrency } from "@/utils/tenant-detail";
+import { MaterialCommunityIcons } from "@expo/vector-icons";
 import Ionicons from "@expo/vector-icons/Ionicons";
-import MaterialCommunityIcons from "@expo/vector-icons/MaterialCommunityIcons";
 import MaterialIcons from "@expo/vector-icons/MaterialIcons";
 import { useLocalSearchParams } from "expo-router";
 import React, { useEffect, useState } from "react";
@@ -31,6 +31,11 @@ interface TenantUnit {
   type: string;
   number: string;
   size: string;
+  propertyName: string;
+  propertyAddress: string;
+  leaseStartDate: string;
+  leaseEndDate: string;
+  monthlyRent: number;
 }
 
 interface ContractPeriod {
@@ -65,6 +70,12 @@ interface TenantData {
   totalUnits: number;
 }
 
+interface PropertyInfo {
+  propertyName: string;
+  propertyAddress: string;
+  units: TenantUnit[];
+}
+
 interface ContactItemProps {
   iconName:
     | keyof typeof MaterialIcons.glyphMap
@@ -92,6 +103,7 @@ interface PaymentCardProps {
 const TenantDetails: React.FC = () => {
   const { tenantId } = useLocalSearchParams<{ tenantId: string }>();
   const [tenant, setTenant] = useState<TenantData | null>(null);
+  const [properties, setProperties] = useState<PropertyInfo[]>([]);
   const [isLoading, setIsLoading] = useState<boolean>(false);
 
   useEffect(() => {
@@ -100,33 +112,55 @@ const TenantDetails: React.FC = () => {
         setIsLoading(true);
         const response = await getTenant(tenantId);
         const tenantDetails = response.data;
-        const units = tenantDetails.properties.map((p: any, idx: number) => ({
-          id: p.apartmentId || p.propertyId || String(idx),
-          type: `${p.bedrooms}BHK`,
-          number: p.unitNumber,
-          size: `${p.squareFootage} sq ft`,
-        }));
+
+        // Group by property
+        const grouped: { [name: string]: PropertyInfo } = {};
+        tenantDetails.properties.forEach((p: any, idx: number) => {
+          if (!grouped[p.propertyName]) {
+            grouped[p.propertyName] = {
+              propertyName: p.propertyName,
+              propertyAddress: p.propertyAddress,
+              units: [],
+            };
+          }
+          grouped[p.propertyName].units.push({
+            id: p.apartmentId || p.propertyId || String(idx),
+            type: `${p.bedrooms}BHK`,
+            number: p.unitNumber,
+            size: `${p.squareFootage} sq ft`,
+            propertyName: p.propertyName,
+            propertyAddress: p.propertyAddress,
+            leaseStartDate: p.leaseStartDate,
+            leaseEndDate: p.leaseEndDate,
+            monthlyRent: p.monthlyRent,
+          });
+        });
 
         setTenant({
           id: tenantDetails.tenantId,
           name: `${tenantDetails.firstName} ${tenantDetails.lastName}`,
           email: tenantDetails.email,
           contactNumber: tenantDetails.phone,
-          address: tenantDetails.properties[0]?.propertyAddress || "",
-          propertyName: tenantDetails.properties[0]?.propertyName || "",
-          profilePicture: null, // Not present in API
-          contractPeriod: {
-            start: tenantDetails.properties[0]?.leaseStartDate || "",
-            end: tenantDetails.properties[0]?.leaseEndDate || "",
-          },
-          rentAmount: tenantDetails.properties[0]?.monthlyRent || 0,
-          units,
-          totalUnits: units.length,
-          // lastPaidRent, nextDueRent: Not present in API, so NOT included
+          address: "",
+          propertyName: "",
+          profilePicture: null,
+          contractPeriod: { start: "", end: "" },
+          rentAmount: tenantDetails.totalMonthlyRent,
+          units: tenantDetails.properties.map((p: any, idx: number) => ({
+            id: p.apartmentId || p.propertyId || String(idx),
+            type: `${p.bedrooms}BHK`,
+            number: p.unitNumber,
+            size: `${p.squareFootage} sq ft`,
+            propertyName: p.propertyName,
+            propertyAddress: p.propertyAddress,
+            leaseStartDate: p.leaseStartDate,
+            leaseEndDate: p.leaseEndDate,
+            monthlyRent: p.monthlyRent,
+          })),
+          totalUnits: tenantDetails.properties.length,
         });
-      } catch (error) {
-        console.log(error);
-        setTenant(null);
+
+        setProperties(Object.values(grouped));
       } finally {
         setIsLoading(false);
       }
@@ -181,58 +215,101 @@ const TenantDetails: React.FC = () => {
                 iconFamily="Ionicons"
                 text={tenant.contactNumber}
               />
-              <ContactItem
-                iconName="location-on"
-                iconFamily="MaterialIcons"
-                text={tenant.address}
-              />
+              {tenant.address !== "" && (
+                <ContactItem
+                  iconName="location-on"
+                  iconFamily="MaterialIcons"
+                  text={tenant.address}
+                />
+              )}
             </View>
           </Card.Content>
         </Card>
 
         {/* Property Information */}
-        <Card style={styles.sectionCard} mode="contained">
-          <Card.Content style={styles.cardContent}>
-            <View style={styles.sectionHeader}>
-              <MaterialCommunityIcons
-                name="office-building"
-                size={scale(22)}
-                color={theme.colors.primary}
-              />
-              <Text variant="titleMedium" style={styles.sectionTitle}>
-                Property Information
-              </Text>
-            </View>
-            <View style={styles.propertyInfo}>
-              <InfoRow label="Property Name" value={tenant.propertyName} />
-              <Divider style={styles.divider} />
-              <Text variant="bodyMedium" style={styles.unitsLabel}>
-                Units ({tenant.totalUnits})
-              </Text>
-              <View style={styles.unitsContainer}>
-                {tenant.units.map((unit) => (
-                  <Surface key={unit.id} style={styles.unitCard} elevation={0}>
-                    <View style={styles.unitInfo}>
+        <Text variant="titleMedium" style={styles.unitsLabel}>
+          Properties & Units
+        </Text>
+        <View style={styles.propertyGroupContainer}>
+          {properties.map((property, propertyIdx) => (
+            <View key={property.propertyName} style={styles.propertyCard}>
+              {/* Property Header */}
+              <View style={styles.propertyHeader}>
+                <View style={styles.propertyIconBox}>
+                  <MaterialCommunityIcons
+                    name="home-city"
+                    size={scale(22)}
+                    color={theme.colors.primary}
+                  />
+                </View>
+                <View>
+                  <Text variant="titleMedium" style={styles.propertyName}>
+                    {property.propertyName}
+                  </Text>
+                  <Text variant="bodySmall" style={styles.propertyAddress}>
+                    {property.propertyAddress}
+                  </Text>
+                </View>
+              </View>
+              {/* Units */}
+              <View style={styles.unitsList}>
+                {property.units.map((unit, unitIdx) => (
+                  <Surface
+                    key={unit.id}
+                    style={[
+                      styles.unitCard,
+                      {
+                        borderLeftColor: theme.colors.primary,
+                        borderLeftWidth: 3,
+                        marginTop:
+                          unitIdx === 0 ? verticalScale(8) : verticalScale(16),
+                      },
+                    ]}
+                    elevation={1}
+                  >
+                    <View style={styles.unitHeaderRow}>
+                      <Chip
+                        style={styles.unitTypeChip}
+                        textStyle={styles.unitTypeText}
+                        mode="outlined"
+                      >
+                        {unit.type}
+                      </Chip>
                       <Text variant="bodyLarge" style={styles.unitNumber}>
                         {unit.number}
                       </Text>
-                      <Text variant="bodySmall" style={styles.unitSize}>
-                        {unit.size}
+                    </View>
+                    <Text variant="bodySmall" style={styles.unitSize}>
+                      {unit.size}
+                    </Text>
+                    <View style={styles.unitInfoRow}>
+                      <MaterialIcons
+                        name="calendar-today"
+                        size={scale(16)}
+                        color={theme.colors.secondaryTextColor}
+                        style={{ marginRight: scale(6) }}
+                      />
+                      <Text variant="bodySmall" style={styles.unitLeasePeriod}>
+                        {unit.leaseStartDate} - {unit.leaseEndDate}
                       </Text>
                     </View>
-                    <Chip
-                      mode="outlined"
-                      style={styles.unitChip}
-                      textStyle={styles.chipText}
-                    >
-                      {unit.type}
-                    </Chip>
+                    <View style={styles.unitInfoRow}>
+                      <MaterialIcons
+                        name="attach-money"
+                        size={scale(16)}
+                        color={theme.colors.secondaryTextColor}
+                        style={{ marginRight: scale(6) }}
+                      />
+                      <Text variant="bodySmall" style={styles.unitRent}>
+                        {formatCurrency(unit.monthlyRent)}
+                      </Text>
+                    </View>
                   </Surface>
                 ))}
               </View>
             </View>
-          </Card.Content>
-        </Card>
+          ))}
+        </View>
 
         {/* Contract & Payment Information */}
         <Card style={styles.sectionCard} mode="contained">
@@ -250,7 +327,11 @@ const TenantDetails: React.FC = () => {
             <View style={styles.contractInfo}>
               <InfoRow
                 label="Contract Period"
-                value={`${tenant.contractPeriod.start} - ${tenant.contractPeriod.end}`}
+                value={
+                  tenant.totalUnits === 1
+                    ? `${tenant.contractPeriod.start} - ${tenant.contractPeriod.end}`
+                    : "See units for details"
+                }
               />
               <Divider style={styles.divider} />
               <InfoRow
@@ -530,33 +611,17 @@ const styles = ScaledSheet.create({
     marginVertical: verticalScale(4),
   } as ViewStyle,
   unitsLabel: {
-    color: theme.colors.secondaryTextColor,
+    color: theme.colors.primaryTextColor,
     fontWeight: "500",
     marginBottom: verticalScale(8),
+    marginRight: scale(4),
   } as TextStyle,
   unitsContainer: {
     gap: verticalScale(12),
   } as ViewStyle,
-  unitCard: {
-    backgroundColor: theme.colors.secondaryBackground,
-    borderRadius: scale(12),
-    padding: scale(16),
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
-  } as ViewStyle,
   unitInfo: {
     flex: 1,
   } as ViewStyle,
-  unitNumber: {
-    color: theme.colors.primaryTextColor,
-    fontWeight: "600",
-    marginBottom: verticalScale(4),
-  } as TextStyle,
-  unitSize: {
-    color: theme.colors.secondaryTextColor,
-    fontWeight: "500",
-  } as TextStyle,
   unitChip: {
     backgroundColor: `${theme.colors.primary}15`,
     borderColor: theme.colors.primary,
@@ -629,6 +694,134 @@ const styles = ScaledSheet.create({
     fontWeight: "600",
     fontSize: moderateScale(16),
   } as TextStyle,
+  propertyGroupContainer: {
+    gap: verticalScale(20),
+    marginTop: verticalScale(8),
+  },
+  propertyCard: {
+    backgroundColor: "#EEF2F7", // Lighter for contrast to surface
+    borderRadius: scale(18),
+    padding: scale(18),
+    shadowColor: "#133c53",
+    shadowOffset: { width: 0, height: 4 },
+    shadowRadius: scale(12),
+    shadowOpacity: 0.13,
+    marginBottom: verticalScale(18),
+    borderWidth: 1,
+    borderColor: "#E4E9F2",
+  },
+
+  propertyHeader: {
+    flexDirection: "row",
+    alignItems: "center",
+    marginBottom: verticalScale(12),
+    gap: scale(12),
+  },
+
+  propertyIconBox: {
+    width: scale(38),
+    height: scale(38),
+    borderRadius: scale(19),
+    backgroundColor: theme.colors.primary + "15",
+    justifyContent: "center",
+    alignItems: "center",
+    marginRight: scale(10),
+    shadowColor: theme.colors.primary,
+    shadowOffset: { width: 1, height: 2 },
+    shadowRadius: 4,
+    shadowOpacity: 0.14,
+  },
+
+  propertyName: {
+    color: theme.colors.primaryTextColor,
+    fontWeight: "700",
+    fontSize: moderateScale(18),
+    marginBottom: verticalScale(2),
+  },
+
+  propertyAddress: {
+    color: theme.colors.secondaryTextColor,
+    fontWeight: "400",
+    fontSize: moderateScale(14),
+    marginBottom: verticalScale(4),
+  },
+
+  unitsList: {
+    gap: verticalScale(13),
+  },
+
+  unitCard: {
+    backgroundColor: "#FAFBFF", // More contrast to property card
+    borderRadius: scale(14),
+    padding: scale(14),
+    marginBottom: verticalScale(10),
+    borderLeftWidth: 4,
+    borderLeftColor: theme.colors.primary,
+    shadowOpacity: 0.11,
+    shadowRadius: 8,
+    shadowOffset: { width: 0, height: 1 },
+    shadowColor: "#669bcc",
+  },
+
+  unitHeaderRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: scale(10),
+    marginBottom: verticalScale(5),
+    justifyContent: "space-between",
+  },
+
+  unitTypeChip: {
+    backgroundColor: theme.colors.primary + "20",
+    borderColor: theme.colors.primary,
+    marginRight: scale(10),
+    height: verticalScale(30),
+    paddingHorizontal: scale(8),
+    elevation: 0,
+  },
+
+  unitTypeText: {
+    fontWeight: "700",
+    fontSize: moderateScale(13),
+    color: theme.colors.primary,
+  },
+
+  unitNumber: {
+    color: theme.colors.primaryTextColor,
+    fontWeight: "700",
+    fontSize: moderateScale(16),
+  },
+
+  unitSize: {
+    color: theme.colors.secondaryTextColor,
+    fontWeight: "500",
+    fontSize: moderateScale(14),
+    marginBottom: verticalScale(3),
+  },
+
+  unitInfoRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    marginTop: verticalScale(4),
+    backgroundColor: "#F3F6FB",
+    borderRadius: scale(8),
+    paddingVertical: verticalScale(4),
+    paddingHorizontal: scale(8),
+    marginBottom: verticalScale(2),
+  },
+
+  unitLeasePeriod: {
+    color: "#2F4766",
+    fontWeight: "600",
+    fontSize: moderateScale(13),
+  },
+
+  unitRent: {
+    color: theme.colors.primary,
+    fontWeight: "700",
+    fontSize: moderateScale(13),
+    marginLeft: scale(4),
+  },
 });
 
 export default TenantDetails;
