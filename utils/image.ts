@@ -1,6 +1,7 @@
 import { readImage } from "@/api/images/image";
 import { FileType } from "@/types/shared/image";
 import * as ImagePicker from "expo-image-picker";
+import { Platform } from "react-native";
 
 export const getMimeType = (uri: string): string => {
     const extension = uri.split(".").pop()?.toLowerCase() || "jpg";
@@ -19,18 +20,23 @@ export const getMimeType = (uri: string): string => {
     }
 };
 
-export const getFormData = (pickedImage: ImagePicker.ImagePickerAsset, fileType: FileType): FormData => {
+export const getFormData = (
+    pickedImage: ImagePicker.ImagePickerAsset,
+    fileType: FileType
+): FormData => {
     const formData = new FormData();
 
-    const uriParts = pickedImage.uri.split(".");
-    const fileExtension = uriParts[uriParts.length - 1] || "jpg";
-    const fileName =
-        pickedImage.fileName || `image_${Date.now()}.${fileExtension}`;
+    const uriParts = pickedImage.uri.split("/");
+    const fileName = pickedImage.fileName || uriParts[uriParts.length - 1] || `image_${Date.now()}.jpg`;
+    const mimeType = getMimeType(fileName);
 
-    const mimeType = getMimeType(pickedImage.uri);
+    const cleanedUri =
+        Platform.OS === "ios"
+            ? pickedImage.uri.replace("file://", "")
+            : pickedImage.uri;
 
     formData.append("file", {
-        uri: pickedImage.uri,
+        uri: cleanedUri,
         type: mimeType,
         name: fileName,
     } as any);
@@ -44,7 +50,7 @@ export const getFormData = (pickedImage: ImagePicker.ImagePickerAsset, fileType:
         })
     );
     return formData;
-}
+};
 
 export const getImageSourceFromS3 = async (
     fileUrl: string,
