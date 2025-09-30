@@ -1,3 +1,4 @@
+import { MaintenancePhoto } from "@/api/types";
 import { STATUS } from "@/types/shared/maintenance";
 import { dateFormatFromString } from "@/utils/date-format";
 import { getStatusColor } from "@/utils/status";
@@ -13,10 +14,10 @@ interface MaintenanceCardProps {
   status: STATUS;
   category: string;
   description: string;
-  images: string[] | number[];
+  images: MaintenancePhoto[] | null;
   submittedDate: string;
   managerUpdate?: string;
-  onPress: (id:string) => void;
+  onPress: (id: string) => void;
 }
 
 const MaintenanceCard: React.FC<MaintenanceCardProps> = ({
@@ -39,9 +40,7 @@ const MaintenanceCard: React.FC<MaintenanceCardProps> = ({
     CANCELLED: "Cancelled",
   };
   return (
-    <Pressable
-      onPress={()=>onPress(id)}
-    >
+    <Pressable onPress={() => onPress(id)}>
       <Card style={styles.card} mode="elevated">
         <Card.Content>
           {/* Header Section */}
@@ -78,7 +77,14 @@ const MaintenanceCard: React.FC<MaintenanceCardProps> = ({
 
           {/* Images Section */}
           {images && images.length > 0 && (
-            <ImageCarousel images={images} height={100} />
+            <View style={{ marginBottom: verticalScale(16) }}>
+              <ImageCarousel
+                images={images.map((img) =>
+                  typeof img === "number" ? img : img.photoData
+                )}
+                height={100}
+              />
+            </View>
           )}
 
           {/* Submitted Date */}
@@ -148,7 +154,6 @@ const styles = StyleSheet.create({
   },
   description: {
     color: "#333",
-    marginBottom: verticalScale(16),
     lineHeight: verticalScale(20),
     fontSize: moderateScale(14),
   },

@@ -27,3 +27,10 @@ export interface UnitData {
     updatedAt: string;
     utilityMeterNumbers: string;
 }
+export interface MaintenancePhoto {
+    id: string;
+    photoData: string;
+    fileName: string | null;
+    contentType: string | null;
+    description: string | null;
+}

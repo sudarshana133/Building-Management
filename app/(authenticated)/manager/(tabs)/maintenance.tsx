@@ -1,7 +1,5 @@
 import { getAllMaintenanceRequests } from "@/api/manager/maintenance";
-// import {
-//     getMaintenanceDashboardSummary
-// } from "@/api/tenant/maintenance";
+import { MaintenancePhoto } from "@/api/types";
 import MaintenanceCard from "@/components/authenticated/tenant/MaintenanceCard";
 import EmptyStateScreen from "@/components/ui/EmptyStateScreen";
 import Skeleton from "@/components/ui/Skeleton";
@@ -21,7 +19,7 @@ interface MaintenanceRequest {
   status: STATUS;
   category: string;
   description: string;
-  images: string[];
+  images: MaintenancePhoto[] | null;
   submittedDate: string;
   managerUpdate?: string;
 }

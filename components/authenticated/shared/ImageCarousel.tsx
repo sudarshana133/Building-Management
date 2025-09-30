@@ -10,7 +10,7 @@ interface ImageCarouselProps {
 }
 
 const ImageCarousel: React.FC<ImageCarouselProps> = ({ images, height }) => {
-  const imageWidth = (screenWidth - scale(64)) / 2; // Account for card padding + spacing
+  const imageWidth = (screenWidth - scale(64)) / 2;
 
   return (
     <ScrollView

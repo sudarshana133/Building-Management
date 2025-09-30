@@ -1,4 +1,3 @@
-import { getImageSourceFromS3 } from "@/utils/image";
 import React, { useEffect, useState } from "react";
 import {
   ActivityIndicator,
@@ -44,13 +43,14 @@ const AsyncImage: React.FC<AsyncImageProps> = ({ image, style, ...props }) => {
         setImageSource({ uri: image.uri });
       } else {
         // Remote S3 URL - fetch/convert
-        getImageSourceFromS3(image.uri)
-          .then((src) => {
-            if (isMounted) setImageSource(src);
-          })
-          .catch(() => {
-            if (isMounted) setImageSource(null);
-          });
+        setImageSource({uri: image.uri})
+        // getImageSourceFromS3(image.uri)
+        //   .then((src) => {
+        //     if (isMounted) setImageSource(src);
+        //   })
+        //   .catch(() => {
+        //     if (isMounted) setImageSource(null);
+        //   });
       }
     } else {
       setImageSource(null);

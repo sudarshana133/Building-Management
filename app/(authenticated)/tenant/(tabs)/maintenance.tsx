@@ -2,6 +2,7 @@ import {
   getMaintenanceDashboardSummary,
   getMaintenanceRequests,
 } from "@/api/tenant/maintenance";
+import { MaintenancePhoto } from "@/api/tenant/types";
 import MaintenanceCard from "@/components/authenticated/tenant/MaintenanceCard";
 import EmptyStateScreen from "@/components/ui/EmptyStateScreen";
 import Skeleton from "@/components/ui/Skeleton";
@@ -20,7 +21,7 @@ interface MaintenanceRequest {
   status: STATUS;
   category: string;
   description: string;
-  images: string[];
+  images: MaintenancePhoto[] | null;
   submittedDate: string;
   managerUpdate?: string;
 }
@@ -102,7 +103,7 @@ const Maintenance = () => {
             status: item.status,
             category: item.serviceCategoryName,
             description: item.description,
-            images: [],
+            images: item.photos,
             submittedDate: item.createdAt,
             managerUpdate: undefined,
           }))
