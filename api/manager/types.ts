@@ -1,5 +1,5 @@
 import { STATUS } from "@/types/shared/maintenance";
-import { BaseResponse, UnitData } from "../types";
+import { BaseResponse, MaintenancePhoto, UnitData } from "../types";
 
 export interface AddPropertyResponse {
     data: {
@@ -145,7 +145,7 @@ export interface MaintenanceRequest {
     description: string;
     id: string;
     managerInitiated: boolean;
-    photos: string[] | null;
+    photos: MaintenancePhoto[] | null;
     priority: string;
     resolvedAt: string | null;
     scheduledAt: string | null;

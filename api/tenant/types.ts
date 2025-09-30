@@ -1,5 +1,5 @@
 import { STATUS } from "@/types/shared/maintenance";
-import { BaseResponse, UnitData } from "../types";
+import { BaseResponse, MaintenancePhoto, UnitData } from "../types";
 
 export interface GetServiceCategoriesResponse {
     data: ServiceCategory[];
@@ -115,6 +115,7 @@ export interface MaintenanceRequest {
     tenantEmail: string;
     title: string | null;
     updatedAt: string;
+    photos: MaintenancePhoto[] | null;
 }
 
 export enum Priority {
@@ -148,13 +149,7 @@ export interface GetMaintenaceDetailResponse extends BaseResponse {
         landlordId: string;
         landlordName: string;
         landlordPhone: string;
-        photos: {
-            id: string;
-            photoData: string;
-            fileName: string | null;
-            contentType: string | null;
-            description: string | null;
-        }[] | null;
+        photos: MaintenancePhoto[] | null;
         priority: string;
         progressHistory: any[];
         requesterEmail: string;
