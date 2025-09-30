@@ -264,7 +264,7 @@ const AddMaintenance = () => {
         <ImageUploader
           photoUrls={photoUrls}
           setPhotoUrls={setPhotoUrls}
-          fileType="MAINTENANCE_IMAGE"
+          fileType="MAINTENANCE"
         />
       </View>
       {/* Submit Button */}

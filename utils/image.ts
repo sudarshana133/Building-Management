@@ -40,7 +40,7 @@ export const getFormData = (pickedImage: ImagePicker.ImagePickerAsset, fileType:
         JSON.stringify({
             fileType: fileType,
             description:
-                fileType === "MAINTENANCE_IMAGE" ? "Maintenance Image" : "Image",
+                fileType === "MAINTENANCE" ? "Maintenance Image" : "Image",
         })
     );
     return formData;

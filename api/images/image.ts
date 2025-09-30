@@ -66,7 +66,7 @@ export const readImage = async (file_url: string): Promise<string> => {
                 responseType: "arraybuffer",
             }
         );
-
+        console.log(res.data)
         // Convert binary to base64 string
         return arrayBufferToBase64(res.data);
     } catch (error) {

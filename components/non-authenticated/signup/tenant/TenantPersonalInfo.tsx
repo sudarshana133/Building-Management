@@ -221,7 +221,7 @@ const TenantPersonalInfo = ({
           uri: selectedImage,
           fileName: "profile.jpg",
         } as ImagePicker.ImagePickerAsset;
-        const formData = getFormData(pickedImage, "PROFILE_IMAGE"); // Use your enum/type
+        const formData = getFormData(pickedImage, "PROFILE"); // Use your enum/type
         const imageResponse = await uploadImage(formData);
         s3Url = imageResponse.data.fileUrl;
         setImageUploadLoading(false);
