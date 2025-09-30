@@ -106,7 +106,7 @@ const ManagerPersonalInfo = ({
           uri: selectedImage,
           fileName: "profile.jpg",
         } as ImagePicker.ImagePickerAsset;
-        const formData = getFormData(pickedImage, "PROFILE_IMAGE");
+        const formData = getFormData(pickedImage, "PROFILE");
         const imageResponse = await uploadImage(formData);
         s3Url = imageResponse.data.fileUrl;
         setImageUploadLoading(false);
