@@ -58,3 +58,26 @@ export const addTenantFields = [
     type: FieldType.Number,
   },
 ];
+
+export const editTenantFields = [
+  {
+    name: "leaseStartDate",
+    label: "Lease Start Date",
+    type: FieldType.Date,
+  },
+  {
+    name: "leaseEndDate",
+    label: "Lease End Date",
+    type: FieldType.Date,
+  },
+  {
+    name: "rentAmount",
+    label: "Rent Amount",
+    type: FieldType.Number,
+  },
+  {
+    name: "securityDeposit",
+    label: "Security Deposit",
+    type: FieldType.Number,
+  },
+];

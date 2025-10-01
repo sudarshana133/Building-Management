@@ -1,12 +1,13 @@
 import { getTenant } from "@/api/manager/tenant";
 import TenantDetailsSkeleton from "@/components/authenticated/tenant/TenantDetailsSkeleton";
 import { theme } from "@/styles/theme";
+import { dateFormatFromString } from "@/utils/date-format";
 import { formatCurrency } from "@/utils/tenant-detail";
 import { MaterialCommunityIcons } from "@expo/vector-icons";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import MaterialIcons from "@expo/vector-icons/MaterialIcons";
-import { useLocalSearchParams } from "expo-router";
-import React, { useEffect, useState } from "react";
+import { router, useFocusEffect, useLocalSearchParams } from "expo-router";
+import React, { useCallback, useState } from "react";
 import { ScrollView, TextStyle, View, ViewStyle } from "react-native";
 import {
   Avatar,
@@ -36,6 +37,7 @@ interface TenantUnit {
   leaseStartDate: string;
   leaseEndDate: string;
   monthlyRent: number;
+  connectionId: string;
 }
 
 interface ContractPeriod {
@@ -106,66 +108,82 @@ const TenantDetails: React.FC = () => {
   const [properties, setProperties] = useState<PropertyInfo[]>([]);
   const [isLoading, setIsLoading] = useState<boolean>(false);
 
-  useEffect(() => {
-    (async () => {
-      try {
-        setIsLoading(true);
-        const response = await getTenant(tenantId);
-        const tenantDetails = response.data;
+  useFocusEffect(
+    useCallback(() => {
+      let isActive = true;
 
-        // Group by property
-        const grouped: { [name: string]: PropertyInfo } = {};
-        tenantDetails.properties.forEach((p: any, idx: number) => {
-          if (!grouped[p.propertyName]) {
-            grouped[p.propertyName] = {
+      const fetchTenantDetails = async () => {
+        try {
+          setIsLoading(true);
+          const response = await getTenant(tenantId);
+          const tenantDetails = response.data;
+
+          if (!isActive) return;
+
+          // Group by property
+          const grouped: { [name: string]: PropertyInfo } = {};
+          tenantDetails.properties.forEach((p: any, idx: number) => {
+            if (!grouped[p.propertyName]) {
+              grouped[p.propertyName] = {
+                propertyName: p.propertyName,
+                propertyAddress: p.propertyAddress,
+                units: [],
+              };
+            }
+            grouped[p.propertyName].units.push({
+              id: p.apartmentId || p.propertyId || String(idx),
+              type: `${p.bedrooms}BHK`,
+              number: p.unitNumber,
+              size: `${p.squareFootage} sq ft`,
               propertyName: p.propertyName,
               propertyAddress: p.propertyAddress,
-              units: [],
-            };
-          }
-          grouped[p.propertyName].units.push({
-            id: p.apartmentId || p.propertyId || String(idx),
-            type: `${p.bedrooms}BHK`,
-            number: p.unitNumber,
-            size: `${p.squareFootage} sq ft`,
-            propertyName: p.propertyName,
-            propertyAddress: p.propertyAddress,
-            leaseStartDate: p.leaseStartDate,
-            leaseEndDate: p.leaseEndDate,
-            monthlyRent: p.monthlyRent,
+              leaseStartDate: p.leaseStartDate,
+              leaseEndDate: p.leaseEndDate,
+              monthlyRent: p.monthlyRent,
+              connectionId: p.connectionId,
+            });
           });
-        });
 
-        setTenant({
-          id: tenantDetails.tenantId,
-          name: `${tenantDetails.firstName} ${tenantDetails.lastName}`,
-          email: tenantDetails.email,
-          contactNumber: tenantDetails.phone,
-          address: "",
-          propertyName: "",
-          profilePicture: null,
-          contractPeriod: { start: "", end: "" },
-          rentAmount: tenantDetails.totalMonthlyRent,
-          units: tenantDetails.properties.map((p: any, idx: number) => ({
-            id: p.apartmentId || p.propertyId || String(idx),
-            type: `${p.bedrooms}BHK`,
-            number: p.unitNumber,
-            size: `${p.squareFootage} sq ft`,
-            propertyName: p.propertyName,
-            propertyAddress: p.propertyAddress,
-            leaseStartDate: p.leaseStartDate,
-            leaseEndDate: p.leaseEndDate,
-            monthlyRent: p.monthlyRent,
-          })),
-          totalUnits: tenantDetails.properties.length,
-        });
+          setTenant({
+            id: tenantDetails.tenantId,
+            name: `${tenantDetails.firstName} ${tenantDetails.lastName}`,
+            email: tenantDetails.email,
+            contactNumber: tenantDetails.phone,
+            address: "",
+            propertyName: "",
+            profilePicture: null,
+            contractPeriod: { start: "", end: "" },
+            rentAmount: tenantDetails.totalMonthlyRent,
+            units: tenantDetails.properties.map((p: any, idx: number) => ({
+              id: p.apartmentId || p.propertyId || String(idx),
+              type: `${p.bedrooms}BHK`,
+              number: p.unitNumber,
+              size: `${p.squareFootage} sq ft`,
+              propertyName: p.propertyName,
+              propertyAddress: p.propertyAddress,
+              leaseStartDate: p.leaseStartDate,
+              leaseEndDate: p.leaseEndDate,
+              monthlyRent: p.monthlyRent,
+              connectionId: p.connectionId,
+            })),
+            totalUnits: tenantDetails.properties.length,
+          });
 
-        setProperties(Object.values(grouped));
-      } finally {
-        setIsLoading(false);
-      }
-    })();
-  }, [tenantId]);
+          setProperties(Object.values(grouped));
+        } finally {
+          if (isActive) {
+            setIsLoading(false);
+          }
+        }
+      };
+
+      fetchTenantDetails();
+
+      return () => {
+        isActive = false;
+      };
+    }, [tenantId])
+  );
 
   if (isLoading || !tenant) {
     return <TenantDetailsSkeleton />;
@@ -273,36 +291,49 @@ const TenantDetails: React.FC = () => {
                         textStyle={styles.unitTypeText}
                         mode="outlined"
                       >
-                        {unit.type}
+                        {unit.number}
                       </Chip>
                       <Text variant="bodyLarge" style={styles.unitNumber}>
-                        {unit.number}
+                        {unit.type}
                       </Text>
                     </View>
-                    <Text variant="bodySmall" style={styles.unitSize}>
-                      {unit.size}
-                    </Text>
                     <View style={styles.unitInfoRow}>
-                      <MaterialIcons
-                        name="calendar-today"
-                        size={scale(16)}
-                        color={theme.colors.secondaryTextColor}
-                        style={{ marginRight: scale(6) }}
-                      />
+                      <Text variant="labelMedium">Contract</Text>
                       <Text variant="bodySmall" style={styles.unitLeasePeriod}>
-                        {unit.leaseStartDate} - {unit.leaseEndDate}
+                        {dateFormatFromString(unit.leaseStartDate)} -{" "}
+                        {dateFormatFromString(unit.leaseEndDate)}
                       </Text>
                     </View>
                     <View style={styles.unitInfoRow}>
-                      <MaterialIcons
-                        name="attach-money"
-                        size={scale(16)}
-                        color={theme.colors.secondaryTextColor}
-                        style={{ marginRight: scale(6) }}
-                      />
+                      <Text variant="labelMedium">Monthly Rent</Text>
                       <Text variant="bodySmall" style={styles.unitRent}>
                         {formatCurrency(unit.monthlyRent)}
                       </Text>
+                    </View>
+                    <View style={styles.buttonsContainer}>
+                      <Button
+                        style={styles.buttonStyle}
+                        onPress={() => {
+                          router.push({
+                            pathname: "/(authenticated)/manager/[leaseId]",
+                            params: { leaseId: unit.connectionId },
+                          });
+                        }}
+                      >
+                        View Details
+                      </Button>
+                      <Button
+                        style={styles.buttonStyle}
+                        icon="pencil"
+                        onPress={() => {
+                          router.push({
+                            pathname: "/(authenticated)/manager/addTenant",
+                            params: { tenantId: unit.connectionId },
+                          });
+                        }}
+                      >
+                        Edit Details
+                      </Button>
                     </View>
                   </Surface>
                 ))}
@@ -751,7 +782,7 @@ const styles = ScaledSheet.create({
   },
 
   unitCard: {
-    backgroundColor: "#FAFBFF", // More contrast to property card
+    backgroundColor: "#FAFBFF",
     borderRadius: scale(14),
     padding: scale(14),
     marginBottom: verticalScale(10),
@@ -791,23 +822,14 @@ const styles = ScaledSheet.create({
     fontWeight: "700",
     fontSize: moderateScale(16),
   },
-
-  unitSize: {
-    color: theme.colors.secondaryTextColor,
-    fontWeight: "500",
-    fontSize: moderateScale(14),
-    marginBottom: verticalScale(3),
-  },
-
   unitInfoRow: {
     flexDirection: "row",
     alignItems: "center",
     marginTop: verticalScale(4),
-    backgroundColor: "#F3F6FB",
     borderRadius: scale(8),
     paddingVertical: verticalScale(4),
-    paddingHorizontal: scale(8),
     marginBottom: verticalScale(2),
+    justifyContent: "space-between",
   },
 
   unitLeasePeriod: {
@@ -821,6 +843,17 @@ const styles = ScaledSheet.create({
     fontWeight: "700",
     fontSize: moderateScale(13),
     marginLeft: scale(4),
+  },
+  buttonsContainer: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    marginTop: verticalScale(8),
+  },
+  buttonStyle: {
+    borderWidth: scale(1),
+    borderColor: theme.colors.primary,
+    borderRadius: scale(5),
+    width: "auto",
   },
 });
 

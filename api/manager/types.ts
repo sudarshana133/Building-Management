@@ -264,3 +264,49 @@ export interface TenantPropertyLease {
     hasDocuments: boolean;
     utilityMeterNumbers: string;
 }
+
+export interface EditTenantLeaseRequest {
+    startDate: string;
+    endDate: string;
+    monthlyRent: number;
+    securityDeposit: number;
+}
+
+export interface LeaseDataResponse extends BaseResponse {
+    data: {
+        apartmentId: string;
+        bathrooms: number;
+        bedrooms: number;
+        connectionId: string;
+        floor: number;
+        furnished: string;
+        hasDocuments: boolean;
+        hasMaintenanceRequests: boolean;
+        leaseDuration: string;
+        leaseEndDate: string;
+        leaseId: string;
+        leaseStartDate: string;
+        maintenanceCharges: number;
+        managerEmail: string;
+        managerId: string;
+        managerName: string;
+        managerPhone: string;
+        occupancyStatus: string;
+        paymentFrequency: string;
+        propertyAddress: string;
+        propertyId: string;
+        propertyImages: string | null;
+        propertyName: string;
+        propertyType: string;
+        rentAmount: number;
+        securityDeposit: number;
+        squareFootage: number;
+        tenantEmail: string;
+        tenantId: string;
+        tenantName: string;
+        tenantPhone: string;
+        unitId: string;
+        utilityMeterNumbers: string;
+    };
+
+} 

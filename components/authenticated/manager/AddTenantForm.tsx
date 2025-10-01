@@ -1,10 +1,14 @@
-import { connectTenantToProperty } from "@/api/manager/tenant";
+import { connectTenantToProperty, editTenantLease } from "@/api/manager/tenant";
 import { unoccupiedUnits } from "@/api/manager/unit";
 import { UnitData } from "@/api/types";
 import DropDown from "@/components/ui/DropDown";
-import { addTenantFields } from "@/constants/manager/AddTenantFields";
-import { AddTenantFormInfo } from "@/schemas/validation";
-import { AddTenantType } from "@/types/shared/tenant";
+import ToastHelper from "@/components/ui/Toast";
+import {
+  addTenantFields,
+  editTenantFields,
+} from "@/constants/manager/AddTenantFields";
+import { AddTenantFormInfo, EditTenantFormInfo } from "@/schemas/validation";
+import { AddTenantType, EditTenantType } from "@/types/shared/tenant";
 import { FieldType } from "@/types/shared/userInfo";
 import DateTimePicker from "@react-native-community/datetimepicker";
 import { router } from "expo-router";
@@ -23,12 +27,14 @@ import { z } from "zod";
 
 const AddTenantForm = ({
   initialData,
+  isEditMode,
 }: {
-  initialData: AddTenantType | null;
+  initialData: EditTenantType | null;
+  isEditMode: boolean;
 }) => {
   const [addTenantData, setAddTenantData] = useState<AddTenantType>({
-    tenant: initialData?.tenant || "",
-    unit: initialData?.unit || "",
+    tenant: "",
+    unit: "",
     leaseStartDate: initialData?.leaseStartDate || new Date(),
     leaseEndDate: initialData?.leaseEndDate || new Date(),
     rentAmount: initialData?.rentAmount || 0,
@@ -85,12 +91,13 @@ const AddTenantForm = ({
   const handleSubmit = async () => {
     try {
       setIsLoading(true);
-      AddTenantFormInfo.parse(addTenantData);
+      const schema = isEditMode ? EditTenantFormInfo : AddTenantFormInfo;
+      await schema.parseAsync(addTenantData);
       setErrors({});
       const apartmentId = units.find(
         (unit) => unit.unitNumber === addTenantData.unit
       )?.id!;
-      if (!initialData) {
+      if (!initialData && !isEditMode) {
         await connectTenantToProperty({
           tenantEmail: addTenantData.tenant.trim(),
           apartmentId: apartmentId,
@@ -101,8 +108,25 @@ const AddTenantForm = ({
         });
         router.push("/(authenticated)/manager/");
       }
-      // TODO -> CHECK FOR EDIT OR ADD OR NEW TENANT
-      console.log(addTenantData);
+      if (isEditMode && initialData) {
+        await editTenantLease(
+          {
+            startDate:
+              addTenantData.leaseStartDate.toISOString().split("T")[0] ||
+              initialData.leaseStartDate.toString().split("T")[0],
+            endDate:
+              addTenantData.leaseEndDate.toISOString().split("T")[0] ||
+              initialData.leaseEndDate.toString().split("T")[0],
+            monthlyRent: addTenantData.rentAmount || initialData.rentAmount,
+            securityDeposit:
+              addTenantData.securityDeposit || initialData.securityDeposit,
+          },
+          initialData.leaseConnectionId
+        );
+        ToastHelper.success({
+          title: "Lease Updated Successfully",
+        });
+      }
     } catch (error) {
       if (error instanceof z.ZodError) {
         const newErrors: typeof errors = {};
@@ -114,6 +138,10 @@ const AddTenantForm = ({
           }
         });
         setErrors(newErrors);
+      } else {
+        ToastHelper.error({
+          title: error instanceof Error ? error.message : "Error",
+        });
       }
     } finally {
       setIsLoading(false);
@@ -126,6 +154,8 @@ const AddTenantForm = ({
         ...initialData,
         leaseStartDate: new Date(initialData.leaseStartDate),
         leaseEndDate: new Date(initialData.leaseEndDate),
+        tenant: "",
+        unit: "",
       });
     }
   }, [initialData]);
@@ -149,112 +179,42 @@ const AddTenantForm = ({
         contentContainerStyle={styles.scrollViewContent}
         showsVerticalScrollIndicator={false}
       >
-        {addTenantFields.map((field) => {
-          if (
-            field.type === FieldType.Text ||
-            field.type === FieldType.Number
-          ) {
-            return (
-              <View key={field.name} style={styles.inputContainer}>
-                <TextInput
-                  label={field.label}
-                  value={String(
-                    addTenantData[field.name as keyof AddTenantType] || ""
-                  )}
-                  keyboardType={
-                    field.type === FieldType.Number ? "numeric" : "default"
-                  }
-                  onChangeText={(text) => {
-                    setAddTenantData((prev) => ({
-                      ...prev,
-                      [field.name]:
-                        field.type === FieldType.Number
-                          ? text === ""
-                            ? ""
-                            : Number(text)
-                          : text,
-                    }));
-                    if (errors[field.name as keyof typeof errors]) {
-                      setErrors((prev) => ({
-                        ...prev,
-                        [field.name]: undefined,
-                      }));
-                    }
-                  }}
-                  error={!!errors[field.name as keyof typeof errors]}
-                  style={styles.textInput}
-                  contentStyle={styles.textInputContent}
-                  theme={{
-                    colors: {
-                      primary: "#2F61D5",
-                      onSurfaceVariant: "#6B7280",
-                      error: "#FF4444",
-                    },
-                  }}
-                />
-                {errors[field.name as keyof typeof errors] && (
-                  <Text style={styles.errorText}>
-                    {errors[field.name as keyof typeof errors]}
-                  </Text>
-                )}
-              </View>
-            );
-          } else if (field.type === FieldType.Select) {
-            return (
-              <View key={field.name} style={styles.inputContainer}>
-                <DropDown
-                  selectedValue={
-                    addTenantData[field.name as keyof AddTenantType] as string
-                  }
-                  data={field.name === "tenant" ? tenants : unitsNames}
-                  isSearchable={true}
-                  label={field.label}
-                  onSearch={field.searchFunc}
-                  onSelecteItem={(item: string) => {
-                    setAddTenantData((prev) => ({
-                      ...prev,
-                      [field.name]: item,
-                    }));
-
-                    // Clear error when user selects an item
-                    if (errors[field.name as keyof typeof errors]) {
-                      setErrors((prev) => ({
-                        ...prev,
-                        [field.name]: undefined,
-                      }));
-                    }
-                  }}
-                  placeholder={field.placeholder!}
-                  searchPlaceholder={field.searchPlaceholder!}
-                />
-                {errors[field.name as keyof typeof errors] && (
-                  <Text style={styles.errorText}>
-                    {errors[field.name as keyof typeof errors]}
-                  </Text>
-                )}
-              </View>
-            );
-          } else if (field.type === FieldType.Date) {
-            const dateValue = addTenantData[
-              field.name as keyof AddTenantType
-            ] as Date | undefined;
-            return (
-              <View key={field.name} style={styles.inputContainer}>
-                <TouchableOpacity
-                  onPress={() =>
-                    setShowDatePicker({
-                      field: field.name as any,
-                      visible: true,
-                    })
-                  }
-                >
+        {!isEditMode &&
+          addTenantFields.map((field) => {
+            if (
+              field.type === FieldType.Text ||
+              field.type === FieldType.Number
+            ) {
+              return (
+                <View key={field.name} style={styles.inputContainer}>
                   <TextInput
                     label={field.label}
-                    value={dateValue ? dateValue.toLocaleDateString() : ""}
-                    editable={false}
+                    value={String(
+                      addTenantData[field.name as keyof AddTenantType] || ""
+                    )}
+                    keyboardType={
+                      field.type === FieldType.Number ? "numeric" : "default"
+                    }
+                    onChangeText={(text) => {
+                      setAddTenantData((prev) => ({
+                        ...prev,
+                        [field.name]:
+                          field.type === FieldType.Number
+                            ? text === ""
+                              ? ""
+                              : Number(text)
+                            : text,
+                      }));
+                      if (errors[field.name as keyof typeof errors]) {
+                        setErrors((prev) => ({
+                          ...prev,
+                          [field.name]: undefined,
+                        }));
+                      }
+                    }}
+                    error={!!errors[field.name as keyof typeof errors]}
                     style={styles.textInput}
                     contentStyle={styles.textInputContent}
-                    error={!!errors[field.name as keyof typeof errors]}
                     theme={{
                       colors: {
                         primary: "#2F61D5",
@@ -262,41 +222,224 @@ const AddTenantForm = ({
                         error: "#FF4444",
                       },
                     }}
-                    right={
-                      <TextInput.Icon
-                        icon="calendar"
-                        onPress={() =>
-                          setShowDatePicker({
-                            field: field.name as any,
-                            visible: true,
-                          })
-                        }
-                      />
-                    }
                   />
-                </TouchableOpacity>
-
-                {showDatePicker.visible &&
-                  showDatePicker.field === field.name && (
-                    <DateTimePicker
-                      value={dateValue || new Date()}
-                      mode="date"
-                      display={Platform.OS === "ios" ? "spinner" : "default"}
-                      onChange={handleDateChange}
-                    />
+                  {errors[field.name as keyof typeof errors] && (
+                    <Text style={styles.errorText}>
+                      {errors[field.name as keyof typeof errors]}
+                    </Text>
                   )}
+                </View>
+              );
+            } else if (field.type === FieldType.Select) {
+              return (
+                <View key={field.name} style={styles.inputContainer}>
+                  <DropDown
+                    selectedValue={
+                      addTenantData[field.name as keyof AddTenantType] as string
+                    }
+                    data={field.name === "tenant" ? tenants : unitsNames}
+                    isSearchable={true}
+                    label={field.label}
+                    onSearch={field.searchFunc}
+                    onSelecteItem={(item: string) => {
+                      setAddTenantData((prev) => ({
+                        ...prev,
+                        [field.name]: item,
+                      }));
 
-                {errors[field.name as keyof typeof errors] && (
-                  <Text style={styles.errorText}>
-                    {errors[field.name as keyof typeof errors]}
-                  </Text>
-                )}
-              </View>
-            );
-          }
-          return null;
-        })}
+                      // Clear error when user selects an item
+                      if (errors[field.name as keyof typeof errors]) {
+                        setErrors((prev) => ({
+                          ...prev,
+                          [field.name]: undefined,
+                        }));
+                      }
+                    }}
+                    placeholder={field.placeholder!}
+                    searchPlaceholder={field.searchPlaceholder!}
+                  />
+                  {errors[field.name as keyof typeof errors] && (
+                    <Text style={styles.errorText}>
+                      {errors[field.name as keyof typeof errors]}
+                    </Text>
+                  )}
+                </View>
+              );
+            } else if (field.type === FieldType.Date) {
+              const dateValue = addTenantData[
+                field.name as keyof AddTenantType
+              ] as Date | undefined;
+              return (
+                <View key={field.name} style={styles.inputContainer}>
+                  <TouchableOpacity
+                    onPress={() =>
+                      setShowDatePicker({
+                        field: field.name as any,
+                        visible: true,
+                      })
+                    }
+                  >
+                    <TextInput
+                      label={field.label}
+                      value={dateValue ? dateValue.toLocaleDateString() : ""}
+                      editable={false}
+                      style={styles.textInput}
+                      contentStyle={styles.textInputContent}
+                      error={!!errors[field.name as keyof typeof errors]}
+                      theme={{
+                        colors: {
+                          primary: "#2F61D5",
+                          onSurfaceVariant: "#6B7280",
+                          error: "#FF4444",
+                        },
+                      }}
+                      right={
+                        <TextInput.Icon
+                          icon="calendar"
+                          onPress={() =>
+                            setShowDatePicker({
+                              field: field.name as any,
+                              visible: true,
+                            })
+                          }
+                        />
+                      }
+                    />
+                  </TouchableOpacity>
 
+                  {showDatePicker.visible &&
+                    showDatePicker.field === field.name && (
+                      <DateTimePicker
+                        value={dateValue || new Date()}
+                        mode="date"
+                        display={Platform.OS === "ios" ? "spinner" : "default"}
+                        onChange={handleDateChange}
+                      />
+                    )}
+
+                  {errors[field.name as keyof typeof errors] && (
+                    <Text style={styles.errorText}>
+                      {errors[field.name as keyof typeof errors]}
+                    </Text>
+                  )}
+                </View>
+              );
+            }
+            return null;
+          })}
+        {isEditMode &&
+          editTenantFields.map((field) => {
+            if (
+              field.type === FieldType.Text ||
+              field.type === FieldType.Number
+            ) {
+              return (
+                <View key={field.name} style={styles.inputContainer}>
+                  <TextInput
+                    label={field.label}
+                    value={String(
+                      addTenantData[field.name as keyof AddTenantType] || ""
+                    )}
+                    keyboardType={
+                      field.type === FieldType.Number ? "numeric" : "default"
+                    }
+                    onChangeText={(text) => {
+                      setAddTenantData((prev) => ({
+                        ...prev,
+                        [field.name]:
+                          field.type === FieldType.Number
+                            ? text === ""
+                              ? ""
+                              : Number(text)
+                            : text,
+                      }));
+                      if (errors[field.name as keyof typeof errors]) {
+                        setErrors((prev) => ({
+                          ...prev,
+                          [field.name]: undefined,
+                        }));
+                      }
+                    }}
+                    error={!!errors[field.name as keyof typeof errors]}
+                    style={styles.textInput}
+                    contentStyle={styles.textInputContent}
+                    theme={{
+                      colors: {
+                        primary: "#2F61D5",
+                        onSurfaceVariant: "#6B7280",
+                        error: "#FF4444",
+                      },
+                    }}
+                  />
+                  {errors[field.name as keyof typeof errors] && (
+                    <Text style={styles.errorText}>
+                      {errors[field.name as keyof typeof errors]}
+                    </Text>
+                  )}
+                </View>
+              );
+            } else if (field.type === FieldType.Date) {
+              const dateValue = addTenantData[
+                field.name as keyof AddTenantType
+              ] as Date | undefined;
+              return (
+                <View key={field.name} style={styles.inputContainer}>
+                  <TouchableOpacity
+                    onPress={() =>
+                      setShowDatePicker({
+                        field: field.name as any,
+                        visible: true,
+                      })
+                    }
+                  >
+                    <TextInput
+                      label={field.label}
+                      value={dateValue ? dateValue.toLocaleDateString() : ""}
+                      editable={false}
+                      style={styles.textInput}
+                      contentStyle={styles.textInputContent}
+                      error={!!errors[field.name as keyof typeof errors]}
+                      theme={{
+                        colors: {
+                          primary: "#2F61D5",
+                          onSurfaceVariant: "#6B7280",
+                          error: "#FF4444",
+                        },
+                      }}
+                      right={
+                        <TextInput.Icon
+                          icon="calendar"
+                          onPress={() =>
+                            setShowDatePicker({
+                              field: field.name as any,
+                              visible: true,
+                            })
+                          }
+                        />
+                      }
+                    />
+                  </TouchableOpacity>
+
+                  {showDatePicker.visible &&
+                    showDatePicker.field === field.name && (
+                      <DateTimePicker
+                        value={dateValue || new Date()}
+                        mode="date"
+                        display={Platform.OS === "ios" ? "spinner" : "default"}
+                        onChange={handleDateChange}
+                      />
+                    )}
+
+                  {errors[field.name as keyof typeof errors] && (
+                    <Text style={styles.errorText}>
+                      {errors[field.name as keyof typeof errors]}
+                    </Text>
+                  )}
+                </View>
+              );
+            }
+            return null;
+          })}
         <View style={styles.buttonContainer}>
           <Button
             mode="contained"
@@ -346,7 +489,6 @@ const styles = StyleSheet.create({
     marginLeft: scale(4),
   },
   buttonContainer: {
-    marginTop: verticalScale(32),
     marginBottom: verticalScale(20),
   },
   button: {
