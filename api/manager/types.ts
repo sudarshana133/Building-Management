@@ -157,45 +157,7 @@ export interface MaintenanceRequest {
 }
 
 export interface GetMaintenaceDetailResponse extends BaseResponse {
-    data: {
-        apartmentId: string;
-        apartmentUnitNumber: string;
-        apartmentUnitType: string;
-        assignedToEmail: string | null;
-        assignedToId: string | null;
-        assignedToName: string | null;
-        createdAt: string;
-        description: string;
-        id: string;
-        managerInitiated: boolean;
-        landlordEmail: string;
-        landlordId: string;
-        landlordName: string;
-        landlordPhone: string;
-        photos: {
-            id: string;
-            photoData: string;
-            fileName: string | null;
-            contentType: string | null;
-            description: string | null;
-        }[] | null;
-        priority: string;
-        progressHistory: any[];
-        requesterEmail: string;
-        requesterId: string;
-        requesterName: string;
-        resolvedAt: string | null;
-        scheduledAt: string | null;
-        serviceCategoryId: string;
-        serviceCategoryName: string;
-        status: STATUS;
-        submittedAt: string | null;
-        tenantEmail: string;
-        tenantId: string;
-        tenantName: string;
-        title: string | null;
-        updatedAt: string;
-    };
+    data: MaintenanceRequestDetail
 }
 
 export interface GetMaintenanceProgressResponse extends BaseResponse {
@@ -308,5 +270,48 @@ export interface LeaseDataResponse extends BaseResponse {
         unitId: string;
         utilityMeterNumbers: string;
     };
+}
 
-} 
+export interface LatestOpenRequestMessage {
+    tenantPhoto: string | null;
+    tenantName: string;
+    maintenanceRequestDescription: string;
+    time: string;
+}
+
+export interface GetMaintenanceRequestsReponse extends BaseResponse {
+    data: MaintenanceRequestDetail[];
+}
+
+export interface MaintenanceRequestDetail {
+    id: string;
+    title: string;
+    description: string;
+    priority: string;
+    status: STATUS;
+    apartmentUnitNumber: string;
+    apartmentUnitType: string;
+    apartmentId: string;
+    serviceCategoryName: string;
+    serviceCategoryId: string;
+    requesterEmail: string;
+    requesterId: string;
+    requesterName: string;
+    tenantEmail: string;
+    tenantId: string;
+    tenantName: string;
+    assignedToEmail: string | null;
+    assignedToId: string | null;
+    assignedToName: string | null;
+    landlordEmail: string;
+    landlordId: string;
+    landlordName: string;
+    landlordPhone: string;
+    managerInitiated: boolean;
+    scheduledAt: string | null;
+    submittedAt: string | null;
+    resolvedAt: string | null;
+    createdAt: string;
+    updatedAt: string;
+    photos: MaintenancePhoto[] | null;
+}

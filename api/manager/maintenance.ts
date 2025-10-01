@@ -2,7 +2,7 @@ import { STATUS } from "@/types/shared/maintenance";
 import { getToken, handleAuthenticationFailure } from "@/utils/token";
 import axios, { isAxiosError } from "axios";
 import { BACKEND_URL } from "..";
-import { GetAllMaitenanceRequestsResponse, GetMaintenaceDetailResponse, GetMaintenanceProgressResponse } from "./types";
+import { GetAllMaitenanceRequestsResponse, GetMaintenaceDetailResponse, GetMaintenanceProgressResponse, GetMaintenanceRequestsReponse, LatestOpenRequestMessage } from "./types";
 
 export const getOpenRequestCount = async (): Promise<number> => {
     try {
@@ -106,5 +106,36 @@ export const updateMaintenanceProgress = async (maintenanceId: string, status: S
             await handleAuthenticationFailure();
         }
         throw new Error("Some error occured while updating maintenance progress");
+    }
+}
+
+export const getLatestOpenRequestMessage = async (): Promise<LatestOpenRequestMessage | null> => {
+    try {
+        const token = await getToken();
+        if (!token) {
+            throw new Error("Authentication required");
+        }
+        const res = await axios.get(`${BACKEND_URL}/maintenance/requests/status/OPEN`, {
+            headers: {
+                Authorization: `Bearer ${token}`
+            }
+        });
+        const data: GetMaintenanceRequestsReponse = res.data;
+        const length = data.data.length;
+        if (length === 0) {
+            return null;
+        }
+        const response: LatestOpenRequestMessage = {
+            tenantPhoto: null,
+            tenantName: data.data[length - 1].tenantName,
+            maintenanceRequestDescription: data.data[length - 1].description,
+            time: data.data[length - 1].createdAt
+        }
+        return response;
+    } catch (error) {
+        if (isAxiosError(error) && error.response?.status === 401) {
+            await handleAuthenticationFailure();
+        }
+        throw new Error("Error while getting latest open request message")
     }
 }

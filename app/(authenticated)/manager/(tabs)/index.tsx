@@ -5,7 +5,7 @@ import Welcome from "@/components/authenticated/shared/Welcome";
 import { router } from "expo-router";
 import { SafeAreaView } from "react-native-safe-area-context";
 
-const index = () => {
+const Index = () => {
   return (
     <SafeAreaView style={{ flex: 1 }}>
       <Welcome
@@ -19,11 +19,7 @@ const index = () => {
         totalPaidAmt={500}
         totalPendingAmt={500}
       />
-      <ActiveMaintenaceCard
-        recentUser="Riya"
-        recentIssue="It leaks only when I turn on the tap. Water drips from the U-pipe below."
-        timeAgo="15 min ago"
-      />
+      <ActiveMaintenaceCard />
       <LeaseExpirationCard
         leaseTermStart="Jan 1, 2024"
         leaseTermEnd="Dec 31, 2024"
@@ -35,4 +31,4 @@ const index = () => {
     </SafeAreaView>
   );
 };
-export default index;
+export default Index;
