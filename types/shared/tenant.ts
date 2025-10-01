@@ -6,3 +6,7 @@ export interface AddTenantType {
     rentAmount: number;
     securityDeposit: number;
 }
+
+export type EditTenantType = Omit<AddTenantType, "tenant" | "unit"> & {
+    leaseConnectionId: string;
+};

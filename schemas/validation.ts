@@ -96,7 +96,22 @@ export const AddTenantFormInfo = z.object({
   unit: z.string().min(1, "Please select a unit"),
   leaseStartDate: z.date(),
   leaseEndDate: z.date(),
-  rentAmount: z.number().gt(1, "Rent amount must be greater than 0"),
+  rentAmount: z.number().gt(0, "Rent amount must be greater than 0"),
+  securityDeposit: z.number().gt(0, "Security deposit must be greater than 0")
+}).superRefine(({ leaseStartDate, leaseEndDate }, ctx) => {
+  if (leaseStartDate >= leaseEndDate) {
+    ctx.addIssue({
+      code: "custom",
+      message: "Lease start date must be before lease end date",
+      path: ["leaseEndDate"]
+    });
+  }
+});
+
+export const EditTenantFormInfo = z.object({
+  leaseStartDate: z.date(),
+  leaseEndDate: z.date(),
+  rentAmount: z.number().gt(0, "Rent amount must be greater than 0"),
   securityDeposit: z.number().gt(0, "Security deposit must be greater than 0")
 }).superRefine(({ leaseStartDate, leaseEndDate }, ctx) => {
   if (leaseStartDate >= leaseEndDate) {

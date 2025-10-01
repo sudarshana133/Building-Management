@@ -1,6 +1,7 @@
+import { getLeaseData } from "@/api/manager/tenant";
 import AddTenantForm from "@/components/authenticated/manager/AddTenantForm";
 import { theme } from "@/styles/theme";
-import { AddTenantType } from "@/types/shared/tenant";
+import { EditTenantType } from "@/types/shared/tenant";
 import { useNavigation } from "@react-navigation/native";
 import { useLocalSearchParams } from "expo-router";
 import { useEffect, useState } from "react";
@@ -11,7 +12,7 @@ import { moderateScale, scale } from "react-native-size-matters";
 const AddTenant = () => {
   const params = useLocalSearchParams();
   const navigation = useNavigation();
-  const [initialData, setInitialData] = useState<AddTenantType | null>(null);
+  const [initialData, setInitialData] = useState<EditTenantType | null>(null);
   const [isLoading, setIsLoading] = useState(false);
 
   const isEditMode = !!params.tenantId;
@@ -26,39 +27,32 @@ const AddTenant = () => {
       ),
       headerTitleAlign: "left",
     });
-  }, [isEditMode]);
+  }, [isEditMode, navigation]);
 
   useEffect(() => {
     (async () => {
       setIsLoading(true);
-      // TODO -> get the tenant details from the api
       try {
         if (initialTenantId) {
-          await new Promise((resolve) =>
-            setTimeout(() => {
-              setInitialData({
-                tenant: "Tenant 1",
-                unit: "Unit 1",
-                leaseId: "Lease 1",
-                leaseStartDate: new Date(),
-                leaseEndDate: new Date(),
-                paymentFrequency: 1,
-                rentAmount: 1000,
-                securityDeposit: 500,
-              });
-              resolve(null);
-            }, 1000)
-          );
+          const res = await getLeaseData(initialTenantId as string);
+          const data = res.data;
+          setInitialData({
+            leaseStartDate: new Date(data.leaseStartDate),
+            leaseEndDate: new Date(data.leaseEndDate),
+            rentAmount: data.rentAmount,
+            securityDeposit: data.securityDeposit,
+            leaseConnectionId: data.connectionId,
+          });
         } else {
           setInitialData(null);
         }
-      } catch (error) {
+      } catch {
         setInitialData(null);
       } finally {
         setIsLoading(false);
       }
     })();
-  }, [isEditMode]);
+  }, [isEditMode, initialTenantId]);
 
   if (isLoading)
     return (
@@ -67,7 +61,7 @@ const AddTenant = () => {
       </View>
     );
 
-  const renderContennt = () => (
+  const renderContent = () => (
     <View style={styles.container}>
       <View style={styles.textContainer}>
         <Text variant="titleLarge">
@@ -77,7 +71,7 @@ const AddTenant = () => {
           Set up your property to start managing tenants.
         </Text>
       </View>
-      <AddTenantForm initialData={initialData} />
+      <AddTenantForm initialData={initialData} isEditMode={isEditMode} />
     </View>
   );
   return Platform.OS === "ios" ? (
@@ -86,10 +80,10 @@ const AddTenant = () => {
       behavior="padding"
       keyboardVerticalOffset={80}
     >
-      {renderContennt()}
+      {renderContent()}
     </KeyboardAvoidingView>
   ) : (
-    renderContennt()
+    renderContent()
   );
 };
 
