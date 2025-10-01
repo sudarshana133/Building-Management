@@ -1,5 +1,5 @@
 import { theme } from "@/styles/theme";
-import { Ionicons, MaterialIcons } from "@expo/vector-icons";
+import { Ionicons } from "@expo/vector-icons";
 import { Image, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import ReanimatedSwipeable from "react-native-gesture-handler/ReanimatedSwipeable";
@@ -20,7 +20,6 @@ interface TenantCardProps {
   rentAmount: number;
   paidOn?: Date | null;
   onDelete: (tenantId: string) => void;
-  onEdit: (tenantId: string) => void;
   onViewDetails?: (tenantId: string) => void;
 }
 
@@ -35,7 +34,6 @@ const TenantCard = ({
   rentAmount,
   paidOn,
   onDelete,
-  onEdit,
   onViewDetails,
 }: TenantCardProps) => {
   // Format date to readable string
@@ -59,21 +57,12 @@ const TenantCard = ({
   ) => {
     const styleAnimation = useAnimatedStyle(() => {
       return {
-        transform: [{ translateX: drag.value + 160 }], // Adjusted for two buttons
+        transform: [{ translateX: drag.value + 140 }],
       };
     });
 
     return (
       <Reanimated.View style={[styles.rightActionContainer, styleAnimation]}>
-        {/* Edit Button */}
-        <TouchableOpacity
-          style={styles.editButton}
-          onPress={() => onEdit(tenantId)}
-          activeOpacity={0.7}
-        >
-          <MaterialIcons name="edit" size={scale(20)} color="white" />
-        </TouchableOpacity>
-
         {/* Delete Button */}
         <TouchableOpacity
           style={styles.deleteButton}
@@ -92,7 +81,7 @@ const TenantCard = ({
         containerStyle={styles.swipeableContainer}
         friction={2}
         enableTrackpadTwoFingerGesture
-        rightThreshold={40}
+        rightThreshold={20}
         renderRightActions={RightAction}
       >
         <View style={styles.tenantCard}>
@@ -278,7 +267,7 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     justifyContent: "center",
     alignItems: "center",
-    width: scale(160), // Width for two buttons
+    width: scale(140),
   },
   editButton: {
     backgroundColor: theme.colors.primary,

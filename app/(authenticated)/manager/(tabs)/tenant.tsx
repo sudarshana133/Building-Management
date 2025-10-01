@@ -78,15 +78,6 @@ const Tenant = () => {
     }
   };
 
-  const handleEdit = (tenantId: string) => {
-    console.log("Edit tenant:", tenantId);
-    // TODO: Navigate to edit tenant screen
-    router.push({
-      pathname: "/(authenticated)/manager/addTenant",
-      params: { tenantId: tenantId },
-    });
-  };
-
   const handlePopup = (tenantId: string) => {
     console.log("Delete tenant:", tenantId);
     setIsModalOpen(true);
@@ -144,7 +135,6 @@ const Tenant = () => {
             leaseEndDate={tenant.leaseEndDate}
             rentAmount={tenant.rentAmount}
             paidOn={tenant.paidOn}
-            onEdit={() => handleEdit(tenant.tenantId)}
             onDelete={handlePopup}
             onViewDetails={handleViewDetails}
           />
