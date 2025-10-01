@@ -1,8 +1,8 @@
 import LeaseOverview from "@/components/authenticated/shared/LeaseOverview";
+import MaintenanceCard from "@/components/authenticated/shared/MaintenanceCard";
 import Welcome from "@/components/authenticated/shared/Welcome";
 import DueDateCard from "@/components/authenticated/tenant/DueDateCard";
 import LeaseSummary from "@/components/authenticated/tenant/LeaseSummary";
-import MaintenanceCard from "@/components/authenticated/tenant/MaintenanceCard";
 import RentSummary from "@/components/authenticated/tenant/RentSummary";
 import { ScrollView, StyleSheet } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";

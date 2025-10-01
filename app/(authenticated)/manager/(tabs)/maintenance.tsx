@@ -1,6 +1,6 @@
 import { getAllMaintenanceRequests } from "@/api/manager/maintenance";
 import { MaintenancePhoto } from "@/api/types";
-import MaintenanceCard from "@/components/authenticated/tenant/MaintenanceCard";
+import MaintenanceCard from "@/components/authenticated/shared/MaintenanceCard";
 import EmptyStateScreen from "@/components/ui/EmptyStateScreen";
 import Skeleton from "@/components/ui/Skeleton";
 import { STATUS_LABELS } from "@/constants/manager/Status";

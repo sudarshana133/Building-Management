@@ -159,8 +159,8 @@ const styles = StyleSheet.create({
   },
   submittedDate: {
     color: "#666",
-    marginBottom: verticalScale(12),
     fontSize: moderateScale(12),
+    marginVertical: verticalScale(12),
   },
   managerUpdateContainer: {
     flexDirection: "row",
