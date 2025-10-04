@@ -1,11 +1,12 @@
 import { getTenants } from "@/api/manager/tenant";
+import TenantsSkeleton from "@/components/authenticated/manager/skeletons/TenantsSkeleton";
 import TenantCard from "@/components/authenticated/manager/TenantCard";
 import CustomModal from "@/components/ui/CustomModal";
+import EmptyStateScreen from "@/components/ui/EmptyStateScreen";
 import { theme } from "@/styles/theme";
-import { router } from "expo-router";
-import { useEffect, useState } from "react";
+import { router, useFocusEffect } from "expo-router";
+import React, { useState } from "react";
 import { RefreshControl, ScrollView, StyleSheet, View } from "react-native";
-import { ActivityIndicator } from "react-native-paper";
 import { verticalScale } from "react-native-size-matters";
 
 interface TenantData {
@@ -49,20 +50,28 @@ const Tenant = () => {
     }
   };
 
-  // Load tenants on component mount
-  useEffect(() => {
-    const fetchTenants = async () => {
-      try {
-        const data = await loadTenants();
-        setTenants(data);
-      } catch (error) {
-        console.error("Error loading tenants:", error);
-        // Handle error (show toast, etc.)
-      }
-    };
+  useFocusEffect(
+    React.useCallback(() => {
+      let isCancelled = false;
 
-    fetchTenants();
-  }, []);
+      const fetchTenants = async () => {
+        try {
+          const data = await loadTenants();
+          if (!isCancelled) {
+            setTenants(data);
+          }
+        } catch (error) {
+          console.error("Error loading tenants:", error);
+        }
+      };
+
+      fetchTenants();
+
+      return () => {
+        isCancelled = true;
+      };
+    }, [])
+  );
 
   // Handle pull-to-refresh
   const onRefresh = async () => {
@@ -102,28 +111,24 @@ const Tenant = () => {
   };
 
   if (isloading) {
-    return (
-      <View style={{ flex: 1, justifyContent: "center", alignItems: "center" }}>
-        <ActivityIndicator color={theme.colors.primary} size={"large"} />
-      </View>
-    );
+    return <TenantsSkeleton />;
   }
   return (
-    <View style={styles.container}>
-      <ScrollView
-        contentContainerStyle={styles.scrollViewContent}
-        showsVerticalScrollIndicator={false}
-        refreshControl={
-          <RefreshControl
-            refreshing={refreshing}
-            onRefresh={onRefresh}
-            tintColor={theme.colors.primary}
-            colors={[theme.colors.primary]}
-            progressBackgroundColor="#FFFFFF"
-          />
-        }
-      >
-        {tenants.map((tenant, index) => (
+    <ScrollView
+      contentContainerStyle={styles.scrollViewContent}
+      showsVerticalScrollIndicator={false}
+      refreshControl={
+        <RefreshControl
+          refreshing={refreshing}
+          onRefresh={onRefresh}
+          tintColor={theme.colors.primary}
+          colors={[theme.colors.primary]}
+          progressBackgroundColor="#FFFFFF"
+        />
+      }
+    >
+      {tenants.length > 0 ? (
+        tenants.map((tenant, index) => (
           <TenantCard
             key={index}
             tenantId={tenant.tenantId}
@@ -138,19 +143,27 @@ const Tenant = () => {
             onDelete={handlePopup}
             onViewDetails={handleViewDetails}
           />
-        ))}
-        {isModalOpen && (
-          <CustomModal
-            title="Delete Tenant"
-            description="Are you sure you want to delete the Tenant?"
-            confirmText="Delete"
-            onConfirm={handleDelete}
-            onCancel={() => setIsModalOpen(false)}
-            visible={isModalOpen}
+        ))
+      ) : (
+        <View style={styles.emptyContainer}>
+          <EmptyStateScreen
+            image={require("@/assets/images/tenant/NoRentPayment.png")}
+            title="No tenants found!"
+            subtitle="There are not tenants currently"
           />
-        )}
-      </ScrollView>
-    </View>
+        </View>
+      )}
+      {isModalOpen && (
+        <CustomModal
+          title="Delete Tenant"
+          description="Are you sure you want to delete the Tenant?"
+          confirmText="Delete"
+          onConfirm={handleDelete}
+          onCancel={() => setIsModalOpen(false)}
+          visible={isModalOpen}
+        />
+      )}
+    </ScrollView>
   );
 };
 
@@ -164,5 +177,11 @@ const styles = StyleSheet.create({
   scrollViewContent: {
     paddingTop: verticalScale(16),
     paddingBottom: verticalScale(20),
+  },
+  emptyContainer: {
+    flex: 1,
+    justifyContent: "center",
+    alignItems: "center",
+    minHeight: "100%"
   },
 });

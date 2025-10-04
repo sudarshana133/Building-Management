@@ -1,0 +1,476 @@
+import {
+  getPropertyDetail,
+  getUnitsUnderProperty,
+} from "@/api/manager/property";
+import { deleteUnit } from "@/api/manager/unit";
+import PropertyDetailsSkeleton from "@/components/authenticated/manager/skeletons/PropertyDetailSkeleton";
+import ImageCarousel from "@/components/authenticated/shared/ImageCarousel";
+import CustomModal from "@/components/ui/CustomModal";
+import ToastHelper from "@/components/ui/Toast";
+import { theme } from "@/styles/theme";
+import { getOccupancyBackgroundColor, getOccupancyColor } from "@/utils/status";
+import { MaterialIcons } from "@expo/vector-icons";
+import { router, useFocusEffect, useLocalSearchParams } from "expo-router";
+import { useCallback, useState } from "react";
+import { StyleSheet, Text, View } from "react-native";
+import { ScrollView } from "react-native-gesture-handler";
+import { Button, Card, Chip } from "react-native-paper";
+import { moderateScale, scale, verticalScale } from "react-native-size-matters";
+
+interface PropertyDetail {
+  propertyName: string;
+  propertyAddress: string;
+  totalUnit: number;
+  occupied: number;
+  vacant: number;
+  units: {
+    unitId: string;
+    unitName: string;
+    tenantName: string | null;
+    occupancyStatus: string;
+    rentAmount: number;
+  }[];
+}
+const PropertyDetails = () => {
+  const { propertyId } = useLocalSearchParams();
+  const [propertyDetails, setPropertyDetails] = useState<PropertyDetail | null>(
+    null
+  );
+  const [isLoading, setIsLoading] = useState(false);
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [selectedUnitId, setSelectedUnitId] = useState<string | null>(null);
+
+  const propertyImages = [
+    require("@/assets/images/dummy/apartment-img1.png"),
+    require("@/assets/images/dummy/apartment-img1.png"),
+    require("@/assets/images/dummy/apartment-img1.png"),
+  ];
+  useFocusEffect(
+    useCallback(() => {
+      let isCancelled = false;
+
+      const loadPropertyDetails = async () => {
+        try {
+          setIsLoading(true);
+          const [propertyRes, unitRes] = await Promise.all([
+            getPropertyDetail(propertyId as string),
+            getUnitsUnderProperty(propertyId as string),
+          ]);
+
+          if (!isCancelled) {
+            const propertyData = propertyRes.data;
+            const unitData = unitRes.data;
+            // TODO -> Update the occpied and vacant details
+            setPropertyDetails({
+              propertyName: propertyData.name,
+              propertyAddress: propertyData.address,
+              totalUnit: propertyData.totalUnits,
+              occupied: 0,
+              vacant: 0,
+              units: unitData.map((unit) => ({
+                unitId: unit.id,
+                unitName: unit.unitNumber,
+                tenantName: unit.tenantName,
+                occupancyStatus: unit.occupancyStatus,
+                rentAmount: unit.rent,
+              })),
+            });
+          }
+        } catch (error) {
+          console.log(error);
+        } finally {
+          if (!isCancelled) {
+            setIsLoading(false);
+          }
+        }
+      };
+
+      loadPropertyDetails();
+
+      return () => {
+        isCancelled = true;
+      };
+    }, [propertyId])
+  );
+
+  const handleViewDetails = async (unitId: string) => {
+    router.push({
+      pathname: "/(authenticated)/manager/unit/[unitId]",
+      params: { unitId },
+    });
+  };
+  const handleDelete = async () => {
+    try {
+      if (selectedUnitId) {
+        const response = await deleteUnit(selectedUnitId);
+        if (response.success) {
+          setPropertyDetails((prev) => {
+            if (prev) {
+              const updatedUnits = prev.units.filter(
+                (unit) => unit.unitId !== selectedUnitId
+              );
+              return {
+                ...prev,
+                units: updatedUnits,
+              };
+            }
+            return prev;
+          });
+          ToastHelper.success({
+            title: "Unit deleted successfully",
+          });
+        }
+      }
+    } catch {
+      ToastHelper.error({
+        title: "Failed to delete unit",
+      });
+    } finally {
+      setIsModalOpen(false);
+    }
+  };
+
+  if (isLoading) {
+    return <PropertyDetailsSkeleton />;
+  }
+  if (!propertyDetails) {
+    return null;
+  }
+
+  return (
+    <ScrollView
+      style={styles.container}
+      contentContainerStyle={styles.scrollContent}
+      showsVerticalScrollIndicator={false}
+    >
+      {/* Property Overview Card */}
+      <Card style={styles.card}>
+        <Card.Content style={styles.cardContent}>
+          {propertyImages.length > 0 && (
+            <View style={styles.imageSection}>
+              <ImageCarousel images={propertyImages} />
+            </View>
+          )}
+
+          <Text style={styles.propertyName}>
+            {propertyDetails.propertyName}
+          </Text>
+          <View style={styles.propertyAddress}>
+            <MaterialIcons
+              name={"location-on"}
+              size={scale(16)}
+              color={theme.colors.secondaryTextColor}
+            />
+            <Text>{propertyDetails.propertyAddress}</Text>
+          </View>
+
+          <View style={styles.statsContainer}>
+            <View style={styles.statItem}>
+              <Text style={styles.statLabel}>Total Units</Text>
+              <Text style={styles.statNumber}>{propertyDetails.totalUnit}</Text>
+            </View>
+
+            <View style={styles.statItem}>
+              <Text style={styles.statLabel}>Occupied</Text>
+              <Text style={[styles.statNumber, styles.occupiedNumber]}>
+                {propertyDetails.occupied}
+              </Text>
+            </View>
+
+            <View style={styles.statItem}>
+              <Text style={styles.statLabel}>Vacant</Text>
+              <Text style={[styles.statNumber, styles.vacantNumber]}>
+                {propertyDetails.vacant}
+              </Text>
+            </View>
+          </View>
+        </Card.Content>
+      </Card>
+
+      {/* TODO -> Financial Overview */}
+      {/* Placeholder for Financial Overview Card */}
+
+      {/* TODO -> Current Tenants */}
+      {/* Placeholder for Current Tenants Card */}
+
+      {/* TODO -> RECENT MAINTENANCE CARD */}
+      {/* Placeholder for Recent Maintenance Card */}
+
+      {/* Unit Status Card */}
+      <Card style={styles.card}>
+        <Card.Content style={styles.cardContent}>
+          <Text style={styles.sectionTitle}>Unit Status</Text>
+          {propertyDetails.units.length > 0 ? (
+            <View style={styles.unitsContainer}>
+              {propertyDetails.units.map((unit, idx) => {
+                return (
+                  <View key={idx} style={styles.unitRow}>
+                    <View style={styles.unitInfo}>
+                      <View style={styles.unitHeader}>
+                        <View style={styles.unitIndicator} />
+                        <View style={styles.unitDetails}>
+                          <Text style={styles.unitName}>{unit.unitName}</Text>
+                          <Text style={styles.tenantName}>
+                            {unit.tenantName ? unit.tenantName : "N/A"}
+                          </Text>
+                        </View>
+                      </View>
+                      <View style={styles.unitRight}>
+                        <Chip
+                          style={[
+                            {
+                              backgroundColor: getOccupancyBackgroundColor(
+                                unit.occupancyStatus
+                              ),
+                            },
+                          ]}
+                          textStyle={[
+                            styles.chipText,
+                            { color: getOccupancyColor(unit.occupancyStatus) },
+                          ]}
+                          compact
+                        >
+                          {unit.occupancyStatus === "OCCUPIED"
+                            ? "Occupied"
+                            : unit.occupancyStatus === "UNDER-MAINTENANCE"
+                            ? "Under Maintenance"
+                            : "Vacant"}
+                        </Chip>
+                        {unit.rentAmount && (
+                          <Text style={styles.rentAmount}>
+                            ${unit.rentAmount}
+                          </Text>
+                        )}
+                      </View>
+                    </View>
+                    <Card.Actions style={styles.unitCardActions}>
+                      <Button
+                        mode="outlined"
+                        style={styles.unitActionButton}
+                        labelStyle={styles.unitActionLabel}
+                        uppercase={false}
+                        compact
+                        onPress={() => {
+                          handleViewDetails(unit.unitId);
+                        }}
+                      >
+                        View Details
+                      </Button>
+                      <Button
+                        mode="contained"
+                        style={[
+                          styles.unitActionButton,
+                          styles.deleteUnitButton,
+                        ]}
+                        labelStyle={[
+                          styles.unitActionLabel,
+                          styles.deleteUnitLabel,
+                        ]}
+                        uppercase={false}
+                        compact
+                        onPress={() => {
+                          setSelectedUnitId(unit.unitId);
+                          setIsModalOpen(true);
+                        }}
+                      >
+                        Delete Unit
+                      </Button>
+                    </Card.Actions>
+                  </View>
+                );
+              })}
+            </View>
+          ) : (
+            <Text style={styles.noUnitsText}>No units found</Text>
+          )}
+        </Card.Content>
+      </Card>
+      {isModalOpen && (
+        <CustomModal
+          title="Delete Unit"
+          description="Are you sure you want to delete this unit?"
+          confirmText="Delete"
+          onConfirm={handleDelete}
+          onCancel={() => setIsModalOpen(false)}
+          visible={isModalOpen}
+        />
+      )}
+    </ScrollView>
+  );
+};
+export default PropertyDetails;
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    backgroundColor: "#f5f5f5",
+  },
+  scrollContent: {
+    paddingVertical: scale(12),
+    paddingBottom: verticalScale(32),
+  },
+  card: {
+    marginHorizontal: scale(12),
+    marginVertical: scale(6),
+    borderRadius: moderateScale(12),
+    backgroundColor: "#ffffff",
+    elevation: 4,
+    shadowColor: "#000",
+    shadowOffset: {
+      width: 0,
+      height: 2,
+    },
+    shadowOpacity: 0.1,
+    shadowRadius: 3.84,
+  },
+  cardContent: {
+    padding: scale(16),
+  },
+  imageSection: {
+    marginBottom: verticalScale(12),
+    borderRadius: moderateScale(8),
+    overflow: "hidden",
+  },
+  propertyName: {
+    fontSize: moderateScale(18),
+    fontWeight: "bold",
+    color: "#1a1a1a",
+    marginBottom: verticalScale(4),
+  },
+  propertyAddress: {
+    fontSize: moderateScale(14),
+    color: "#666666",
+    marginBottom: verticalScale(16),
+    lineHeight: moderateScale(20),
+    flexDirection: "row",
+    alignItems: "center",
+    gap: scale(4),
+  },
+  statsContainer: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    backgroundColor: "#f8f9fa",
+    borderRadius: moderateScale(8),
+    padding: scale(12),
+    marginTop: verticalScale(8),
+  },
+  statItem: {
+    alignItems: "center",
+    flex: 1,
+  },
+  statNumber: {
+    fontSize: moderateScale(20),
+    fontWeight: "bold",
+    color: "#1a1a1a",
+  },
+  statLabel: {
+    fontSize: moderateScale(12),
+    color: "#666666",
+    marginBottom: verticalScale(4),
+  },
+  occupiedNumber: {
+    color: "#28a745",
+  },
+  vacantNumber: {
+    color: "#dc3545",
+  },
+  sectionTitle: {
+    fontSize: moderateScale(18),
+    fontWeight: "600",
+    color: "#1a1a1a",
+    marginBottom: verticalScale(16),
+  },
+  unitsContainer: {
+    gap: verticalScale(8),
+  },
+  unitRow: {
+    backgroundColor: "#f8f9fa",
+    borderRadius: moderateScale(8),
+    padding: scale(12),
+    borderWidth: 1,
+    borderColor: "#e9ecef",
+  },
+  unitInfo: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+  },
+  unitHeader: {
+    flexDirection: "row",
+    alignItems: "center",
+    flex: 1,
+  },
+  unitIndicator: {
+    width: moderateScale(8),
+    height: moderateScale(8),
+    borderRadius: moderateScale(4),
+    backgroundColor: "#28a745",
+    marginRight: scale(12),
+  },
+  unitDetails: {
+    flex: 1,
+  },
+  unitName: {
+    fontSize: moderateScale(16),
+    fontWeight: "600",
+    color: "#1a1a1a",
+    marginBottom: verticalScale(2),
+  },
+  tenantName: {
+    fontSize: moderateScale(14),
+    color: "#666666",
+  },
+  unitRight: {
+    alignItems: "flex-end",
+    gap: verticalScale(4),
+  },
+  chipText: {
+    fontSize: moderateScale(12),
+    fontWeight: "500",
+  },
+  rentAmount: {
+    fontSize: moderateScale(16),
+    fontWeight: "600",
+    color: "#1a1a1a",
+    marginRight: scale(8),
+  },
+  noUnitsText: {
+    fontSize: moderateScale(14),
+    color: "#666666",
+    textAlign: "center",
+    marginTop: verticalScale(20),
+    fontStyle: "italic",
+  },
+  unitCardActions: {
+    flexDirection: "row",
+    justifyContent: "flex-end",
+    alignItems: "center",
+    paddingVertical: verticalScale(8),
+    gap: scale(10),
+  },
+
+  unitActionButton: {
+    borderRadius: moderateScale(16),
+    minWidth: scale(110),
+    elevation: 0,
+    borderWidth: 1,
+    borderColor: "#E8E9EB",
+    marginLeft: scale(8),
+  },
+
+  unitActionLabel: {
+    fontSize: moderateScale(13),
+    fontWeight: "500",
+    color: theme.colors.primary,
+    textTransform: "none",
+  },
+
+  deleteUnitButton: {
+    backgroundColor: "#FFEBEB",
+    borderColor: "#E94040",
+  },
+
+  deleteUnitLabel: {
+    color: "#E94040",
+  },
+});

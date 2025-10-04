@@ -3,7 +3,7 @@ import { UnitDetail } from "@/types/unitdetail";
 import { getToken, handleAuthenticationFailure } from "@/utils/token";
 import axios, { isAxiosError } from "axios";
 import { BACKEND_URL } from "..";
-import { AddPropertyResponse, AddUnitResponse, GetPropertyResponse } from "./types";
+import { AddPropertyResponse, AddUnitResponse, GetPropertyDetailResponse, GetPropertyResponse, GetUnitsUnderPropertyResponse } from "./types";
 
 
 export const addProperty = async (property: Property): Promise<AddPropertyResponse> => {
@@ -108,5 +108,47 @@ export const getUnoccupiedProperties = async () => {
             await handleAuthenticationFailure();
         }
         throw new Error("Some error occured while getting unoccupied properties")
+    }
+}
+
+export const getPropertyDetail = async (propertyId: string): Promise<GetPropertyDetailResponse> => {
+    try {
+        const token = await getToken();
+        if (!token) {
+            throw new Error("Authentication required");
+        }
+        const res = await axios.get(`${BACKEND_URL}/properties/buildings/${propertyId}`, {
+            headers: {
+                Authorization: `Bearer ${token}`
+            }
+        });
+        const data = res.data;
+        return data;
+    } catch (error) {
+        if (isAxiosError(error) && error.response?.status === 401) {
+            await handleAuthenticationFailure();
+        }
+        throw new Error("Some error occured while getting property detail")
+    }
+}
+
+export const getUnitsUnderProperty = async (propertyId: string): Promise<GetUnitsUnderPropertyResponse> => {
+    try {
+        const token = await getToken();
+        if (!token) {
+            throw new Error("Authentication required");
+        }
+        const res = await axios.get(`${BACKEND_URL}/apartments/property/${propertyId}`, {
+            headers: {
+                Authorization: `Bearer ${token}`
+            }
+        });
+        const data = res.data;
+        return data;
+    } catch (error) {
+        if (isAxiosError(error) && error.response?.status === 401) {
+            await handleAuthenticationFailure();
+        }
+        throw new Error("Some error occured while getting units under property")
     }
 }

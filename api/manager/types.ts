@@ -315,3 +315,29 @@ export interface MaintenanceRequestDetail {
     updatedAt: string;
     photos: MaintenancePhoto[] | null;
 }
+
+export interface GetPropertyDetailResponse extends BaseResponse {
+    data: {
+        address: string;
+        amenities: string | null;
+        createdAt: string;
+        id: string;
+        name: string;
+        propertyType: string;
+        residentialType: string | null;
+        totalFloors: number | null;
+        totalUnits: number;
+        updatedAt: string;
+        yearBuilt: number | null;
+    };
+}
+export interface GetUnitsUnderPropertyResponse extends BaseResponse {
+    data: UnitData[];
+}
+
+export interface DeleteUnitResponse extends BaseResponse {
+    data: null;
+}
+export interface GetUnitDetailsResponse extends BaseResponse {
+    data: UnitData;
+}
