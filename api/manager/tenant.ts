@@ -1,7 +1,7 @@
 import { getToken, handleAuthenticationFailure } from "@/utils/token";
 import axios, { isAxiosError } from "axios";
 import { BACKEND_URL } from "..";
-import { AddTenantRequest, EditTenantLeaseRequest, GetTenantResponse, GetTenantsResponse, GlobalTenantSearchResponse, LeaseDataResponse } from "./types";
+import { AddTenantRequest, EditTenantLeaseRequest, GetAllTenantResponse, GetTenantResponse, GetTenantsResponse, GlobalTenantSearchResponse, LeaseDataResponse } from "./types";
 
 export const searchTenantsFromApi = async (searchTerm: string): Promise<GlobalTenantSearchResponse> => {
     try {
@@ -84,7 +84,7 @@ export const getTenant = async (tenantId: string): Promise<GetTenantResponse> =>
                 Authorization: `Bearer ${token}`
             }
         });
-          console.log(JSON.stringify(res.data, null, 2));
+        console.log(JSON.stringify(res.data, null, 2));
 
         return res.data;
     } catch (error) {
@@ -138,5 +138,29 @@ export const editTenantLease = async (data: EditTenantLeaseRequest, leaseConnect
             throw new Error(error.response.data.message || "Failed to edit tenant lease");
         }
         throw new Error("Failed to edit tenant lease")
+    }
+}
+
+export const getAllTenants = async (): Promise<GetAllTenantResponse> => {
+    try {
+        const token = await getToken();
+        if (!token) {
+            throw new Error("Authentication required");
+        }
+        const res = await axios.get(`${BACKEND_URL}/tenants/search/global`, {
+            headers: {
+                Authorization: `Bearer ${token}`
+            }
+        });
+        console.log(res.data);
+        return res.data;
+    } catch (error) {
+        if (isAxiosError(error) && error.response?.status === 401) {
+            await handleAuthenticationFailure();
+        }
+        if (isAxiosError(error) && error.response?.data) {
+            throw new Error(error.response.data.message || "Failed to get tenants");
+        }
+        throw new Error("Failed to get tenants")
     }
 }

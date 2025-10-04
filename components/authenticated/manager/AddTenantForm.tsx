@@ -1,4 +1,8 @@
-import { connectTenantToProperty, editTenantLease } from "@/api/manager/tenant";
+import {
+  connectTenantToProperty,
+  editTenantLease,
+  getAllTenants,
+} from "@/api/manager/tenant";
 import { unoccupiedUnits } from "@/api/manager/unit";
 import { UnitData } from "@/api/types";
 import DropDown from "@/components/ui/DropDown";
@@ -50,13 +54,7 @@ const AddTenantForm = ({
     securityDeposit?: string;
   }>({});
 
-  const [tenants] = useState([
-    "Tenant 1",
-    "Tenant 2",
-    "Tenant 3",
-    "Tenant 4",
-    "Tenant 5",
-  ]);
+  const [tenants, setTenants] = useState<string[]>([]);
   const [units, setUnits] = useState<UnitData[]>([]);
   const [unitsNames, setUnitNames] = useState<string[]>([]);
   const [isLoading, setIsLoading] = useState(false);
@@ -163,9 +161,13 @@ const AddTenantForm = ({
   useEffect(() => {
     (async () => {
       try {
-        const res = await unoccupiedUnits();
-        setUnits(res.data);
-        setUnitNames(res.data.map((unit) => unit.unitNumber));
+        const [unitsRes, tenantsRes] = await Promise.all([
+          unoccupiedUnits(),
+          getAllTenants(),
+        ]);
+        setTenants(tenantsRes.data.map((tenant) => tenant.email));
+        setUnits(unitsRes.data);
+        setUnitNames(unitsRes.data.map((unit) => unit.unitNumber));
       } catch (error) {
         console.log(JSON.stringify(error));
       }

@@ -361,3 +361,7 @@ export interface EditUnitDetails {
     occupancyStatus: Occupancy;
     utilityMeterNumbers: string;
 }
+
+export interface GetAllTenantResponse extends BaseResponse {
+    data: TenantData[];
+}

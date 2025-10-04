@@ -152,3 +152,23 @@ export const getUnitsUnderProperty = async (propertyId: string): Promise<GetUnit
         throw new Error("Some error occured while getting units under property")
     }
 }
+
+export const deleteProperty = async (propertyId: string) => {
+    try {
+        const token = await getToken();
+        if (!token) {
+            throw new Error("Authentication required");
+        }
+        const res = await axios.delete(`${BACKEND_URL}/properties/buildings/${propertyId}`, {
+            headers: {
+                Authorization: `Bearer ${token}`
+            }
+        });
+        return res.data;
+    } catch (error) {
+        if (isAxiosError(error) && error.response?.status === 401) {
+            await handleAuthenticationFailure();
+        }
+        throw new Error("Some error occured while deleting the property");
+    }
+}
