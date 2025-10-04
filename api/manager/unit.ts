@@ -1,7 +1,7 @@
 import { getToken, handleAuthenticationFailure } from "@/utils/token";
 import axios, { isAxiosError } from "axios";
 import { BACKEND_URL } from "..";
-import { DeleteUnitResponse, GetUnitDetailsResponse, SearchMineUnitsResponse, UnoccupiedUnitsResponse } from "./types";
+import { DeleteUnitResponse, EditUnitDetails, GetUnitDetailsResponse, SearchMineUnitsResponse, UnoccupiedUnitsResponse } from "./types";
 
 export const searchMineUnits = async (searchTerm: string): Promise<SearchMineUnitsResponse> => {
     try {
@@ -97,9 +97,29 @@ export const deleteTenantFromUnitId = async (unitId: string) => {
         });
         return res.data;
     } catch (err) {
-        if (isAxiosError(err) && err.response?.data === 401) {
+        if (isAxiosError(err) && err.response?.status === 401) {
             await handleAuthenticationFailure();
         }
         throw new Error("Some error occured while deleting the teanant")
+    }
+}
+export const editUnit = async (data: EditUnitDetails, unitId: string) => {
+    try {
+        const token = await getToken();
+        if (!token) {
+            throw new Error("Authentication required");
+        }
+        const res = await axios.put(`${BACKEND_URL}/apartments/${unitId}`, data, {
+            headers: {
+                Authorization: `Bearer ${token}`
+            }
+        });
+        return res.data;
+    } catch (error) {
+        console.log(JSON.stringify(error))
+        if (isAxiosError(error) && error.response?.status === 401) {
+            await handleAuthenticationFailure();
+        }
+        throw new Error("Some error occured while editing unit")
     }
 }

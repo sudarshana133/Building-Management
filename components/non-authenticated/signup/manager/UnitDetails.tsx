@@ -1,4 +1,5 @@
 import { addUnitToProperty } from "@/api/manager/property";
+import { editUnit } from "@/api/manager/unit";
 import ToastHelper from "@/components/ui/Toast";
 import { unitDetailFields } from "@/constants/manager/UnitDetailFields";
 import { UnitDetailInfo } from "@/schemas/validation";
@@ -12,14 +13,20 @@ import {
   UnitDetailFieldType,
 } from "@/types/unitdetail";
 import { useRouter } from "expo-router";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
 import { Button, RadioButton, TextInput } from "react-native-paper";
 import { moderateScale, scale, verticalScale } from "react-native-size-matters";
 import { z } from "zod";
 
-const UnitDetails = ({ propertyId }: { propertyId: string }) => {
-  const { unit, setUnit } = useUnitDetailStore();
+const UnitDetails = ({
+  propertyId,
+  unitId,
+}: {
+  propertyId?: string;
+  unitId?: string;
+}) => {
+  const { unit, setUnit, reset } = useUnitDetailStore();
   const [isLoading, setIsLoading] = useState(false);
   const [unitDetails, setUnitDetails] = useState<UnitDetail>({
     unitNumber: unit.unitNumber || "",
@@ -30,7 +37,7 @@ const UnitDetails = ({ propertyId }: { propertyId: string }) => {
     bathrooms: unit.bathrooms || 0,
     balcony: unit.balcony || Balcony.Yes,
     furnished: unit.furnished || Furnished.Furnished,
-    occupancy: unit.occupancy || Occupancy.Occupied,
+    occupancy: unit.occupancy || Occupancy.Vacant,
     rent: unit.rent || 0,
     securityDeposit: unit.securityDeposit || 0,
     maintenanceCharges: unit.maintenanceCharges || 0,
@@ -42,20 +49,49 @@ const UnitDetails = ({ propertyId }: { propertyId: string }) => {
     Partial<Record<keyof UnitDetail, string>>
   >({});
 
+  // This is to sync the store values to local values
+  useEffect(() => {
+    setUnitDetails(unit);
+  }, [unit]);
+
   const handleFinish = async () => {
     try {
       setIsLoading(true);
       UnitDetailInfo.parse(unitDetails);
       setErrors({});
       setUnit(unitDetails);
-      const res = await addUnitToProperty(unit, propertyId);
-      if (res) {
-        router.push("/(authenticated)/manager/");
-        ToastHelper.success({
-          title: "Added new unit",
-        });
-      } else {
-        throw new Error("Failed to add unit to property");
+      // This means we are adding new unit
+      if (propertyId) {
+        const res = await addUnitToProperty(unit, propertyId);
+        if (res) {
+          router.push("/(authenticated)/manager/");
+          reset();
+          ToastHelper.success({
+            title: "Added new unit",
+          });
+        } else {
+          throw new Error("Failed to add unit to property");
+        }
+      } else if (unitId) {
+        const res = await editUnit(
+          {
+            unitNumber: unitDetails.unitNumber,
+            unitType: unitDetails.unitType,
+            floor: unitDetails.floor,
+            squareFootage: unitDetails.squareFootage,
+            bedrooms: unitDetails.bedrooms,
+            bathrooms: unitDetails.bathrooms,
+            balcony: unitDetails.balcony,
+            furnished: unitDetails.furnished,
+            occupancyStatus: unitDetails.occupancy,
+            rent: unitDetails.rent,
+            securityDeposit: unitDetails.securityDeposit,
+            maintenanceCharges: unitDetails.maintenanceCharges,
+            utilityMeterNumbers: String(unitDetails.utilityMeterNumber),
+          },
+          unitId
+        );
+        console.log("Reponse", res);
       }
     } catch (error) {
       if (error instanceof z.ZodError) {
@@ -77,7 +113,9 @@ const UnitDetails = ({ propertyId }: { propertyId: string }) => {
         });
       } else {
         ToastHelper.error({
-          title: "Failed to add unit to property",
+          title: unitId
+            ? "Failed to edit unit"
+            : "Failed to add unit to property",
         });
       }
     } finally {

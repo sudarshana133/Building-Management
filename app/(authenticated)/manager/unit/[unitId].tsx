@@ -6,7 +6,7 @@ import CustomModal from "@/components/ui/CustomModal";
 import ToastHelper from "@/components/ui/Toast";
 import { theme } from "@/styles/theme";
 import { MaterialCommunityIcons } from "@expo/vector-icons";
-import { useLocalSearchParams } from "expo-router";
+import { router, useLocalSearchParams } from "expo-router";
 import React, { useCallback, useEffect, useState } from "react";
 import { Alert, ScrollView, StyleSheet, View } from "react-native";
 import { Button, Card, Chip, Divider, Icon, Text } from "react-native-paper";
@@ -45,7 +45,10 @@ const UnitDetails: React.FC = () => {
   }, [unitId, fetchUnitDetails]);
 
   const handleEditUnit = () => {
-    Alert.alert("Edit Unit", "Edit unit functionality to be implemented");
+    router.push({
+      pathname: "/(authenticated)/manager/addUnit/[[...params]]",
+      params: { unitId: unitId },
+    });
   };
 
   const handleEditTenant = () => {
@@ -69,7 +72,9 @@ const UnitDetails: React.FC = () => {
   };
 
   const handleAddTenant = () => {
-    Alert.alert("Add Tenant", "Add tenant functionality to be implemented");
+    router.push({
+      pathname: "/(authenticated)/manager/addTenant",
+    });
   };
 
   if (loading) {

@@ -77,6 +77,13 @@ const ManagerLayout = () => {
           headerTitleStyle: { color: theme.colors.primary },
         }}
       />
+      <Stack.Screen
+        name="addUnit/[[...params]]"
+        options={{
+          headerTitle: "Add Unit",
+          headerTitleStyle: { color: theme.colors.primary },
+        }}
+      />
     </Stack>
   );
 };

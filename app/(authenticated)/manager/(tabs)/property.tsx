@@ -1,26 +1,41 @@
 import { getProperties } from "@/api/manager/property";
 import { PropertyData } from "@/api/manager/types";
 import PropertyCard from "@/components/authenticated/manager/PropertyCard";
+import PropertySkeleton from "@/components/authenticated/manager/skeletons/PropertySkeleton";
 import EmptyStateScreen from "@/components/ui/EmptyStateScreen";
-import { router } from "expo-router";
-import { useCallback, useEffect, useState } from "react";
+import { router, useFocusEffect } from "expo-router";
+import React, { useCallback, useState } from "react";
 import { RefreshControl, ScrollView, StyleSheet, View } from "react-native";
 import { moderateScale, scale, verticalScale } from "react-native-size-matters";
 const Property = () => {
   const [properties, setProperties] = useState<PropertyData[]>([]);
   const [refreshing, setRefreshing] = useState(false);
+  const [isLoading, setIsLoading] = useState(true);
 
-  useEffect(() => {
-    (async () => {
-      try {
-        // TODO -> get leases from api later
-        const properties = await getProperties();
-        setProperties(properties.data);
-      } catch {
-        setProperties([]);
-      }
-    })();
+  const fetchProperties = useCallback(async () => {
+    try {
+      const properties = await getProperties();
+      setProperties(properties.data);
+    } catch {
+      setProperties([]);
+    }
   }, []);
+
+  useFocusEffect(
+    useCallback(() => {
+      let isActive = true;
+
+      const loadProperties = async () => {
+        setIsLoading(true);
+        await fetchProperties();
+        if (isActive) setIsLoading(false);
+      };
+
+      loadProperties();
+
+      return () => (isActive = false);
+    }, [fetchProperties])
+  );
 
   const onRefresh = useCallback(async () => {
     setRefreshing(true);
@@ -34,6 +49,10 @@ const Property = () => {
     }
   }, []);
 
+  if (isLoading) {
+    return <PropertySkeleton />;
+  }
+
   return (
     <ScrollView
       contentContainerStyle={styles.container}
@@ -43,7 +62,7 @@ const Property = () => {
         <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
       }
     >
-      {properties.length > 0 ? (
+      {!isLoading && properties.length > 0 ? (
         properties.map((property) => (
           <PropertyCard
             key={property.id}
@@ -66,6 +85,12 @@ const Property = () => {
                 params: { propertyId: property.id },
               })
             }
+            onAddUnitClick={() => {
+              router.push({
+                pathname: "/(authenticated)/manager/addUnit/[[...params]]",
+                params: { propertyId: property.id },
+              });
+            }}
           />
         ))
       ) : (
