@@ -1,4 +1,5 @@
 import { STATUS } from "@/types/shared/maintenance";
+import { Balcony, Furnished, Occupancy } from "@/types/unitdetail";
 import { BaseResponse, MaintenancePhoto, UnitData } from "../types";
 
 export interface AddPropertyResponse {
@@ -340,4 +341,19 @@ export interface DeleteUnitResponse extends BaseResponse {
 }
 export interface GetUnitDetailsResponse extends BaseResponse {
     data: UnitData;
+}
+export interface EditUnitDetails {
+    unitNumber: string;
+    unitType: string;
+    floor: number;
+    squareFootage: number;
+    bedrooms: number;
+    bathrooms: number;
+    balcony: Balcony;
+    furnished: Furnished;
+    rent: number;
+    securityDeposit: number;
+    maintenanceCharges: number;
+    occupancyStatus: Occupancy;
+    utilityMeterNumbers: string;
 }

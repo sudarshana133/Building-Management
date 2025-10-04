@@ -1,14 +1,10 @@
 import { theme } from "@/styles/theme";
 import {
-  Entypo,
   FontAwesome,
   FontAwesome6,
-  Ionicons,
   MaterialCommunityIcons,
-  MaterialIcons,
 } from "@expo/vector-icons";
-import { router } from "expo-router";
-import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { StyleSheet, Text, View } from "react-native";
 import { Button, Card, Surface } from "react-native-paper";
 import { moderateScale, scale, verticalScale } from "react-native-size-matters";
 import ImageCarousel from "../shared/ImageCarousel";
@@ -24,6 +20,7 @@ interface PropertyCardProps {
   numberOfBathrooms: number;
   sqaureFeet: number;
   onViewDetails: () => void;
+  onAddUnitClick: () => void;
 }
 
 const PropertyCard = ({
@@ -37,39 +34,8 @@ const PropertyCard = ({
   numberOfBathrooms,
   sqaureFeet,
   onViewDetails,
+  onAddUnitClick,
 }: PropertyCardProps) => {
-  const cardItems = [
-    {
-      icon: <Entypo name="tools" size={moderateScale(18)} color="#666" />,
-      text: "Maintenance",
-      onPress: () => {
-        router.push("/maintenance");
-      },
-    },
-    {
-      icon: (
-        <MaterialIcons name="message" size={moderateScale(18)} color="#666" />
-      ),
-      text: "Messages",
-      onPress: () => {
-        router.push("/messages");
-      },
-    },
-    {
-      icon: (
-        <Ionicons
-          name="document-text-outline"
-          size={moderateScale(18)}
-          color="#666"
-        />
-      ),
-      text: "Documents",
-      onPress: () => {
-        router.push("/documents");
-      },
-    },
-  ];
-
   const renderFeatureItem = (
     icon: keyof typeof MaterialCommunityIcons.glyphMap,
     value: number,
@@ -115,40 +81,31 @@ const PropertyCard = ({
             <Text style={styles.statLabel}>Tenants</Text>
           </View>
         </View>
-        {/* Action Buttons */}
-        <View style={styles.actionsContainer}>
-          {cardItems.map((cardItem, index) => (
-            <TouchableOpacity
-              key={index}
-              onPress={cardItem.onPress}
-              style={styles.actionButton}
-            >
-              <Surface style={styles.actionSurface}>
-                {cardItem.icon}
-                <Text style={styles.actionText} numberOfLines={1}>
-                  {cardItem.text}
-                </Text>
-              </Surface>
-            </TouchableOpacity>
-          ))}
-        </View>
         {/* Features Section */}
         <Surface style={styles.featuresContainer}>
           {renderFeatureItem("bed", numberOfBedrooms, "Bed Room")}
           {renderFeatureItem("shower", numberOfBathrooms, "Bath rooms")}
           {renderFeatureItem("ruler-square", sqaureFeet, "sq ft")}
         </Surface>
-        {/* View Details Button */}
+      </Card.Content>
+      <Card.Actions style={styles.actionsContainer}>
         <Button
-          mode="contained"
+          mode="outlined"
+          icon="plus"
+          onPress={onAddUnitClick}
+          style={styles.viewDetailsButton}
+        >
+          Add Unit
+        </Button>
+        <Button
+          mode="outlined"
+          icon="chart-line-variant"
           onPress={onViewDetails}
           style={styles.viewDetailsButton}
-          contentStyle={styles.viewDetailsContent}
-          labelStyle={styles.viewDetailsLabel}
         >
           View Details
         </Button>
-      </Card.Content>
+      </Card.Actions>
     </Card>
   );
 };
@@ -208,9 +165,9 @@ const styles = StyleSheet.create({
   },
   actionsContainer: {
     flexDirection: "row",
-    justifyContent: "space-between",
+    justifyContent: "space-evenly",
     marginBottom: verticalScale(12),
-    gap: scale(8),
+    paddingHorizontal: scale(16),
   },
   actionButton: {
     flex: 1,
@@ -258,7 +215,7 @@ const styles = StyleSheet.create({
   },
   viewDetailsButton: {
     borderRadius: moderateScale(8),
-    backgroundColor: theme.colors.backgroundColor,
+    flex: 1,
   },
   viewDetailsContent: {
     paddingVertical: verticalScale(2),

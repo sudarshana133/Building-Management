@@ -1,3 +1,5 @@
+import { Balcony, Furnished, Occupancy } from "@/types/unitdetail";
+
 export interface BaseResponse {
     errors: any;
     message: string;
@@ -6,16 +8,16 @@ export interface BaseResponse {
     timestamp: string;
 }
 export interface UnitData {
-    balcony: string;
+    balcony: Balcony;
     bathrooms: number;
     bedrooms: number;
     createdAt: string;
     documents: string | null;
     floor: number;
-    furnished: string;
+    furnished: Furnished;
     id: string;
     maintenanceCharges: number;
-    occupancyStatus: string;
+    occupancyStatus: Occupancy;
     rent: number;
     securityDeposit: number;
     squareFootage: number;
