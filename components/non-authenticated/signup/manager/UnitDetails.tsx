@@ -91,7 +91,15 @@ const UnitDetails = ({
           },
           unitId
         );
-        console.log("Reponse", res);
+        if (res) {
+          router.push("/(authenticated)/manager/");
+          reset();
+          ToastHelper.success({
+            title: "Edited unit",
+          });
+        } else {
+          throw new Error("Failed to edit unit");
+        }
       }
     } catch (error) {
       if (error instanceof z.ZodError) {

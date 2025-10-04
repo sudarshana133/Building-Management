@@ -24,6 +24,7 @@ export interface UnitData {
     tenantEmail: string | null;
     tenantName: string | null;
     tenantPhone: string | null;
+    tenantId: string;
     unitNumber: string;
     unitType: string;
     updatedAt: string;

@@ -15,18 +15,18 @@ export interface UnitDetail {
 }
 
 export enum Balcony {
-    Yes = "yes",
-    No = "no"
+    Yes = "YES",
+    No = "NO"
 }
 
 export enum Furnished {
-    Furnished = "furnished",
-    SemiFurnished = "semi-furnished",
-    Unfurnished = "unfurnished"
+    Furnished = "FURNISHED",
+    SemiFurnished = "SEMI-FURNISHED",
+    Unfurnished = "UNFURNISHED"
 }
 
 export enum Occupancy {
-    Vacant  = "VACANT",
+    Vacant = "VACANT",
     Occupied = "OCCUPIED",
     UnderMaintenance = "UNDER-MAINTENANCE",
 }

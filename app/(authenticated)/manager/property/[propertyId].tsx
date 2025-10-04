@@ -60,13 +60,12 @@ const PropertyDetails = () => {
           if (!isCancelled) {
             const propertyData = propertyRes.data;
             const unitData = unitRes.data;
-            // TODO -> Update the occpied and vacant details
             setPropertyDetails({
               propertyName: propertyData.name,
               propertyAddress: propertyData.address,
               totalUnit: propertyData.totalUnits,
-              occupied: 0,
-              vacant: 0,
+              occupied: propertyData.occupiedUnits,
+              vacant: propertyData.vacantUnits,
               units: unitData.map((unit) => ({
                 unitId: unit.id,
                 unitName: unit.unitNumber,
@@ -281,7 +280,31 @@ const PropertyDetails = () => {
               })}
             </View>
           ) : (
-            <Text style={styles.noUnitsText}>No units found</Text>
+            <>
+              <View
+                style={{
+                  flexDirection: "column",
+                  alignItems: "center",
+                  gap: scale(12),
+                  paddingVertical: verticalScale(20),
+                }}
+              >
+                <Text style={styles.noUnitsText}>No units found</Text>
+                <Button
+                  mode="contained"
+                  style={{ maxWidth: "40%" }}
+                  onPress={() => {
+                    router.push({
+                      pathname:
+                        "/(authenticated)/manager/addUnit/[[...params]]",
+                      params: { propertyId },
+                    });
+                  }}
+                >
+                  <Text>Add Unit</Text>
+                </Button>
+              </View>
+            </>
           )}
         </Card.Content>
       </Card>

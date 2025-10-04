@@ -126,7 +126,7 @@ export const getLatestOpenRequestMessage = async (): Promise<LatestOpenRequestMe
             return null;
         }
         const response: LatestOpenRequestMessage = {
-            tenantPhoto: null,
+            tenantPhoto: data.data[length - 1].tenantPhoto,
             tenantName: data.data[length - 1].tenantName,
             maintenanceRequestDescription: data.data[length - 1].description,
             time: data.data[length - 1].createdAt

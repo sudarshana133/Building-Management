@@ -193,6 +193,7 @@ export interface GetTenantResponse extends BaseResponse {
         totalActiveLeases: number;
         totalProperties: number;
         totalMonthlyRent: number;
+        photo: string | null;
     }
 }
 
@@ -301,6 +302,7 @@ export interface MaintenanceRequestDetail {
     tenantEmail: string;
     tenantId: string;
     tenantName: string;
+    tenantPhoto: string | null;
     assignedToEmail: string | null;
     assignedToId: string | null;
     assignedToName: string | null;
@@ -330,6 +332,8 @@ export interface GetPropertyDetailResponse extends BaseResponse {
         totalUnits: number;
         updatedAt: string;
         yearBuilt: number | null;
+        occupiedUnits: number;
+        vacantUnits: number;
     };
 }
 export interface GetUnitsUnderPropertyResponse extends BaseResponse {

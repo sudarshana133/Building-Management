@@ -84,6 +84,8 @@ export const getTenant = async (tenantId: string): Promise<GetTenantResponse> =>
                 Authorization: `Bearer ${token}`
             }
         });
+          console.log(JSON.stringify(res.data, null, 2));
+
         return res.data;
     } catch (error) {
         if (isAxiosError(error) && error.response?.status === 401) {
