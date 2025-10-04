@@ -70,6 +70,8 @@ interface TenantData {
   // nextDueRent: NextDue;
   units: TenantUnit[];
   totalUnits: number;
+  photo: string | null;
+  accountStatus: string;
 }
 
 interface PropertyInfo {
@@ -148,8 +150,10 @@ const TenantDetails: React.FC = () => {
             id: tenantDetails.tenantId,
             name: `${tenantDetails.firstName} ${tenantDetails.lastName}`,
             email: tenantDetails.email,
+            photo: tenantDetails.photo,
             contactNumber: tenantDetails.phone,
-            address: "",
+            accountStatus: tenantDetails.accountStatus,
+            address: tenantDetails?.properties[0].propertyAddress || "",
             propertyName: "",
             profilePicture: null,
             contractPeriod: { start: "", end: "" },
@@ -201,17 +205,23 @@ const TenantDetails: React.FC = () => {
           <Card.Content style={styles.profileContent}>
             <View style={styles.profileHeader}>
               <View style={styles.avatarContainer}>
-                <Avatar.Text
-                  size={scale(64)}
-                  label={tenant.name
-                    .split(" ")
-                    .map((n) => n[0])
-                    .join("")
-                    .toUpperCase()}
-                  style={styles.avatar}
-                  labelStyle={styles.avatarLabel}
-                />
-                <View style={styles.statusIndicator} />
+                {tenant.photo ? (
+                  <Avatar.Image source={{ uri: tenant.photo }} />
+                ) : (
+                  <Avatar.Text
+                    size={scale(64)}
+                    label={tenant.name
+                      .split(" ")
+                      .map((n) => n[0])
+                      .join("")
+                      .toUpperCase()}
+                    style={styles.avatar}
+                    labelStyle={styles.avatarLabel}
+                  />
+                )}
+                {tenant.accountStatus === "ACTIVE" && (
+                  <View style={styles.statusIndicator} />
+                )}
               </View>
               <View style={styles.profileInfo}>
                 <Text variant="headlineSmall" style={styles.tenantName}>
@@ -250,7 +260,7 @@ const TenantDetails: React.FC = () => {
         </Text>
         <View style={styles.propertyGroupContainer}>
           {properties.map((property, propertyIdx) => (
-            <View key={property.propertyName} style={styles.propertyCard}>
+            <View key={propertyIdx} style={styles.propertyCard}>
               {/* Property Header */}
               <View style={styles.propertyHeader}>
                 <View style={styles.propertyIconBox}>
@@ -273,7 +283,7 @@ const TenantDetails: React.FC = () => {
               <View style={styles.unitsList}>
                 {property.units.map((unit, unitIdx) => (
                   <Surface
-                    key={unit.id}
+                    key={unitIdx}
                     style={[
                       styles.unitCard,
                       {
