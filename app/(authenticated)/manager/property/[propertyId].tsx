@@ -1,4 +1,5 @@
 import {
+  deleteProperty,
   getPropertyDetail,
   getUnitsUnderProperty,
 } from "@/api/manager/property";
@@ -39,6 +40,7 @@ const PropertyDetails = () => {
   const [isLoading, setIsLoading] = useState(false);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [selectedUnitId, setSelectedUnitId] = useState<string | null>(null);
+  const [propertyModalOpen, setIsPropertyModalOpen] = useState(false);
 
   const propertyImages = [
     require("@/assets/images/dummy/apartment-img1.png"),
@@ -126,6 +128,22 @@ const PropertyDetails = () => {
       });
     } finally {
       setIsModalOpen(false);
+    }
+  };
+
+  const handlePropertyDelete = async () => {
+    try {
+      const response = await deleteProperty(propertyId as string);
+      if (response.success) {
+        ToastHelper.success({
+          title: "Property deleted successfully",
+        });
+        router.back();
+      }
+    } catch {
+      ToastHelper.error({
+        title: "Failed to delete property",
+      });
     }
   };
 
@@ -308,6 +326,17 @@ const PropertyDetails = () => {
           )}
         </Card.Content>
       </Card>
+      <Button
+        mode="contained"
+        onPress={() => {
+          setIsPropertyModalOpen(true);
+        }}
+        style={styles.deletePropertyButton}
+        labelStyle={styles.deletePropertyLabel}
+        uppercase={false}
+      >
+        Delete Property
+      </Button>
       {isModalOpen && (
         <CustomModal
           title="Delete Unit"
@@ -316,6 +345,16 @@ const PropertyDetails = () => {
           onConfirm={handleDelete}
           onCancel={() => setIsModalOpen(false)}
           visible={isModalOpen}
+        />
+      )}
+      {propertyModalOpen && (
+        <CustomModal
+          title="Delete Property"
+          description="Are you sure you want to delete this property?"
+          confirmText="Delete"
+          onConfirm={handlePropertyDelete}
+          onCancel={() => setIsPropertyModalOpen(false)}
+          visible={propertyModalOpen}
         />
       )}
     </ScrollView>
@@ -495,5 +534,18 @@ const styles = StyleSheet.create({
 
   deleteUnitLabel: {
     color: "#E94040",
+  },
+  deletePropertyButton: {
+    marginHorizontal: scale(12),
+    marginTop: verticalScale(12),
+    backgroundColor: "#FFEBEB",
+    borderColor: theme.colors.error,
+    borderWidth: 1,
+    borderRadius: moderateScale(12),
+  },
+  deletePropertyLabel: {
+    color: theme.colors.error,
+    fontSize: moderateScale(14),
+    fontWeight: "600",
   },
 });
