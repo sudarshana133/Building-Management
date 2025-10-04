@@ -63,6 +63,20 @@ const ManagerLayout = () => {
           headerTitleStyle: { color: theme.colors.primary },
         }}
       />
+      <Stack.Screen
+        name="property/[propertyId]"
+        options={{
+          headerTitle: "Property Details",
+          headerTitleStyle: { color: theme.colors.primary },
+        }}
+      />
+      <Stack.Screen
+        name="unit/[unitId]"
+        options={{
+          headerTitle: "Unit Details",
+          headerTitleStyle: { color: theme.colors.primary },
+        }}
+      />
     </Stack>
   );
 };

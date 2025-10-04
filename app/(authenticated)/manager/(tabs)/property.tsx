@@ -39,7 +39,9 @@ const Property = () => {
       contentContainerStyle={styles.container}
       style={{ flex: 1 }}
       showsVerticalScrollIndicator={false}
-      refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
+      refreshControl={
+        <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
+      }
     >
       {properties.length > 0 ? (
         properties.map((property) => (
@@ -60,8 +62,8 @@ const Property = () => {
             sqaureFeet={1500}
             onViewDetails={() =>
               router.push({
-                pathname: "/(authenticated)/manager/[leaseId]",
-                params: { leaseId: property.id },
+                pathname: "/(authenticated)/manager/property/[propertyId]",
+                params: { propertyId: property.id },
               })
             }
           />
