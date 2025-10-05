@@ -172,3 +172,30 @@ export const deleteProperty = async (propertyId: string) => {
         throw new Error("Some error occured while deleting the property");
     }
 }
+
+export const editProperty = async (property: Property, propertyId: string): Promise<AddPropertyResponse> => {
+    try {
+        const accessToken = await getToken();
+        if (!accessToken) {
+            throw new Error("Authentication required");
+        }
+        const res = await axios.put(`${BACKEND_URL}/properties/buildings/${propertyId}`, {
+            name: property.propertyName,
+            address: property.propertyAddress,
+            propertyType: property.propertyType,
+            residentialType: property.residentialType,
+            totalUnits: property.numberOfUnits,
+        }, {
+            headers: {
+                Authorization: `Bearer ${accessToken}`
+            }
+        });
+        const data: AddPropertyResponse = res.data;
+        return data;
+    } catch (error) {
+        if (isAxiosError(error) && error.response?.status === 401) {
+            await handleAuthenticationFailure();
+        }
+        throw new Error("Unexpected error while editing property");
+    }
+}

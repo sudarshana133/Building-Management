@@ -1,4 +1,4 @@
-import { getLeaseData } from "@/api/manager/tenant";
+import { getLeaseData } from "@/api/manager/lease";
 import AddTenantForm from "@/components/authenticated/manager/AddTenantForm";
 import { theme } from "@/styles/theme";
 import { EditTenantType } from "@/types/shared/tenant";

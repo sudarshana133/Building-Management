@@ -365,3 +365,30 @@ export interface EditUnitDetails {
 export interface GetAllTenantResponse extends BaseResponse {
     data: TenantData[];
 }
+
+export interface GetUpcomingLeaseExpirationResponse extends BaseResponse {
+    data: UpcomingLeaseExpirationData[];
+}
+
+export interface UpcomingLeaseExpirationData {
+    createdAt: string;
+    endDate: string;
+    id: string;
+    isActive: boolean;
+    leaseDuration: string;
+    leaseId: string;
+    leaseStatus: string;
+    managerEmail: string;
+    managerId: string;
+    managerName: string;
+    monthlyRent: number;
+    paymentFrequency: string | null;
+    propertyName: string;
+    securityDeposit: number;
+    startDate: string;
+    tenantEmail: string;
+    tenantId: string;
+    tenantName: string;
+    tenantPhone: string;
+    updatedAt: string;
+}

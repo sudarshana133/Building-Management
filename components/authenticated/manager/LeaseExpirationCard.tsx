@@ -1,59 +1,119 @@
+import { getUpcomingLeaseExpiration } from "@/api/manager/lease";
+import { UpcomingLeaseExpirationData } from "@/api/manager/types";
+import { dateFormatFromString } from "@/utils/date-format";
+import { MaterialIcons } from "@expo/vector-icons";
+import { useFocusEffect } from "expo-router";
+import React, { useCallback, useState } from "react";
 import { Image, StyleSheet, Text, View } from "react-native";
 import { moderateScale, scale, verticalScale } from "react-native-size-matters";
+import LeaseExpirationSkeleton from "./skeletons/LeaseExpirationSkeleton";
 
-interface LeaseExpirationCardProps {
-  leaseTermStart: string;
-  leaseTermEnd: string;
-  leaseDuration: string;
-  propertyName: string;
-  propertyId: string;
-  propertyAddress: string;
-  imageSource?: any; // Optional: pass an image source as prop
-}
+const LeaseExpirationCard = () => {
+  const [leaseExpirationDetails, setLeaseExpirationDetails] = useState<
+    UpcomingLeaseExpirationData[] | null
+  >([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [months] = useState(3);
 
-const LeaseExpirationCard = ({
-  leaseTermStart,
-  leaseTermEnd,
-  leaseDuration,
-  propertyName,
-  propertyId,
-  propertyAddress,
-  imageSource,
-}: LeaseExpirationCardProps) => {
+  useFocusEffect(
+    useCallback(() => {
+      let isCancelled = false;
+      const fetchLeaseExpirationDetails = async () => {
+        try {
+          const response = await getUpcomingLeaseExpiration(months);
+
+          if (!isCancelled) {
+            if (response && response.data) {
+              setLeaseExpirationDetails(response.data);
+            } else {
+              setLeaseExpirationDetails(null);
+            }
+          }
+        } catch {
+          if (!isCancelled) {
+            setLeaseExpirationDetails(null);
+          }
+        } finally {
+          if (!isCancelled) {
+            setIsLoading(false);
+          }
+        }
+      };
+      fetchLeaseExpirationDetails();
+      return () => {
+        isCancelled = true;
+      };
+    }, [months])
+  );
+
+  if (isLoading) {
+    return <LeaseExpirationSkeleton />;
+  }
+
+  if (!leaseExpirationDetails || leaseExpirationDetails.length === 0) {
+    return null;
+  }
+
   return (
     <View style={styles.cardContainer}>
       {/* Header */}
       <Text style={styles.cardTitle}>Upcoming Lease Expirations</Text>
-      <View style={styles.metaRow}>
-        <View style={styles.metaCol}>
-          <Text style={styles.metaLabel}>Lease Term</Text>
-          <Text style={styles.metaValue}>
-            {leaseTermStart} - {leaseTermEnd}
-          </Text>
-        </View>
-        <View style={styles.metaCol}>
-          <Text style={styles.metaLabel}>Lease Duration</Text>
-          <Text style={styles.metaValue}>{leaseDuration}</Text>
-        </View>
-      </View>
+      {leaseExpirationDetails.length > 0 ? (
+        leaseExpirationDetails.map((item, index) => (
+          <React.Fragment key={item.id}>
+            <View style={styles.leaseItemContainer}>
+              <View style={styles.metaRow}>
+                <View style={styles.metaCol}>
+                  <Text style={styles.metaLabel}>Lease Term</Text>
+                  <Text style={styles.metaValue}>
+                    {dateFormatFromString(item.startDate)} -{" "}
+                    {dateFormatFromString(item.endDate)}
+                  </Text>
+                </View>
+                <View style={styles.metaCol}>
+                  <Text style={styles.metaLabel}>Lease Duration</Text>
+                  <Text style={styles.metaValue}>{item.leaseDuration}</Text>
+                </View>
+              </View>
 
-      {/* Property Info */}
-      <View style={styles.propertyInfoRow}>
-        <Image
-          source={
-            imageSource
-              ? imageSource
-              : require("@/assets/images/dummy/image.png")
-          }
-          style={styles.propertyImage}
-          resizeMode="cover"
-        />
-        <View style={styles.propertyDetails}>
-          <Text style={styles.propertyName}>{propertyName}</Text>
-          <Text style={styles.propertyId}>{propertyId}</Text>
-          <Text style={styles.propertyAddress}>{propertyAddress}</Text>
-        </View>
-      </View>
+              {/* Property Info */}
+              <View style={styles.propertyInfoRow}>
+                <Image
+                  source={require("@/assets/images/dummy/image.png")}
+                  style={styles.propertyImage}
+                  resizeMode="cover"
+                />
+                <View style={styles.propertyDetails}>
+                  <Text style={styles.propertyName} numberOfLines={1}>
+                    {item.propertyName}
+                  </Text>
+                  <Text style={styles.tenantName}>
+                    Tenant: {item.tenantName}
+                  </Text>
+                  <View style={styles.propertyAddressContainer}>
+                    <MaterialIcons
+                      name="location-on"
+                      size={moderateScale(12)}
+                      color="#6B7280"
+                    />
+                    <Text style={styles.propertyAddress} numberOfLines={1}>
+                      123 Main St, Anytown, USA
+                    </Text>
+                  </View>
+                  <Text style={styles.leaseIdText}>{item.leaseId}</Text>
+                </View>
+              </View>
+            </View>
+            {index < leaseExpirationDetails.length - 1 && (
+              <View style={styles.separator} />
+            )}
+          </React.Fragment>
+        ))
+      ) : (
+        <Text style={styles.emptyText}>
+          No upcoming lease expirations in the next {months} months.
+        </Text>
+      )}
     </View>
   );
 };
@@ -73,6 +133,9 @@ const styles = StyleSheet.create({
     shadowOffset: { width: 0, height: 2 },
     elevation: 3,
   },
+  leaseItemContainer: {
+    marginBottom: verticalScale(15),
+  },
   cardTitle: {
     fontSize: moderateScale(17),
     fontWeight: "600",
@@ -80,6 +143,7 @@ const styles = StyleSheet.create({
     marginBottom: verticalScale(8),
     letterSpacing: 0.1,
   },
+
   metaRow: {
     flexDirection: "row",
     justifyContent: "space-around",
@@ -104,8 +168,8 @@ const styles = StyleSheet.create({
     marginTop: verticalScale(3),
   },
   propertyImage: {
-    width: scale(60),
-    height: scale(60),
+    width: scale(80),
+    height: scale(80),
     borderRadius: moderateScale(12),
     backgroundColor: "#F6F6F9",
     marginRight: scale(13),
@@ -120,15 +184,37 @@ const styles = StyleSheet.create({
     fontWeight: "600",
     marginBottom: verticalScale(2),
   },
-  propertyId: {
+  tenantName: {
+    fontSize: moderateScale(13),
+    color: "#4B5563",
+    fontWeight: "500",
+    marginBottom: verticalScale(3),
+  },
+  leaseIdText: {
     fontSize: moderateScale(12),
     color: "#6B6D7B",
-    fontWeight: "500",
-    marginBottom: verticalScale(2),
+    fontWeight: "400",
+  },
+  propertyAddressContainer: {
+    flexDirection: "row",
+    alignItems: "center",
+    marginBottom: verticalScale(3),
   },
   propertyAddress: {
     fontSize: moderateScale(12),
     color: "#6B7280",
     fontWeight: "400",
+    marginLeft: scale(4),
+    flexShrink: 1,
+  },
+  separator: {
+    height: 1,
+    backgroundColor: "#E5E7EB",
+    marginVertical: verticalScale(10),
+  },
+  emptyText: {
+    textAlign: "center",
+    fontSize: moderateScale(14),
+    color: "#6B7280",
   },
 });

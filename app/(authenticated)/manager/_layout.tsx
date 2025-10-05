@@ -84,6 +84,13 @@ const ManagerLayout = () => {
           headerTitleStyle: { color: theme.colors.primary },
         }}
       />
+      <Stack.Screen
+        name="editProperty/[propertyId]"
+        options={{
+          headerTitle: "Edit Property",
+          headerTitleStyle: { color: theme.colors.primary },
+        }}
+      />
     </Stack>
   );
 };

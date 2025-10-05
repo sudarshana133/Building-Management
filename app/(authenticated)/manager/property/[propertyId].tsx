@@ -33,7 +33,7 @@ interface PropertyDetail {
   }[];
 }
 const PropertyDetails = () => {
-  const { propertyId } = useLocalSearchParams();
+  const { propertyId } = useLocalSearchParams<{ propertyId: string }>();
   const [propertyDetails, setPropertyDetails] = useState<PropertyDetail | null>(
     null
   );
@@ -145,6 +145,13 @@ const PropertyDetails = () => {
         title: "Failed to delete property",
       });
     }
+  };
+
+  const handleEditProperty = (propertyId: string) => {
+    router.push({
+      pathname: "/(authenticated)/manager/editProperty/[propertyId]",
+      params: { propertyId },
+    });
   };
 
   if (isLoading) {
@@ -326,17 +333,31 @@ const PropertyDetails = () => {
           )}
         </Card.Content>
       </Card>
-      <Button
-        mode="contained"
-        onPress={() => {
-          setIsPropertyModalOpen(true);
-        }}
-        style={styles.deletePropertyButton}
-        labelStyle={styles.deletePropertyLabel}
-        uppercase={false}
-      >
-        Delete Property
-      </Button>
+      <View style={styles.propertyActions}>
+        <Button
+          icon="pencil"
+          mode="outlined"
+          style={styles.editPropertyButton}
+          labelStyle={styles.editPropertyLabel}
+          uppercase={false}
+          onPress={() => {
+            handleEditProperty(propertyId);
+          }}
+        >
+          Edit Property
+        </Button>
+        <Button
+          mode="contained"
+          onPress={() => {
+            setIsPropertyModalOpen(true);
+          }}
+          style={styles.deletePropertyButton}
+          labelStyle={styles.deletePropertyLabel}
+          uppercase={false}
+        >
+          Delete Property
+        </Button>
+      </View>
       {isModalOpen && (
         <CustomModal
           title="Delete Unit"
@@ -536,8 +557,6 @@ const styles = StyleSheet.create({
     color: "#E94040",
   },
   deletePropertyButton: {
-    marginHorizontal: scale(12),
-    marginTop: verticalScale(12),
     backgroundColor: "#FFEBEB",
     borderColor: theme.colors.error,
     borderWidth: 1,
@@ -547,5 +566,25 @@ const styles = StyleSheet.create({
     color: theme.colors.error,
     fontSize: moderateScale(14),
     fontWeight: "600",
+  },
+  propertyActions: {
+    marginTop: verticalScale(12),
+    paddingHorizontal: moderateScale(12),
+    gap: verticalScale(12),
+    flexDirection: "row",
+    alignItems: "center",
+  },
+  editPropertyButton: {
+    flex: 1,
+    borderRadius: moderateScale(12),
+    borderColor: theme.colors.primary,
+    borderWidth: 1,
+    backgroundColor: theme.colors.background,
+  },
+  editPropertyLabel: {
+    color: theme.colors.primary,
+    fontSize: moderateScale(14),
+    fontWeight: "600",
+    textTransform: "none",
   },
 });

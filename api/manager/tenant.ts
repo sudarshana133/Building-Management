@@ -1,7 +1,7 @@
 import { getToken, handleAuthenticationFailure } from "@/utils/token";
 import axios, { isAxiosError } from "axios";
 import { BACKEND_URL } from "..";
-import { AddTenantRequest, EditTenantLeaseRequest, GetAllTenantResponse, GetTenantResponse, GetTenantsResponse, GlobalTenantSearchResponse, LeaseDataResponse } from "./types";
+import { AddTenantRequest, GetAllTenantResponse, GetTenantResponse, GetTenantsResponse, GlobalTenantSearchResponse } from "./types";
 
 export const searchTenantsFromApi = async (searchTerm: string): Promise<GlobalTenantSearchResponse> => {
     try {
@@ -95,52 +95,6 @@ export const getTenant = async (tenantId: string): Promise<GetTenantResponse> =>
     }
 }
 
-export const getLeaseData = async (leaseConnectionId: string): Promise<LeaseDataResponse> => {
-    try {
-        const token = await getToken();
-        if (!token) {
-            throw new Error("Authentication required");
-        }
-        const res = await axios.get(`${BACKEND_URL}/leases/${leaseConnectionId}`, {
-            headers: {
-                Authorization: `Bearer ${token}`
-            }
-        });
-        return res.data;
-    } catch (error) {
-        if (isAxiosError(error) && error.response?.status === 401) {
-            await handleAuthenticationFailure();
-        }
-        if (isAxiosError(error) && error.response?.data) {
-            throw new Error(error.response.data.message || "Failed to edit tenant lease");
-        }
-        throw new Error("Failed to edit tenant lease")
-    }
-}
-
-export const editTenantLease = async (data: EditTenantLeaseRequest, leaseConnectionId: string) => {
-    try {
-        const token = await getToken();
-        if (!token) {
-            throw new Error("Authentication required");
-        }
-        const res = await axios.put(`${BACKEND_URL}/leases/${leaseConnectionId}`, data, {
-            headers: {
-                Authorization: `Bearer ${token}`
-            }
-        });
-        return res.data;
-    } catch (error) {
-        if (isAxiosError(error) && error.response?.status === 401) {
-            await handleAuthenticationFailure();
-        }
-        if (isAxiosError(error) && error.response?.data) {
-            throw new Error(error.response.data.message || "Failed to edit tenant lease");
-        }
-        throw new Error("Failed to edit tenant lease")
-    }
-}
-
 export const getAllTenants = async (): Promise<GetAllTenantResponse> => {
     try {
         const token = await getToken();
@@ -152,7 +106,6 @@ export const getAllTenants = async (): Promise<GetAllTenantResponse> => {
                 Authorization: `Bearer ${token}`
             }
         });
-        console.log(res.data);
         return res.data;
     } catch (error) {
         if (isAxiosError(error) && error.response?.status === 401) {
