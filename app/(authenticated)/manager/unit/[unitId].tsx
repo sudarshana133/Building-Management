@@ -8,7 +8,7 @@ import { theme } from "@/styles/theme";
 import { MaterialCommunityIcons } from "@expo/vector-icons";
 import { router, useLocalSearchParams } from "expo-router";
 import React, { useCallback, useEffect, useState } from "react";
-import { Alert, ScrollView, StyleSheet, View } from "react-native";
+import { ScrollView, StyleSheet, View } from "react-native";
 import { Button, Card, Chip, Divider, Icon, Text } from "react-native-paper";
 import { moderateScale, verticalScale } from "react-native-size-matters";
 
@@ -52,7 +52,10 @@ const UnitDetails: React.FC = () => {
   };
 
   const handleEditTenant = () => {
-    Alert.alert("Edit Tenant", "Edit tenant functionality to be implemented");
+    router.push({
+      pathname: "/(authenticated)/manager/addTenant",
+      params: { tenantId: unitDetails?.tenantId },
+    });
   };
 
   const handleDeleteTenant = async () => {

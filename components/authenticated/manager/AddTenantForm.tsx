@@ -1,8 +1,5 @@
-import {
-  connectTenantToProperty,
-  editTenantLease,
-  getAllTenants,
-} from "@/api/manager/tenant";
+import { editTenantLease } from "@/api/manager/lease";
+import { connectTenantToProperty, getAllTenants } from "@/api/manager/tenant";
 import { unoccupiedUnits } from "@/api/manager/unit";
 import { UnitData } from "@/api/types";
 import DropDown from "@/components/ui/DropDown";

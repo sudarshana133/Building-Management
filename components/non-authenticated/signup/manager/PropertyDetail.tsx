@@ -1,11 +1,11 @@
-import { addProperty } from "@/api/manager/property";
+import { addProperty, editProperty } from "@/api/manager/property";
 import ToastHelper from "@/components/ui/Toast";
 import { propertyDetailFields } from "@/constants/manager/PropertyDetailFields";
 import { PropertyDetailInfo } from "@/schemas/validation";
 import { usePropertyDetailStore } from "@/store/propertyDetailForm";
 import { Property, PropertyFieldType, PropertyType } from "@/types/property";
 import { Picker } from "@react-native-picker/picker";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { TextInput } from "react-native-paper";
 import { moderateScale, scale, verticalScale } from "react-native-size-matters";
@@ -16,11 +16,13 @@ const PropertyDetail = ({
   setCurrentStep,
   totalSteps,
   setPropertyId,
+  propertyId,
 }: {
-  currentStep: number;
-  setCurrentStep: React.Dispatch<React.SetStateAction<number>>;
-  totalSteps: number;
-  setPropertyId: React.Dispatch<React.SetStateAction<string>>;
+  currentStep?: number;
+  setCurrentStep?: React.Dispatch<React.SetStateAction<number>>;
+  totalSteps?: number;
+  setPropertyId?: React.Dispatch<React.SetStateAction<string>>;
+  propertyId?: string;
 }) => {
   const { property, setProperty, reset } = usePropertyDetailStore();
   const [propertyDetails, setPropertyDetails] = useState<Property>({
@@ -30,6 +32,11 @@ const PropertyDetail = ({
     numberOfUnits: property.numberOfUnits || 0,
     propertyType: property.propertyType || PropertyType.Residential,
   });
+
+  useEffect(() => {
+    setPropertyDetails(property);
+  }, [property]);
+
   const [errors, setErrors] = useState<{
     propertyName?: string;
     propertyManagerName?: string;
@@ -44,23 +51,28 @@ const PropertyDetail = ({
   ];
 
   const handleNextPress = async () => {
-    if (currentStep < totalSteps) {
+    if (currentStep && totalSteps && currentStep < totalSteps) {
       try {
         PropertyDetailInfo.parse(propertyDetails);
         setErrors({});
         setProperty(propertyDetails);
-        const res = await addProperty(propertyDetails);
-        if (res) {
-          setPropertyId(res.data.id);
-          setCurrentStep(currentStep + 1);
-          ToastHelper.success({
-            title: `Property "${propertyDetails.propertyName}" added successfully.`,
-          });
-          reset();
-        } else {
-          throw new Error("Error occured while adding property");
+        if (setPropertyId) {
+          const res = await addProperty(propertyDetails);
+          if (res) {
+            setPropertyId(res.data.id);
+            if (setCurrentStep) {
+              setCurrentStep(currentStep + 1);
+            }
+            ToastHelper.success({
+              title: `Property "${propertyDetails.propertyName}" added successfully.`,
+            });
+            reset();
+          } else {
+            throw new Error("Error occured while adding property");
+          }
         }
       } catch (error) {
+        console.log(JSON.stringify(error));
         if (error instanceof z.ZodError) {
           const formatted = error.format();
           setErrors({
@@ -73,6 +85,26 @@ const PropertyDetail = ({
         } else {
           ToastHelper.error({
             title: "Error occured while adding property",
+          });
+        }
+      }
+    } else {
+      // If the current step is not there it means we are editing
+      if (propertyId) {
+        try {
+          // This means we are trying to edit the property
+          const res = await editProperty(propertyDetails, propertyId);
+          if (res.success) {
+            ToastHelper.success({
+              title: `Successfuly updated`,
+              message: `Property "${propertyDetails.propertyName}" updated successfully.`,
+            });
+          } else {
+            throw new Error("Error occured while updating property");
+          }
+        } catch {
+          ToastHelper.error({
+            title: "Error occured while updating property",
           });
         }
       }
@@ -173,7 +205,9 @@ const PropertyDetail = ({
 
         {/* Next Button */}
         <TouchableOpacity style={styles.nextButton} onPress={handleNextPress}>
-          <Text style={styles.nextButtonText}>Next</Text>
+          <Text style={styles.nextButtonText}>
+            {propertyId ? "Update" : "Next"}
+          </Text>
         </TouchableOpacity>
       </View>
     </View>
