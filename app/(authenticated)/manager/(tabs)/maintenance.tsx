@@ -11,9 +11,25 @@ import { theme } from "@/styles/theme";
 import { STATUS } from "@/types/shared/maintenance";
 import { router } from "expo-router";
 import React, { useCallback, useEffect, useState } from "react";
-import { RefreshControl, ScrollView, StyleSheet, View } from "react-native";
-import { Chip, Searchbar, Text } from "react-native-paper";
+import {
+  LayoutAnimation,
+  Platform,
+  RefreshControl,
+  ScrollView,
+  StyleSheet,
+  TouchableOpacity,
+  UIManager,
+  View,
+} from "react-native";
+import { Chip, IconButton, Searchbar, Text } from "react-native-paper";
 import { moderateScale, scale, verticalScale } from "react-native-size-matters";
+
+if (
+  Platform.OS === "android" &&
+  UIManager.setLayoutAnimationEnabledExperimental
+) {
+  UIManager.setLayoutAnimationEnabledExperimental(true);
+}
 
 interface MaintenanceRequest {
   id: string;
@@ -57,8 +73,8 @@ const Maintenance = () => {
   const [maintenanceRequests, setMaintenanceRequests] = useState<
     MaintenanceRequest[]
   >([]);
+  const [filterExpanded, setFilterExpanded] = useState(true);
 
-  // Fetch maintenance requests
   const fetchData = useCallback(async () => {
     setLoading(true);
     try {
@@ -96,7 +112,6 @@ const Maintenance = () => {
     setRefreshing(false);
   }, [fetchData]);
 
-  // Fetch properties
   useEffect(() => {
     (async () => {
       try {
@@ -110,7 +125,6 @@ const Maintenance = () => {
     })();
   }, []);
 
-  // fetch the units of a particular property
   useEffect(() => {
     (async () => {
       try {
@@ -129,30 +143,21 @@ const Maintenance = () => {
     })();
   }, [selectedPropertyId]);
 
-  // Filter logic (status + search + priority + unit)
   const filteredRequests = maintenanceRequests.filter(
     (request: MaintenanceRequest) => {
-      // Status filter
       const matchesFilter =
         selectedFilter === "ALL" || request.status === selectedFilter;
-
-      // Search filter
       const matchesSearch =
         request.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
         request.description.toLowerCase().includes(searchQuery.toLowerCase()) ||
         (request.category || "")
           .toLowerCase()
           .includes(searchQuery.toLowerCase());
-
-      // Priority filter
       const matchesPriority =
         selectedPriority === "ALL" ||
         request.priority?.toUpperCase() === selectedPriority;
-
-      // Unit filter (apartmentId)
       const matchesUnit =
         selectedUnitId === "ALL" || request.apartmentId === selectedUnitId;
-
       return matchesFilter && matchesSearch && matchesPriority && matchesUnit;
     }
   );
@@ -173,6 +178,11 @@ const Maintenance = () => {
       }}
     />
   );
+
+  const handleAccordion = () => {
+    LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
+    setFilterExpanded((prev) => !prev);
+  };
 
   if (loading) {
     return <MaintenanceSkeleton />;
@@ -210,62 +220,80 @@ const Maintenance = () => {
             </Chip>
           ))}
         </ScrollView>
-        {/* Filters Section - Only wrap each DropDown for styling, do not pass to DropDown */}
+
+        {/* Accordion Filter Section */}
         <View style={styles.filterPanel}>
-          <Text style={styles.filtersHeader}>Filters</Text>
-          <View style={styles.filterFieldWrap}>
-            <Text style={styles.filterFieldLabel}>Priority</Text>
-            <View>
-              <DropDown
-                data={priorities}
-                label="label"
-                isSearchable={false}
-                onSelecteItem={(item: string) => setSelectedPriority(item)}
-                placeholder="All Priorities"
-                searchPlaceholder=""
+          <View style={styles.filtersHeaderRow}>
+            <Text style={styles.filtersHeader}>Filters</Text>
+            <TouchableOpacity
+              onPress={handleAccordion}
+              style={styles.filtersToggle}
+            >
+              <IconButton
+                icon={filterExpanded ? "chevron-up" : "chevron-down"}
+                size={25}
+                style={{ margin: 0 }}
+                iconColor={theme.colors.primary}
               />
-            </View>
+            </TouchableOpacity>
           </View>
-          <View style={styles.filterFieldWrap}>
-            <Text style={styles.filterFieldLabel}>Property</Text>
-            <View>
-              <DropDown
-                data={properties}
-                label="label"
-                isSearchable={false}
-                onSelecteItem={(item: string) => {
-                  const selectedProperty = completePropertiesData.find(
-                    (prop) => prop.name === item
-                  );
-                  setSelectedPropertyId(selectedProperty?.id || "");
-                  setSelectedUnitId("ALL");
-                }}
-                placeholder="All Properties"
-                searchPlaceholder=""
-              />
-            </View>
-          </View>
-          <View style={styles.filterFieldWrap}>
-            <Text style={styles.filterFieldLabel}>Unit</Text>
-            <View>
-              <DropDown
-                data={["ALL", ...units]}
-                label="label"
-                isSearchable={false}
-                onSelecteItem={(item: string) => {
-                  if (item === "ALL") setSelectedUnitId("ALL");
-                  else {
-                    const selectedUnit = completeUnitsDetails.find(
-                      (unit) => unit.unitNumber === item
-                    );
-                    setSelectedUnitId(selectedUnit?.id || "");
-                  }
-                }}
-                placeholder="All Units"
-                searchPlaceholder=""
-              />
-            </View>
-          </View>
+          {filterExpanded && (
+            <>
+              <View style={styles.filterFieldWrap}>
+                <Text style={styles.filterFieldLabel}>Priority</Text>
+                <View>
+                  <DropDown
+                    data={priorities}
+                    label="label"
+                    isSearchable={false}
+                    onSelecteItem={(item: string) => setSelectedPriority(item)}
+                    placeholder="All Priorities"
+                    searchPlaceholder=""
+                  />
+                </View>
+              </View>
+              <View style={styles.filterFieldWrap}>
+                <Text style={styles.filterFieldLabel}>Property</Text>
+                <View>
+                  <DropDown
+                    data={properties}
+                    label="label"
+                    isSearchable={false}
+                    onSelecteItem={(item: string) => {
+                      const selectedProperty = completePropertiesData.find(
+                        (prop) => prop.name === item
+                      );
+                      setSelectedPropertyId(selectedProperty?.id || "");
+                      setSelectedUnitId("ALL");
+                    }}
+                    placeholder="All Properties"
+                    searchPlaceholder=""
+                  />
+                </View>
+              </View>
+              <View style={styles.filterFieldWrap}>
+                <Text style={styles.filterFieldLabel}>Unit</Text>
+                <View>
+                  <DropDown
+                    data={["ALL", ...units]}
+                    label="label"
+                    isSearchable={false}
+                    onSelecteItem={(item: string) => {
+                      if (item === "ALL") setSelectedUnitId("ALL");
+                      else {
+                        const selectedUnit = completeUnitsDetails.find(
+                          (unit) => unit.unitNumber === item
+                        );
+                        setSelectedUnitId(selectedUnit?.id || "");
+                      }
+                    }}
+                    placeholder="All Units"
+                    searchPlaceholder=""
+                  />
+                </View>
+              </View>
+            </>
+          )}
         </View>
       </View>
 
@@ -354,13 +382,24 @@ const styles = StyleSheet.create({
     shadowRadius: 12,
     elevation: 0,
     marginTop: 12,
-    marginHorizontal: moderateScale(8)
+    marginHorizontal: moderateScale(8),
+  },
+  filtersHeaderRow: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    marginBottom: 4,
+  },
+  filtersToggle: {
+    justifyContent: "center",
+    alignItems: "center",
+    padding: 0,
+    margin: 0,
   },
   filtersHeader: {
     color: "#25265E",
     fontWeight: "bold",
     fontSize: 14,
-    marginBottom: 8,
     letterSpacing: 0.15,
   },
   filterFieldWrap: {
