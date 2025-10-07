@@ -210,55 +210,61 @@ const Maintenance = () => {
             </Chip>
           ))}
         </ScrollView>
-        {/* Filters Section (updated styling only for filters) */}
-        <View style={filterStyles.filtersSection}>
-          <Text style={filterStyles.filtersLabel}>Filters</Text>
-          <View style={filterStyles.filterField}>
-            <Text style={filterStyles.filterFieldLabel}>Priority</Text>
-            <DropDown
-              data={priorities}
-              label="label"
-              isSearchable={false}
-              onSelecteItem={(item: string) => setSelectedPriority(item)}
-              placeholder="All Priorities"
-              searchPlaceholder=""
-            />
+        {/* Filters Section - Only wrap each DropDown for styling, do not pass to DropDown */}
+        <View style={styles.filterPanel}>
+          <Text style={styles.filtersHeader}>Filters</Text>
+          <View style={styles.filterFieldWrap}>
+            <Text style={styles.filterFieldLabel}>Priority</Text>
+            <View>
+              <DropDown
+                data={priorities}
+                label="label"
+                isSearchable={false}
+                onSelecteItem={(item: string) => setSelectedPriority(item)}
+                placeholder="All Priorities"
+                searchPlaceholder=""
+              />
+            </View>
           </View>
-          <View style={filterStyles.filterField}>
-            <Text style={filterStyles.filterFieldLabel}>Property</Text>
-            <DropDown
-              data={properties}
-              label="label"
-              isSearchable={false}
-              onSelecteItem={(item: string) => {
-                const selectedProperty = completePropertiesData.find(
-                  (prop) => prop.name === item
-                );
-                setSelectedPropertyId(selectedProperty?.id || "");
-                setSelectedUnitId("ALL");
-              }}
-              placeholder="All Properties"
-              searchPlaceholder=""
-            />
-          </View>
-          <View style={filterStyles.filterField}>
-            <Text style={filterStyles.filterFieldLabel}>Unit</Text>
-            <DropDown
-              data={["ALL", ...units]}
-              label="label"
-              isSearchable={false}
-              onSelecteItem={(item: string) => {
-                if (item === "ALL") setSelectedUnitId("ALL");
-                else {
-                  const selectedUnit = completeUnitsDetails.find(
-                    (unit) => unit.unitNumber === item
+          <View style={styles.filterFieldWrap}>
+            <Text style={styles.filterFieldLabel}>Property</Text>
+            <View>
+              <DropDown
+                data={properties}
+                label="label"
+                isSearchable={false}
+                onSelecteItem={(item: string) => {
+                  const selectedProperty = completePropertiesData.find(
+                    (prop) => prop.name === item
                   );
-                  setSelectedUnitId(selectedUnit?.id || "");
-                }
-              }}
-              placeholder="All Units"
-              searchPlaceholder=""
-            />
+                  setSelectedPropertyId(selectedProperty?.id || "");
+                  setSelectedUnitId("ALL");
+                }}
+                placeholder="All Properties"
+                searchPlaceholder=""
+              />
+            </View>
+          </View>
+          <View style={styles.filterFieldWrap}>
+            <Text style={styles.filterFieldLabel}>Unit</Text>
+            <View>
+              <DropDown
+                data={["ALL", ...units]}
+                label="label"
+                isSearchable={false}
+                onSelecteItem={(item: string) => {
+                  if (item === "ALL") setSelectedUnitId("ALL");
+                  else {
+                    const selectedUnit = completeUnitsDetails.find(
+                      (unit) => unit.unitNumber === item
+                    );
+                    setSelectedUnitId(selectedUnit?.id || "");
+                  }
+                }}
+                placeholder="All Units"
+                searchPlaceholder=""
+              />
+            </View>
           </View>
         </View>
       </View>
@@ -337,6 +343,36 @@ const styles = StyleSheet.create({
   selectedChipText: {
     color: "#FFFFFF",
   },
+  filterPanel: {
+    backgroundColor: "#FFFFFF",
+    margin: 0,
+    paddingVertical: 12,
+    paddingHorizontal: 16,
+    borderRadius: scale(12),
+    shadowColor: "#EBEFFA",
+    shadowOpacity: 0.08,
+    shadowRadius: 12,
+    elevation: 0,
+    marginTop: 12,
+    marginHorizontal: moderateScale(8)
+  },
+  filtersHeader: {
+    color: "#25265E",
+    fontWeight: "bold",
+    fontSize: 14,
+    marginBottom: 8,
+    letterSpacing: 0.15,
+  },
+  filterFieldWrap: {
+    marginBottom: 12,
+  },
+  filterFieldLabel: {
+    color: theme.colors.primaryTextColor,
+    fontSize: 13,
+    marginBottom: 4,
+    fontWeight: "600",
+    letterSpacing: 0.12,
+  },
   searchContainer: {
     paddingHorizontal: scale(16),
     paddingBottom: verticalScale(16),
@@ -363,53 +399,5 @@ const styles = StyleSheet.create({
     alignItems: "center",
     minHeight: verticalScale(200),
     paddingHorizontal: scale(16),
-  },
-});
-
-// FILTERS SECTION ONLY! Per the mobile-first design
-const filterStyles = StyleSheet.create({
-  filtersSection: {
-    backgroundColor: "#FFFFFF",
-    margin: 0,
-    paddingVertical: 12,
-    paddingHorizontal: 16,
-    borderRadius: 30,
-    shadowColor: "#EBEFFA",
-    shadowOpacity: 0.08,
-    shadowRadius: 12,
-    elevation: 0,
-    marginTop: 12,
-    marginBottom: 18,
-    gap: 30,
-  },
-  filtersLabel: {
-    color: "#25265E",
-    fontWeight: "bold",
-    fontSize: 14,
-    marginBottom: 8,
-    letterSpacing: 0.15,
-  },
-  filterField: {
-    marginBottom: 12,
-    borderRadius: 30,
-    overflow: "hidden",
-  },
-  filterFieldLabel: {
-    color: "#9FA1BA",
-    fontSize: 13,
-    marginBottom: 4,
-    fontWeight: "600",
-    letterSpacing: 0.12,
-  },
-  dropdown: {
-    backgroundColor: "#F9FAFE",
-    borderRadius: 30,
-    height: 44,
-    borderWidth: 0,
-    paddingHorizontal: 16,
-    marginBottom: 0,
-    elevation: 0,
-    fontSize: 15,
-    color: "#25265E",
   },
 });
