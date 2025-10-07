@@ -1,17 +1,35 @@
 import { getAllMaintenanceRequests } from "@/api/manager/maintenance";
-import { MaintenancePhoto } from "@/api/types";
+import { getProperties, getUnitsUnderProperty } from "@/api/manager/property";
+import { PropertyData } from "@/api/manager/types";
+import { MaintenancePhoto, UnitData } from "@/api/types";
+import MaintenanceSkeleton from "@/components/authenticated/manager/skeletons/MaintenanceSkeleton";
 import MaintenanceCard from "@/components/authenticated/shared/MaintenanceCard";
+import DropDown from "@/components/ui/DropDown";
 import EmptyStateScreen from "@/components/ui/EmptyStateScreen";
-import Skeleton from "@/components/ui/Skeleton";
 import { STATUS_LABELS } from "@/constants/manager/Status";
 import { theme } from "@/styles/theme";
 import { STATUS } from "@/types/shared/maintenance";
 import { router } from "expo-router";
 import React, { useCallback, useEffect, useState } from "react";
-import { RefreshControl, ScrollView, StyleSheet, View } from "react-native";
-
-import { Chip, Searchbar, Surface } from "react-native-paper";
+import {
+  LayoutAnimation,
+  Platform,
+  RefreshControl,
+  ScrollView,
+  StyleSheet,
+  TouchableOpacity,
+  UIManager,
+  View,
+} from "react-native";
+import { Chip, IconButton, Searchbar, Text } from "react-native-paper";
 import { moderateScale, scale, verticalScale } from "react-native-size-matters";
+
+if (
+  Platform.OS === "android" &&
+  UIManager.setLayoutAnimationEnabledExperimental
+) {
+  UIManager.setLayoutAnimationEnabledExperimental(true);
+}
 
 interface MaintenanceRequest {
   id: string;
@@ -22,6 +40,9 @@ interface MaintenanceRequest {
   images: MaintenancePhoto[] | null;
   submittedDate: string;
   managerUpdate?: string;
+  priority?: string;
+  apartmentId?: string;
+  unitNumber?: string;
 }
 
 const Maintenance = () => {
@@ -29,7 +50,18 @@ const Maintenance = () => {
   const [searchQuery, setSearchQuery] = useState("");
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
-
+  const priorities = ["ALL", "HIGH", "MEDIUM", "LOW"];
+  const [selectedPriority, setSelectedPriority] = useState("ALL");
+  const [completePropertiesData, setCompletePropertiesData] = useState<
+    PropertyData[]
+  >([]);
+  const [properties, setProperties] = useState<string[]>([]);
+  const [selectedPropertyId, setSelectedPropertyId] = useState("");
+  const [completeUnitsDetails, setCompleteUnitDetails] = useState<UnitData[]>(
+    []
+  );
+  const [units, setUnits] = useState<string[]>([]);
+  const [selectedUnitId, setSelectedUnitId] = useState("ALL");
   const statuses = [
     "ALL",
     "OPEN",
@@ -38,26 +70,29 @@ const Maintenance = () => {
     "RESOLVED",
     "CANCELLED",
   ];
-
   const [maintenanceRequests, setMaintenanceRequests] = useState<
     MaintenanceRequest[]
   >([]);
+  const [filterExpanded, setFilterExpanded] = useState(true);
 
   const fetchData = useCallback(async () => {
+    setLoading(true);
     try {
       const maintenanceRequestsRes = await getAllMaintenanceRequests();
-
       const data = maintenanceRequestsRes.data;
       setMaintenanceRequests(
-        data.map((item) => ({
+        data.map((item: any) => ({
           title: item.title,
           status: item.status,
-          category: "N/A",
+          category: item.serviceCategoryName || "N/A",
           description: item.description,
           images: item.photos ? item.photos : [],
           submittedDate: item.createdAt,
           managerUpdate: undefined,
           id: item.id,
+          priority: item.priority,
+          apartmentId: item.apartmentId,
+          unitNumber: item.apartmentUnitNumber,
         }))
       );
     } catch (error) {
@@ -77,6 +112,37 @@ const Maintenance = () => {
     setRefreshing(false);
   }, [fetchData]);
 
+  useEffect(() => {
+    (async () => {
+      try {
+        const res = await getProperties();
+        setCompletePropertiesData(res.data);
+        setProperties(res.data.map((item) => item.name));
+      } catch {
+        setCompletePropertiesData([]);
+        setProperties([]);
+      }
+    })();
+  }, []);
+
+  useEffect(() => {
+    (async () => {
+      try {
+        if (!selectedPropertyId) {
+          setCompleteUnitDetails([]);
+          setUnits([]);
+          return;
+        }
+        const res = await getUnitsUnderProperty(selectedPropertyId);
+        setCompleteUnitDetails(res.data);
+        setUnits(res.data.map((item) => item.unitNumber));
+      } catch {
+        setCompleteUnitDetails([]);
+        setUnits([]);
+      }
+    })();
+  }, [selectedPropertyId]);
+
   const filteredRequests = maintenanceRequests.filter(
     (request: MaintenanceRequest) => {
       const matchesFilter =
@@ -84,46 +150,16 @@ const Maintenance = () => {
       const matchesSearch =
         request.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
         request.description.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        request.category.toLowerCase().includes(searchQuery.toLowerCase());
-      return matchesFilter && matchesSearch;
+        (request.category || "")
+          .toLowerCase()
+          .includes(searchQuery.toLowerCase());
+      const matchesPriority =
+        selectedPriority === "ALL" ||
+        request.priority?.toUpperCase() === selectedPriority;
+      const matchesUnit =
+        selectedUnitId === "ALL" || request.apartmentId === selectedUnitId;
+      return matchesFilter && matchesSearch && matchesPriority && matchesUnit;
     }
-  );
-
-  const renderMaintenanceCardSkeleton = (index: number) => (
-    <Surface
-      key={`skeleton-${index}`}
-      style={styles.skeletonCard}
-      elevation={1}
-    >
-      <View style={styles.skeletonHeader}>
-        <Skeleton width={48} height={48} borderRadius={24} animated={true} />
-        <View style={styles.skeletonHeaderContent}>
-          <Skeleton
-            width="60%"
-            height={18}
-            borderRadius={4}
-            animated={true}
-            style={{ marginBottom: verticalScale(6) }}
-          />
-          <Skeleton width="40%" height={14} borderRadius={4} animated={true} />
-        </View>
-        <Skeleton width={70} height={28} borderRadius={14} animated={true} />
-      </View>
-      <Skeleton
-        width="100%"
-        height={16}
-        borderRadius={4}
-        animated={true}
-        style={{ marginTop: verticalScale(12) }}
-      />
-      <Skeleton
-        width="30%"
-        height={12}
-        borderRadius={4}
-        animated={true}
-        style={{ marginTop: verticalScale(16) }}
-      />
-    </Surface>
   );
 
   const renderMaintenanceCard = (item: MaintenanceRequest, index: number) => (
@@ -142,6 +178,15 @@ const Maintenance = () => {
       }}
     />
   );
+
+  const handleAccordion = () => {
+    LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
+    setFilterExpanded((prev) => !prev);
+  };
+
+  if (loading) {
+    return <MaintenanceSkeleton />;
+  }
 
   return (
     <ScrollView
@@ -175,6 +220,81 @@ const Maintenance = () => {
             </Chip>
           ))}
         </ScrollView>
+
+        {/* Accordion Filter Section */}
+        <View style={styles.filterPanel}>
+          <View style={styles.filtersHeaderRow}>
+            <Text style={styles.filtersHeader}>Filters</Text>
+            <TouchableOpacity
+              onPress={handleAccordion}
+              style={styles.filtersToggle}
+            >
+              <IconButton
+                icon={filterExpanded ? "chevron-up" : "chevron-down"}
+                size={25}
+                style={{ margin: 0 }}
+                iconColor={theme.colors.primary}
+              />
+            </TouchableOpacity>
+          </View>
+          {filterExpanded && (
+            <>
+              <View style={styles.filterFieldWrap}>
+                <Text style={styles.filterFieldLabel}>Priority</Text>
+                <View>
+                  <DropDown
+                    data={priorities}
+                    label="label"
+                    isSearchable={false}
+                    onSelecteItem={(item: string) => setSelectedPriority(item)}
+                    placeholder="All Priorities"
+                    searchPlaceholder=""
+                  />
+                </View>
+              </View>
+              <View style={styles.filterFieldWrap}>
+                <Text style={styles.filterFieldLabel}>Property</Text>
+                <View>
+                  <DropDown
+                    data={properties}
+                    label="label"
+                    isSearchable={false}
+                    onSelecteItem={(item: string) => {
+                      const selectedProperty = completePropertiesData.find(
+                        (prop) => prop.name === item
+                      );
+                      setSelectedPropertyId(selectedProperty?.id || "");
+                      setSelectedUnitId("ALL");
+                    }}
+                    placeholder="All Properties"
+                    searchPlaceholder=""
+                  />
+                </View>
+              </View>
+              <View style={styles.filterFieldWrap}>
+                <Text style={styles.filterFieldLabel}>Unit</Text>
+                <View>
+                  <DropDown
+                    data={["ALL", ...units]}
+                    label="label"
+                    isSearchable={false}
+                    onSelecteItem={(item: string) => {
+                      if (item === "ALL") setSelectedUnitId("ALL");
+                      else {
+                        const selectedUnit = completeUnitsDetails.find(
+                          (unit) => unit.unitNumber === item
+                        );
+                        setSelectedUnitId(selectedUnit?.id || "");
+                      }
+                    }}
+                    placeholder="All Units"
+                    searchPlaceholder=""
+                  />
+                </View>
+              </View>
+            </>
+          )}
+        </View>
       </View>
 
       {/* Search Bar */}
@@ -192,10 +312,7 @@ const Maintenance = () => {
 
       {/* Maintenance Cards List */}
       <View style={styles.listContainer}>
-        {loading ? (
-          // Show skeleton loading
-          <>{[1, 2, 3].map((index) => renderMaintenanceCardSkeleton(index))}</>
-        ) : maintenanceRequests.length > 0 ? (
+        {maintenanceRequests.length > 0 ? (
           filteredRequests.length > 0 ? (
             filteredRequests.map((item, index) =>
               renderMaintenanceCard(item, index)
@@ -204,8 +321,8 @@ const Maintenance = () => {
             <View style={styles.emptySearchContainer}>
               <EmptyStateScreen
                 image={require("@/assets/images/tenant/NoRentPayment.png")}
-                title="No matching requests"
-                subtitle="Try adjusting your search or filter criteria."
+                title="No maintenance requests found"
+                subtitle="Try adjusting your filters to see more results."
               />
             </View>
           )
@@ -254,6 +371,47 @@ const styles = StyleSheet.create({
   selectedChipText: {
     color: "#FFFFFF",
   },
+  filterPanel: {
+    backgroundColor: "#FFFFFF",
+    margin: 0,
+    paddingVertical: 12,
+    paddingHorizontal: 16,
+    borderRadius: scale(12),
+    shadowColor: "#EBEFFA",
+    shadowOpacity: 0.08,
+    shadowRadius: 12,
+    elevation: 0,
+    marginTop: 12,
+    marginHorizontal: moderateScale(8),
+  },
+  filtersHeaderRow: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    marginBottom: 4,
+  },
+  filtersToggle: {
+    justifyContent: "center",
+    alignItems: "center",
+    padding: 0,
+    margin: 0,
+  },
+  filtersHeader: {
+    color: "#25265E",
+    fontWeight: "bold",
+    fontSize: 14,
+    letterSpacing: 0.15,
+  },
+  filterFieldWrap: {
+    marginBottom: 12,
+  },
+  filterFieldLabel: {
+    color: theme.colors.primaryTextColor,
+    fontSize: 13,
+    marginBottom: 4,
+    fontWeight: "600",
+    letterSpacing: 0.12,
+  },
   searchContainer: {
     paddingHorizontal: scale(16),
     paddingBottom: verticalScale(16),
@@ -280,21 +438,5 @@ const styles = StyleSheet.create({
     alignItems: "center",
     minHeight: verticalScale(200),
     paddingHorizontal: scale(16),
-  },
-  skeletonCard: {
-    margin: scale(16),
-    backgroundColor: "#FFFFFF",
-    padding: scale(16),
-    borderRadius: scale(12),
-  },
-  skeletonHeader: {
-    flexDirection: "row",
-    alignItems: "flex-start",
-    marginBottom: verticalScale(12),
-  },
-  skeletonHeaderContent: {
-    flex: 1,
-    marginLeft: scale(12),
-    marginRight: scale(12),
   },
 });
