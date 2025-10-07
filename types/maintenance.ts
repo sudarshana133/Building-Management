@@ -33,3 +33,6 @@ export interface ProgressItem {
     role: string;
     isLast: boolean;
 }
+
+export type PRIORITIES = "ALL" | "HIGH" | "MEDIUM" | "LOW";
+

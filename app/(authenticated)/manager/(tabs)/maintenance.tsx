@@ -1,16 +1,18 @@
 import { getAllMaintenanceRequests } from "@/api/manager/maintenance";
-import { MaintenancePhoto } from "@/api/types";
+import { getProperties, getUnitsUnderProperty } from "@/api/manager/property";
+import { PropertyData } from "@/api/manager/types";
+import { MaintenancePhoto, UnitData } from "@/api/types";
+import MaintenanceSkeleton from "@/components/authenticated/manager/skeletons/MaintenanceSkeleton";
 import MaintenanceCard from "@/components/authenticated/shared/MaintenanceCard";
+import DropDown from "@/components/ui/DropDown";
 import EmptyStateScreen from "@/components/ui/EmptyStateScreen";
-import Skeleton from "@/components/ui/Skeleton";
 import { STATUS_LABELS } from "@/constants/manager/Status";
 import { theme } from "@/styles/theme";
 import { STATUS } from "@/types/shared/maintenance";
 import { router } from "expo-router";
 import React, { useCallback, useEffect, useState } from "react";
 import { RefreshControl, ScrollView, StyleSheet, View } from "react-native";
-
-import { Chip, Searchbar, Surface } from "react-native-paper";
+import { Chip, Searchbar, Text } from "react-native-paper";
 import { moderateScale, scale, verticalScale } from "react-native-size-matters";
 
 interface MaintenanceRequest {
@@ -22,6 +24,9 @@ interface MaintenanceRequest {
   images: MaintenancePhoto[] | null;
   submittedDate: string;
   managerUpdate?: string;
+  priority?: string;
+  apartmentId?: string;
+  unitNumber?: string;
 }
 
 const Maintenance = () => {
@@ -29,7 +34,18 @@ const Maintenance = () => {
   const [searchQuery, setSearchQuery] = useState("");
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
-
+  const priorities = ["ALL", "HIGH", "MEDIUM", "LOW"];
+  const [selectedPriority, setSelectedPriority] = useState("ALL");
+  const [completePropertiesData, setCompletePropertiesData] = useState<
+    PropertyData[]
+  >([]);
+  const [properties, setProperties] = useState<string[]>([]);
+  const [selectedPropertyId, setSelectedPropertyId] = useState("");
+  const [completeUnitsDetails, setCompleteUnitDetails] = useState<UnitData[]>(
+    []
+  );
+  const [units, setUnits] = useState<string[]>([]);
+  const [selectedUnitId, setSelectedUnitId] = useState("ALL");
   const statuses = [
     "ALL",
     "OPEN",
@@ -38,26 +54,29 @@ const Maintenance = () => {
     "RESOLVED",
     "CANCELLED",
   ];
-
   const [maintenanceRequests, setMaintenanceRequests] = useState<
     MaintenanceRequest[]
   >([]);
 
+  // Fetch maintenance requests
   const fetchData = useCallback(async () => {
+    setLoading(true);
     try {
       const maintenanceRequestsRes = await getAllMaintenanceRequests();
-
       const data = maintenanceRequestsRes.data;
       setMaintenanceRequests(
-        data.map((item) => ({
+        data.map((item: any) => ({
           title: item.title,
           status: item.status,
-          category: "N/A",
+          category: item.serviceCategoryName || "N/A",
           description: item.description,
           images: item.photos ? item.photos : [],
           submittedDate: item.createdAt,
           managerUpdate: undefined,
           id: item.id,
+          priority: item.priority,
+          apartmentId: item.apartmentId,
+          unitNumber: item.apartmentUnitNumber,
         }))
       );
     } catch (error) {
@@ -77,53 +96,65 @@ const Maintenance = () => {
     setRefreshing(false);
   }, [fetchData]);
 
+  // Fetch properties
+  useEffect(() => {
+    (async () => {
+      try {
+        const res = await getProperties();
+        setCompletePropertiesData(res.data);
+        setProperties(res.data.map((item) => item.name));
+      } catch {
+        setCompletePropertiesData([]);
+        setProperties([]);
+      }
+    })();
+  }, []);
+
+  // fetch the units of a particular property
+  useEffect(() => {
+    (async () => {
+      try {
+        if (!selectedPropertyId) {
+          setCompleteUnitDetails([]);
+          setUnits([]);
+          return;
+        }
+        const res = await getUnitsUnderProperty(selectedPropertyId);
+        setCompleteUnitDetails(res.data);
+        setUnits(res.data.map((item) => item.unitNumber));
+      } catch {
+        setCompleteUnitDetails([]);
+        setUnits([]);
+      }
+    })();
+  }, [selectedPropertyId]);
+
+  // Filter logic (status + search + priority + unit)
   const filteredRequests = maintenanceRequests.filter(
     (request: MaintenanceRequest) => {
+      // Status filter
       const matchesFilter =
         selectedFilter === "ALL" || request.status === selectedFilter;
+
+      // Search filter
       const matchesSearch =
         request.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
         request.description.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        request.category.toLowerCase().includes(searchQuery.toLowerCase());
-      return matchesFilter && matchesSearch;
-    }
-  );
+        (request.category || "")
+          .toLowerCase()
+          .includes(searchQuery.toLowerCase());
 
-  const renderMaintenanceCardSkeleton = (index: number) => (
-    <Surface
-      key={`skeleton-${index}`}
-      style={styles.skeletonCard}
-      elevation={1}
-    >
-      <View style={styles.skeletonHeader}>
-        <Skeleton width={48} height={48} borderRadius={24} animated={true} />
-        <View style={styles.skeletonHeaderContent}>
-          <Skeleton
-            width="60%"
-            height={18}
-            borderRadius={4}
-            animated={true}
-            style={{ marginBottom: verticalScale(6) }}
-          />
-          <Skeleton width="40%" height={14} borderRadius={4} animated={true} />
-        </View>
-        <Skeleton width={70} height={28} borderRadius={14} animated={true} />
-      </View>
-      <Skeleton
-        width="100%"
-        height={16}
-        borderRadius={4}
-        animated={true}
-        style={{ marginTop: verticalScale(12) }}
-      />
-      <Skeleton
-        width="30%"
-        height={12}
-        borderRadius={4}
-        animated={true}
-        style={{ marginTop: verticalScale(16) }}
-      />
-    </Surface>
+      // Priority filter
+      const matchesPriority =
+        selectedPriority === "ALL" ||
+        request.priority?.toUpperCase() === selectedPriority;
+
+      // Unit filter (apartmentId)
+      const matchesUnit =
+        selectedUnitId === "ALL" || request.apartmentId === selectedUnitId;
+
+      return matchesFilter && matchesSearch && matchesPriority && matchesUnit;
+    }
   );
 
   const renderMaintenanceCard = (item: MaintenanceRequest, index: number) => (
@@ -142,6 +173,10 @@ const Maintenance = () => {
       }}
     />
   );
+
+  if (loading) {
+    return <MaintenanceSkeleton />;
+  }
 
   return (
     <ScrollView
@@ -175,6 +210,57 @@ const Maintenance = () => {
             </Chip>
           ))}
         </ScrollView>
+        {/* Filters Section (updated styling only for filters) */}
+        <View style={filterStyles.filtersSection}>
+          <Text style={filterStyles.filtersLabel}>Filters</Text>
+          <View style={filterStyles.filterField}>
+            <Text style={filterStyles.filterFieldLabel}>Priority</Text>
+            <DropDown
+              data={priorities}
+              label="label"
+              isSearchable={false}
+              onSelecteItem={(item: string) => setSelectedPriority(item)}
+              placeholder="All Priorities"
+              searchPlaceholder=""
+            />
+          </View>
+          <View style={filterStyles.filterField}>
+            <Text style={filterStyles.filterFieldLabel}>Property</Text>
+            <DropDown
+              data={properties}
+              label="label"
+              isSearchable={false}
+              onSelecteItem={(item: string) => {
+                const selectedProperty = completePropertiesData.find(
+                  (prop) => prop.name === item
+                );
+                setSelectedPropertyId(selectedProperty?.id || "");
+                setSelectedUnitId("ALL");
+              }}
+              placeholder="All Properties"
+              searchPlaceholder=""
+            />
+          </View>
+          <View style={filterStyles.filterField}>
+            <Text style={filterStyles.filterFieldLabel}>Unit</Text>
+            <DropDown
+              data={["ALL", ...units]}
+              label="label"
+              isSearchable={false}
+              onSelecteItem={(item: string) => {
+                if (item === "ALL") setSelectedUnitId("ALL");
+                else {
+                  const selectedUnit = completeUnitsDetails.find(
+                    (unit) => unit.unitNumber === item
+                  );
+                  setSelectedUnitId(selectedUnit?.id || "");
+                }
+              }}
+              placeholder="All Units"
+              searchPlaceholder=""
+            />
+          </View>
+        </View>
       </View>
 
       {/* Search Bar */}
@@ -192,10 +278,7 @@ const Maintenance = () => {
 
       {/* Maintenance Cards List */}
       <View style={styles.listContainer}>
-        {loading ? (
-          // Show skeleton loading
-          <>{[1, 2, 3].map((index) => renderMaintenanceCardSkeleton(index))}</>
-        ) : maintenanceRequests.length > 0 ? (
+        {maintenanceRequests.length > 0 ? (
           filteredRequests.length > 0 ? (
             filteredRequests.map((item, index) =>
               renderMaintenanceCard(item, index)
@@ -204,8 +287,8 @@ const Maintenance = () => {
             <View style={styles.emptySearchContainer}>
               <EmptyStateScreen
                 image={require("@/assets/images/tenant/NoRentPayment.png")}
-                title="No matching requests"
-                subtitle="Try adjusting your search or filter criteria."
+                title="No maintenance requests found"
+                subtitle="Try adjusting your filters to see more results."
               />
             </View>
           )
@@ -281,20 +364,52 @@ const styles = StyleSheet.create({
     minHeight: verticalScale(200),
     paddingHorizontal: scale(16),
   },
-  skeletonCard: {
-    margin: scale(16),
+});
+
+// FILTERS SECTION ONLY! Per the mobile-first design
+const filterStyles = StyleSheet.create({
+  filtersSection: {
     backgroundColor: "#FFFFFF",
-    padding: scale(16),
-    borderRadius: scale(12),
+    margin: 0,
+    paddingVertical: 12,
+    paddingHorizontal: 16,
+    borderRadius: 30,
+    shadowColor: "#EBEFFA",
+    shadowOpacity: 0.08,
+    shadowRadius: 12,
+    elevation: 0,
+    marginTop: 12,
+    marginBottom: 18,
+    gap: 30,
   },
-  skeletonHeader: {
-    flexDirection: "row",
-    alignItems: "flex-start",
-    marginBottom: verticalScale(12),
+  filtersLabel: {
+    color: "#25265E",
+    fontWeight: "bold",
+    fontSize: 14,
+    marginBottom: 8,
+    letterSpacing: 0.15,
   },
-  skeletonHeaderContent: {
-    flex: 1,
-    marginLeft: scale(12),
-    marginRight: scale(12),
+  filterField: {
+    marginBottom: 12,
+    borderRadius: 30,
+    overflow: "hidden",
+  },
+  filterFieldLabel: {
+    color: "#9FA1BA",
+    fontSize: 13,
+    marginBottom: 4,
+    fontWeight: "600",
+    letterSpacing: 0.12,
+  },
+  dropdown: {
+    backgroundColor: "#F9FAFE",
+    borderRadius: 30,
+    height: 44,
+    borderWidth: 0,
+    paddingHorizontal: 16,
+    marginBottom: 0,
+    elevation: 0,
+    fontSize: 15,
+    color: "#25265E",
   },
 });
