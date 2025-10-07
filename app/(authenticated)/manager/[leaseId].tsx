@@ -61,6 +61,7 @@ interface LoadingState {
 
 const LeaseDetails = () => {
   const { leaseId } = useLocalSearchParams<{ leaseId: string }>();
+  console.log(leaseId)
   const router = useRouter();
 
   const [apartmentData, setApartmentData] = useState<ApartmentData | null>(

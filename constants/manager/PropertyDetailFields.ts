@@ -7,11 +7,6 @@ export const propertyDetailFields = [
         type: "text"
     },
     {
-        name: "propertyManagerName",
-        label: "Property Manager Name",
-        type: "text"
-    },
-    {
         name: "propertyAddress",
         label: "Property Address",
         type: "text"

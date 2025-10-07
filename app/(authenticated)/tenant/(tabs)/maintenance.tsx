@@ -2,7 +2,7 @@ import {
   getMaintenanceDashboardSummary,
   getMaintenanceRequests,
 } from "@/api/tenant/maintenance";
-import { MaintenancePhoto } from "@/api/tenant/types";
+import { MaintenancePhoto } from "@/api/types";
 import MaintenanceCard from "@/components/authenticated/shared/MaintenanceCard";
 import EmptyStateScreen from "@/components/ui/EmptyStateScreen";
 import Skeleton from "@/components/ui/Skeleton";

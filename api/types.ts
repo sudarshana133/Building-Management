@@ -29,6 +29,7 @@ export interface UnitData {
     unitType: string;
     updatedAt: string;
     utilityMeterNumbers: string;
+    connectionId: string;
 }
 export interface MaintenancePhoto {
     id: string;

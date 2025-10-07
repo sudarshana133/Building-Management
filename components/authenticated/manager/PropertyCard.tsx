@@ -1,9 +1,6 @@
 import { theme } from "@/styles/theme";
-import {
-  FontAwesome,
-  FontAwesome6,
-  MaterialCommunityIcons,
-} from "@expo/vector-icons";
+import { MaterialCommunityIcons } from "@expo/vector-icons";
+import EvilIcons from "@expo/vector-icons/EvilIcons";
 import { StyleSheet, Text, View } from "react-native";
 import { Button, Card, Surface } from "react-native-paper";
 import { moderateScale, scale, verticalScale } from "react-native-size-matters";
@@ -15,10 +12,9 @@ interface PropertyCardProps {
   propertyAddress: string;
   propertyImages: string[] | number[];
   propertyUnits: number;
-  propertyTenants: number;
-  numberOfBedrooms: number;
-  numberOfBathrooms: number;
-  sqaureFeet: number;
+  vacantUnits: number | null;
+  occupiedUnits: number | null;
+  underMaintenanceUnits: number | null;
   onViewDetails: () => void;
   onAddUnitClick: () => void;
 }
@@ -29,26 +25,27 @@ const PropertyCard = ({
   propertyAddress,
   propertyImages,
   propertyUnits,
-  propertyTenants,
-  numberOfBedrooms,
-  numberOfBathrooms,
-  sqaureFeet,
+  vacantUnits,
+  occupiedUnits,
+  underMaintenanceUnits,
   onViewDetails,
   onAddUnitClick,
 }: PropertyCardProps) => {
   const renderFeatureItem = (
-    icon: keyof typeof MaterialCommunityIcons.glyphMap,
-    value: number,
-    label: string
+    value: number | null,
+    label: string,
+    icon?: keyof typeof MaterialCommunityIcons.glyphMap
   ) => (
     <View style={styles.featureItem}>
-      <MaterialCommunityIcons
-        name={icon}
-        size={moderateScale(20)}
-        color="#666"
-      />
-      <Text style={styles.featureValue}>{value}</Text>
       <Text style={styles.featureLabel}>{label}</Text>
+      <View style={styles.featureValueContainer}>
+        <MaterialCommunityIcons
+          name={icon}
+          size={moderateScale(14)}
+          color="#666"
+        />
+        <Text style={styles.featureValue}>{value ? value : "N/A"}</Text>
+      </View>
     </View>
   );
 
@@ -61,31 +58,26 @@ const PropertyCard = ({
           <Text style={styles.propertyType}>
             {propertyType.slice(0, 1).toUpperCase() + propertyType.slice(1)}
           </Text>
-          <Text style={styles.propertyAddress}>{propertyAddress}</Text>
+          <View style={styles.propertyAddressContainer}>
+            <EvilIcons name="location" size={scale(14)} color="black" />
+            <Text style={styles.propertyAddress}>{propertyAddress}</Text>
+          </View>
         </View>
         {propertyImages.length > 0 && (
           <View style={styles.imageSection}>
             <ImageCarousel images={propertyImages} />
           </View>
         )}
-        {/* Stats Section */}
-        <View style={styles.statsContainer}>
-          <View style={styles.statItem}>
-            <FontAwesome size={moderateScale(16)} name="home" color="#666" />
-            <Text style={styles.statValue}>{propertyUnits}</Text>
-            <Text style={styles.statLabel}>Units</Text>
-          </View>
-          <View style={styles.statItem}>
-            <FontAwesome6 size={moderateScale(16)} name="users" color="#666" />
-            <Text style={styles.statValue}>{propertyTenants}</Text>
-            <Text style={styles.statLabel}>Tenants</Text>
-          </View>
-        </View>
         {/* Features Section */}
         <Surface style={styles.featuresContainer}>
-          {renderFeatureItem("bed", numberOfBedrooms, "Bed Room")}
-          {renderFeatureItem("shower", numberOfBathrooms, "Bath rooms")}
-          {renderFeatureItem("ruler-square", sqaureFeet, "sq ft")}
+          {renderFeatureItem(propertyUnits, "Total Units")}
+          {renderFeatureItem(occupiedUnits, "Occupied")}
+          {renderFeatureItem(vacantUnits, "Vacant")}
+          {renderFeatureItem(
+            underMaintenanceUnits,
+            "Under maintenance",
+            "tools"
+          )}
         </Surface>
       </Card.Content>
       <Card.Actions style={styles.actionsContainer}>
@@ -135,33 +127,16 @@ const styles = StyleSheet.create({
     color: "#95a5a6",
     marginBottom: verticalScale(1),
   },
+  propertyAddressContainer: {
+    flexDirection: "row",
+    alignItems: "center",
+  },
   propertyAddress: {
     fontSize: moderateScale(12),
     color: "#95a5a6",
   },
   imageSection: {
     marginBottom: verticalScale(12),
-  },
-  statsContainer: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    marginBottom: verticalScale(12),
-    paddingHorizontal: scale(8),
-  },
-  statItem: {
-    alignItems: "center",
-    flexDirection: "row",
-  },
-  statValue: {
-    fontSize: moderateScale(16),
-    fontWeight: "bold",
-    color: "#2c3e50",
-    marginLeft: scale(6),
-    marginRight: scale(4),
-  },
-  statLabel: {
-    fontSize: moderateScale(12),
-    color: "#666",
   },
   actionsContainer: {
     flexDirection: "row",
@@ -189,7 +164,8 @@ const styles = StyleSheet.create({
   },
   featuresContainer: {
     flexDirection: "row",
-    justifyContent: "space-around",
+    flexWrap: "wrap", // Allow items to wrap to the next line
+    justifyContent: "center", // Center items horizontally
     paddingVertical: verticalScale(12),
     backgroundColor: "white",
     borderRadius: moderateScale(8),
@@ -198,20 +174,27 @@ const styles = StyleSheet.create({
   },
   featureItem: {
     alignItems: "center",
-    flex: 1,
+    width: "50%",
+    marginBottom: verticalScale(12),
   },
   featureValue: {
     fontSize: moderateScale(14),
     fontWeight: "bold",
     color: "#000",
-    marginTop: verticalScale(4),
   },
   featureLabel: {
-    fontSize: moderateScale(10),
-    color: "#000",
+    fontSize: moderateScale(13),
+    color: theme.colors.secondaryTextColor,
     textAlign: "center",
     fontWeight: "500",
     marginTop: verticalScale(2),
+  },
+  featureValueContainer: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: scale(4),
+    marginTop: verticalScale(4),
   },
   viewDetailsButton: {
     borderRadius: moderateScale(8),

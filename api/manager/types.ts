@@ -39,6 +39,9 @@ export interface PropertyData {
     propertyType: string,
     residentialType: string,
     totalUnits: number,
+    occupiedUnits: number | null,
+    vacantUnits: number | null,
+    underMaintenanceUnits: number | null
 }
 export interface GetPropertyResponse {
     data: PropertyData[];
@@ -384,6 +387,10 @@ export interface UpcomingLeaseExpirationData {
     monthlyRent: number;
     paymentFrequency: string | null;
     propertyName: string;
+    propertyAddress: string;
+    propertyId: string;
+    propertyImage: string | null;
+    apartmentId: string;
     securityDeposit: number;
     startDate: string;
     tenantEmail: string;
@@ -391,4 +398,7 @@ export interface UpcomingLeaseExpirationData {
     tenantName: string;
     tenantPhone: string;
     updatedAt: string;
+    tenantPhoto: string | null;
+    unitNumber: string;
+    unitType: string;
 }

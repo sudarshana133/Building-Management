@@ -21,6 +21,7 @@ const initialState: UnitDetail = {
     securityDeposit: 0,
     maintenanceCharges: 0,
     utilityMeterNumber: 0,
+    unitImages: []
 };
 
 export const useUnitDetailStore = create<UnitDetailState>((set) => ({

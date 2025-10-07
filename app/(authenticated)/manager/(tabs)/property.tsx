@@ -75,10 +75,9 @@ const Property = () => {
               require("@/assets/images/dummy/apartment-img1.png"),
             ]}
             propertyUnits={property.totalUnits}
-            propertyTenants={5}
-            numberOfBedrooms={3}
-            numberOfBathrooms={2}
-            sqaureFeet={1500}
+            vacantUnits={property.vacantUnits}
+            occupiedUnits={property.occupiedUnits}
+            underMaintenanceUnits={property.underMaintenanceUnits}
             onViewDetails={() =>
               router.push({
                 pathname: "/(authenticated)/manager/property/[propertyId]",

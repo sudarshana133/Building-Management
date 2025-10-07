@@ -1,10 +1,10 @@
 export interface Property {
     propertyName: string;
-    propertyManagerName: string;
     propertyAddress: string;
     numberOfUnits: number;
     propertyType: PropertyType;
     residentialType?: ResidentialType;
+    propertyImages: string[]
 }
 
 export enum PropertyType {

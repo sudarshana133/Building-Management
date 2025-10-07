@@ -13,6 +13,7 @@ const initialState: Property = {
     propertyAddress: "",
     propertyType: PropertyType.Residential,
     numberOfUnits: 0,
+    propertyImages: []
 };
 
 export const usePropertyDetailStore = create<PropertyDetailState>((set) => ({
