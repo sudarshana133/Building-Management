@@ -12,6 +12,7 @@ export interface UnitDetail {
     securityDeposit: number;
     maintenanceCharges: number;
     utilityMeterNumber: number;
+    unitImages: string[];
 }
 
 export enum Balcony {

@@ -57,7 +57,9 @@ const LeaseExpirationCard = () => {
   return (
     <View style={styles.cardContainer}>
       {/* Header */}
-      <Text style={styles.cardTitle}>Upcoming Lease Expirations</Text>
+      <Text style={styles.cardTitle}>
+        Lease Expirations under {months} months
+      </Text>
       {leaseExpirationDetails.length > 0 ? (
         leaseExpirationDetails.map((item, index) => (
           <React.Fragment key={item.id}>
@@ -78,11 +80,21 @@ const LeaseExpirationCard = () => {
 
               {/* Property Info */}
               <View style={styles.propertyInfoRow}>
-                <Image
-                  source={require("@/assets/images/dummy/image.png")}
-                  style={styles.propertyImage}
-                  resizeMode="cover"
-                />
+                {item.propertyImage ? (
+                  <Image
+                    source={{ uri: item.propertyImage }}
+                    style={styles.propertyImage}
+                    resizeMode="cover"
+                  />
+                ) : (
+                  <View style={[styles.propertyImage, styles.placeholderImage]}>
+                    <MaterialIcons
+                      name="image"
+                      size={moderateScale(40)}
+                      color="#B0B0B0"
+                    />
+                  </View>
+                )}
                 <View style={styles.propertyDetails}>
                   <Text style={styles.propertyName} numberOfLines={1}>
                     {item.propertyName}
@@ -97,7 +109,7 @@ const LeaseExpirationCard = () => {
                       color="#6B7280"
                     />
                     <Text style={styles.propertyAddress} numberOfLines={1}>
-                      123 Main St, Anytown, USA
+                      {item.propertyAddress}
                     </Text>
                   </View>
                   <Text style={styles.leaseIdText}>{item.leaseId}</Text>
@@ -173,6 +185,13 @@ const styles = StyleSheet.create({
     borderRadius: moderateScale(12),
     backgroundColor: "#F6F6F9",
     marginRight: scale(13),
+  },
+  placeholderImage: {
+    // These styles are applied when no image URI is present
+    justifyContent: "center", // Center the icon horizontally
+    alignItems: "center", // Center the icon vertically
+    borderWidth: 1, // Add a subtle border
+    borderColor: "#E0E0E0", // Light gray border color
   },
   propertyDetails: {
     flex: 1,

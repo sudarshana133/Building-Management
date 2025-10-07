@@ -1,8 +1,10 @@
 import { addProperty, editProperty } from "@/api/manager/property";
+import ImageUploader from "@/components/ui/ImageUploader";
 import ToastHelper from "@/components/ui/Toast";
 import { propertyDetailFields } from "@/constants/manager/PropertyDetailFields";
 import { PropertyDetailInfo } from "@/schemas/validation";
 import { usePropertyDetailStore } from "@/store/propertyDetailForm";
+import { theme } from "@/styles/theme";
 import { Property, PropertyFieldType, PropertyType } from "@/types/property";
 import { Picker } from "@react-native-picker/picker";
 import { useEffect, useState } from "react";
@@ -27,10 +29,10 @@ const PropertyDetail = ({
   const { property, setProperty, reset } = usePropertyDetailStore();
   const [propertyDetails, setPropertyDetails] = useState<Property>({
     propertyName: property.propertyName || "",
-    propertyManagerName: property.propertyManagerName || "",
     propertyAddress: property.propertyAddress || "",
     numberOfUnits: property.numberOfUnits || 0,
     propertyType: property.propertyType || PropertyType.Residential,
+    propertyImages: [],
   });
 
   useEffect(() => {
@@ -39,7 +41,6 @@ const PropertyDetail = ({
 
   const [errors, setErrors] = useState<{
     propertyName?: string;
-    propertyManagerName?: string;
     propertyAddress?: string;
     numberOfUnits?: string;
     propertyType?: string;
@@ -77,7 +78,6 @@ const PropertyDetail = ({
           const formatted = error.format();
           setErrors({
             propertyName: formatted.propertyName?._errors[0],
-            propertyManagerName: formatted.propertyManagerName?._errors[0],
             propertyAddress: formatted.propertyAddress?._errors[0],
             numberOfUnits: formatted.numberOfUnits?._errors[0],
             propertyType: formatted.propertyType?._errors[0],
@@ -203,6 +203,20 @@ const PropertyDetail = ({
           return null;
         })}
 
+        {/* Images section */}
+        <View style={styles.fieldContainer}>
+          <Text style={styles.sectionTitle}>Property Images (Optional)</Text>
+          <ImageUploader
+            photoUrls={propertyDetails.propertyImages}
+            setPhotoUrls={(urls) =>
+              setPropertyDetails((prev) => ({
+                ...prev,
+                propertyImages: urls as string[],
+              }))
+            }
+            fileType="PROPERTY"
+          />
+        </View>
         {/* Next Button */}
         <TouchableOpacity style={styles.nextButton} onPress={handleNextPress}>
           <Text style={styles.nextButtonText}>
@@ -259,9 +273,18 @@ const styles = StyleSheet.create({
     fontWeight: "600",
   },
   errorText: {
-    color: "#FF4444",
+    color: theme.colors.error,
     fontSize: moderateScale(12),
     marginTop: verticalScale(4),
     marginLeft: scale(4),
+  },
+  fieldContainer: {
+    marginBottom: verticalScale(24),
+    position: "relative",
+  },
+  sectionTitle: {
+    fontSize: moderateScale(14),
+    fontWeight: "600",
+    color: theme.colors.primary,
   },
 });

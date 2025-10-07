@@ -20,13 +20,11 @@ const EditProperty = () => {
         setIsLoading(true);
         const response = await getPropertyDetail(propertyId);
         const propertyData = response.data;
-        // TODO -> Update the manager name once the api is ready for it
         setProperty({
           propertyName: propertyData.name,
           propertyAddress: propertyData.address,
           numberOfUnits: propertyData.totalUnits,
           propertyType: propertyData.propertyType as PropertyType,
-          // propertyManagerName is not in the response, so we leave it
         });
       } catch (error) {
         console.error("Failed to fetch property details:", error);

@@ -6,8 +6,8 @@ import CustomModal from "@/components/ui/CustomModal";
 import ToastHelper from "@/components/ui/Toast";
 import { theme } from "@/styles/theme";
 import { MaterialCommunityIcons } from "@expo/vector-icons";
-import { router, useLocalSearchParams } from "expo-router";
-import React, { useCallback, useEffect, useState } from "react";
+import { router, useFocusEffect, useLocalSearchParams } from "expo-router";
+import React, { useState } from "react";
 import { ScrollView, StyleSheet, View } from "react-native";
 import { Button, Card, Chip, Divider, Icon, Text } from "react-native-paper";
 import { moderateScale, verticalScale } from "react-native-size-matters";
@@ -19,30 +19,32 @@ const UnitDetails: React.FC = () => {
   const [error, setError] = useState<string | null>(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
 
-  const fetchUnitDetails = useCallback(async () => {
-    if (!unitId) return;
+  useFocusEffect(
+    React.useCallback(() => {
+      const fetchUnitDetails = async () => {
+        if (!unitId) return;
 
-    try {
-      setLoading(true);
-      setError(null);
-      const response: GetUnitDetailsResponse = await getUnitDetails(unitId);
-      const data = response.data;
-      if (response.success) {
-        setUnitDetails(data);
-      } else {
-        setError(response.message || "Failed to fetch unit details");
-      }
-    } catch (err) {
-      setError("An error occurred while fetching unit details");
-      console.error("Error fetching unit details:", err);
-    } finally {
-      setLoading(false);
-    }
-  }, [unitId]);
+        try {
+          setLoading(true);
+          setError(null);
+          const response: GetUnitDetailsResponse = await getUnitDetails(unitId);
+          const data = response.data;
+          if (response.success) {
+            setUnitDetails(data);
+          } else {
+            setError(response.message || "Failed to fetch unit details");
+          }
+        } catch (err) {
+          setError("An error occurred while fetching unit details");
+          console.error("Error fetching unit details:", err);
+        } finally {
+          setLoading(false);
+        }
+      };
 
-  useEffect(() => {
-    fetchUnitDetails();
-  }, [unitId, fetchUnitDetails]);
+      fetchUnitDetails();
+    }, [unitId])
+  );
 
   const handleEditUnit = () => {
     router.push({
@@ -54,7 +56,7 @@ const UnitDetails: React.FC = () => {
   const handleEditTenant = () => {
     router.push({
       pathname: "/(authenticated)/manager/addTenant",
-      params: { tenantId: unitDetails?.tenantId },
+      params: { tenantId: unitDetails?.connectionId },
     });
   };
 
@@ -64,7 +66,19 @@ const UnitDetails: React.FC = () => {
       ToastHelper.success({
         title: "Successfully deleted teanant",
       });
-      fetchUnitDetails();
+      // Refetch details after deletion
+      if (!unitId) return;
+      try {
+        setLoading(true);
+        const response: GetUnitDetailsResponse = await getUnitDetails(unitId);
+        if (response.success) {
+          setUnitDetails(response.data);
+        } else {
+          setError(response.message || "Failed to refetch unit details");
+        }
+      } finally {
+        setLoading(false);
+      }
     } catch {
       ToastHelper.error({
         title: "Failed to delete tenant!",
@@ -91,7 +105,10 @@ const UnitDetails: React.FC = () => {
         <Text variant="titleMedium" style={styles.errorText}>
           {error || "Unit not found"}
         </Text>
-        <Button mode="contained" onPress={() => fetchUnitDetails()}>
+        <Button
+          mode="contained"
+          onPress={() => router.replace(`/manager/unit/${unitId}`)}
+        >
           Retry
         </Button>
       </View>

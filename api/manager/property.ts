@@ -18,6 +18,7 @@ export const addProperty = async (property: Property): Promise<AddPropertyRespon
             propertyType: property.propertyType,
             residentialType: property.residentialType,
             totalUnits: property.numberOfUnits,
+            images: property.propertyImages
         }, {
             headers: {
                 Authorization: `Bearer ${accessToken}`
@@ -74,7 +75,8 @@ export const addUnitToProperty = async (unit: UnitDetail, propertyId: string): P
             securityDeposit: unit.securityDeposit,
             maintenanceCharges: unit.maintenanceCharges,
             occupancyStatus: unit.occupancy,
-            utilityMeterNumbers: unit.utilityMeterNumber
+            utilityMeterNumbers: unit.utilityMeterNumber,
+            images: unit.unitImages
         }, {
             headers: {
                 Authorization: `Bearer ${accessToken}`

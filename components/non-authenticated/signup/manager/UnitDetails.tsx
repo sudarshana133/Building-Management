@@ -1,5 +1,6 @@
 import { addUnitToProperty } from "@/api/manager/property";
 import { editUnit } from "@/api/manager/unit";
+import ImageUploader from "@/components/ui/ImageUploader";
 import ToastHelper from "@/components/ui/Toast";
 import { unitDetailFields } from "@/constants/manager/UnitDetailFields";
 import { UnitDetailInfo } from "@/schemas/validation";
@@ -42,6 +43,7 @@ const UnitDetails = ({
     securityDeposit: unit.securityDeposit || 0,
     maintenanceCharges: unit.maintenanceCharges || 0,
     utilityMeterNumber: unit.utilityMeterNumber || 0,
+    unitImages: unit.unitImages || [],
   });
   const router = useRouter();
 
@@ -222,6 +224,17 @@ const UnitDetails = ({
         return null;
       })}
 
+      {/* Unit images section */}
+      <ImageUploader
+        photoUrls={unitDetails.unitImages}
+        setPhotoUrls={(urls) =>
+          setUnitDetails((prev) => ({
+            ...prev,
+            unitImages: urls as string[],
+          }))
+        }
+        fileType="APARTMENT"
+      />
       <Button
         mode="contained"
         contentStyle={styles.primaryButton}
