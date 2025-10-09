@@ -426,5 +426,5 @@ export interface TenantOfPropertyData {
 }
 
 export interface GetRecentMaintenanceOfPropertyResponse extends BaseResponse {
-    data: MaintenanceRequestDetail[] | null;
+    data: MaintenanceRequestDetail[];
 }
