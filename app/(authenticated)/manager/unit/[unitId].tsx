@@ -2,6 +2,7 @@ import { GetUnitDetailsResponse } from "@/api/manager/types";
 import { deleteTenantFromUnitId, getUnitDetails } from "@/api/manager/unit";
 import { UnitData } from "@/api/types";
 import UnitDetailsSkeleton from "@/components/authenticated/manager/skeletons/UnitDetailsSkeleton";
+import ImageCarousel from "@/components/authenticated/shared/ImageCarousel";
 import CustomModal from "@/components/ui/CustomModal";
 import ToastHelper from "@/components/ui/Toast";
 import { theme } from "@/styles/theme";
@@ -175,6 +176,12 @@ const UnitDetails: React.FC = () => {
               {unitDetails.unitType}
             </Chip>
           </View>
+
+          {unitDetails.imageUrls && unitDetails?.imageUrls.length > 0 && (
+            <View style={styles.imageSection}>
+              <ImageCarousel images={unitDetails.imageUrls} />
+            </View>
+          )}
         </Card.Content>
       </Card>
 
@@ -383,6 +390,11 @@ const styles = StyleSheet.create({
     fontWeight: "700",
     marginBottom: verticalScale(16),
     fontSize: moderateScale(28),
+  },
+  imageSection: {
+    marginVertical: verticalScale(12),
+    borderRadius: moderateScale(8),
+    overflow: "hidden",
   },
   statusRow: {
     flexDirection: "row",

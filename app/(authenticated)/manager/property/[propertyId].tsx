@@ -1,6 +1,8 @@
 import {
   deleteProperty,
   getPropertyDetail,
+  getRecentMaintenceOfProperty,
+  getTenantsOfProperty,
   getUnitsUnderProperty,
 } from "@/api/manager/property";
 import { deleteUnit } from "@/api/manager/unit";
@@ -9,13 +11,20 @@ import ImageCarousel from "@/components/authenticated/shared/ImageCarousel";
 import CustomModal from "@/components/ui/CustomModal";
 import ToastHelper from "@/components/ui/Toast";
 import { theme } from "@/styles/theme";
-import { getOccupancyBackgroundColor, getOccupancyColor } from "@/utils/status";
-import { MaterialIcons } from "@expo/vector-icons";
+import { STATUS } from "@/types/shared/maintenance";
+import { dateFormatFromString } from "@/utils/date-format";
+import {
+  getOccupancyBackgroundColor,
+  getOccupancyColor,
+  getStatusColor,
+  getStatusIcon,
+} from "@/utils/status";
+import { Ionicons, MaterialIcons } from "@expo/vector-icons";
 import { router, useFocusEffect, useLocalSearchParams } from "expo-router";
 import { useCallback, useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
 import { ScrollView } from "react-native-gesture-handler";
-import { Button, Card, Chip } from "react-native-paper";
+import { Avatar, Button, Card, Chip } from "react-native-paper";
 import { moderateScale, scale, verticalScale } from "react-native-size-matters";
 
 interface PropertyDetail {
@@ -24,6 +33,20 @@ interface PropertyDetail {
   totalUnit: number;
   occupied: number;
   vacant: number;
+  propertyImages: string[] | null;
+  tenants: {
+    name: string;
+    email: string;
+    photo: string | null;
+    rent: number | null;
+  }[];
+  maintenanceRequests: {
+    title: string;
+    apartmentUnitNumber: string;
+    createdAt: string;
+    status: STATUS;
+    id: string;
+  }[];
   units: {
     unitId: string;
     unitName: string;
@@ -42,11 +65,6 @@ const PropertyDetails = () => {
   const [selectedUnitId, setSelectedUnitId] = useState<string | null>(null);
   const [propertyModalOpen, setIsPropertyModalOpen] = useState(false);
 
-  const propertyImages = [
-    require("@/assets/images/dummy/apartment-img1.png"),
-    require("@/assets/images/dummy/apartment-img1.png"),
-    require("@/assets/images/dummy/apartment-img1.png"),
-  ];
   useFocusEffect(
     useCallback(() => {
       let isCancelled = false;
@@ -54,11 +72,13 @@ const PropertyDetails = () => {
       const loadPropertyDetails = async () => {
         try {
           setIsLoading(true);
-          const [propertyRes, unitRes] = await Promise.all([
-            getPropertyDetail(propertyId as string),
-            getUnitsUnderProperty(propertyId as string),
-          ]);
-
+          const [propertyRes, unitRes, tenantRes, maintenanceRes] =
+            await Promise.all([
+              getPropertyDetail(propertyId as string),
+              getUnitsUnderProperty(propertyId as string),
+              getTenantsOfProperty(propertyId as string),
+              getRecentMaintenceOfProperty(propertyId as string),
+            ]);
           if (!isCancelled) {
             const propertyData = propertyRes.data;
             const unitData = unitRes.data;
@@ -68,6 +88,22 @@ const PropertyDetails = () => {
               totalUnit: propertyData.totalUnits,
               occupied: propertyData.occupiedUnits,
               vacant: propertyData.vacantUnits,
+              propertyImages: propertyData.imageUrls,
+              maintenanceRequests: (maintenanceRes.data || []).map(
+                (maintenance) => ({
+                  title: maintenance.title,
+                  apartmentUnitNumber: maintenance.apartmentUnitNumber,
+                  createdAt: maintenance.createdAt,
+                  status: maintenance.status,
+                  id: maintenance.id,
+                })
+              ),
+              tenants: (tenantRes.data || []).map((tenant) => ({
+                name: tenant.tenantName,
+                email: tenant.email,
+                photo: tenant.photo,
+                rent: tenant.totalMonthlyRent,
+              })),
               units: unitData.map((unit) => ({
                 unitId: unit.id,
                 unitName: unit.unitNumber,
@@ -170,11 +206,12 @@ const PropertyDetails = () => {
       {/* Property Overview Card */}
       <Card style={styles.card}>
         <Card.Content style={styles.cardContent}>
-          {propertyImages.length > 0 && (
-            <View style={styles.imageSection}>
-              <ImageCarousel images={propertyImages} />
-            </View>
-          )}
+          {propertyDetails.propertyImages &&
+            propertyDetails.propertyImages.length > 0 && (
+              <View style={styles.imageSection}>
+                <ImageCarousel images={propertyDetails.propertyImages} />
+              </View>
+            )}
 
           <Text style={styles.propertyName}>
             {propertyDetails.propertyName}
@@ -216,9 +253,126 @@ const PropertyDetails = () => {
 
       {/* TODO -> Current Tenants */}
       {/* Placeholder for Current Tenants Card */}
+      <Card style={[styles.card, { marginBottom: verticalScale(12) }]}>
+        <Card.Content style={styles.cardContent}>
+          <Text style={styles.sectionTitle}>Current Tenants</Text>
+          {propertyDetails.tenants.length > 0 ? (
+            <View style={styles.tenantsContainer}>
+              {propertyDetails.tenants.map((tenant, index) => (
+                <View key={index} style={styles.tenantRow}>
+                  <View style={styles.tenantInfo}>
+                    <Avatar.Image
+                      size={scale(40)}
+                      source={
+                        tenant.photo
+                          ? { uri: tenant.photo }
+                          : require("@/assets/images/profile.png")
+                      }
+                      style={styles.tenantAvatar}
+                    />
+                    <View style={styles.tenantDetails}>
+                      <Text style={styles.tenantNameText}>{tenant.name}</Text>
+                      <Text style={styles.tenantEmail}>{tenant.email}</Text>
+                      <Text style={styles.tenantEmail}>
+                        Rent:{" "}
+                        <Text style={styles.tenantRentText}>
+                          {tenant.rent ? `$${tenant.rent}/month` : "N/A"}
+                        </Text>
+                      </Text>
+                    </View>
+                  </View>
+                  <Chip
+                    style={[
+                      {
+                        backgroundColor: "#d4edda",
+                      },
+                    ]}
+                    textStyle={[styles.chipText, { color: "#28a745" }]}
+                    compact
+                  >
+                    Current
+                  </Chip>
+                </View>
+              ))}
+            </View>
+          ) : (
+            <Text style={styles.noUnitsText}>No tenants in this property.</Text>
+          )}
+        </Card.Content>
+      </Card>
 
       {/* TODO -> RECENT MAINTENANCE CARD */}
       {/* Placeholder for Recent Maintenance Card */}
+      <Card style={[styles.card, { marginBottom: verticalScale(12) }]}>
+        <Card.Content style={styles.cardContent}>
+          <Text style={styles.sectionTitle}>Recent Maintenance</Text>
+          {propertyDetails.maintenanceRequests.length > 0 ? (
+            <View style={styles.maintenanceContainer}>
+              {propertyDetails.maintenanceRequests.map((request, index) => (
+                <View key={index} style={styles.maintenanceRow}>
+                  <View style={styles.maintenanceIconContainer}>
+                    <View
+                      style={[
+                        styles.maintenanceIcon,
+                        { backgroundColor: getStatusColor(request.status) },
+                      ]}
+                    >
+                      <Ionicons
+                        name={getStatusIcon(request.status)}
+                        size={scale(16)}
+                        color="white"
+                      />
+                    </View>
+                  </View>
+                  <View style={styles.maintenanceDetails}>
+                    <Text style={styles.maintenanceTitle} numberOfLines={1}>
+                      {request.title}
+                    </Text>
+                    <Text style={styles.maintenanceUnit}>
+                      Unit {request.apartmentUnitNumber} •{" "}
+                      {dateFormatFromString(request.createdAt)}
+                    </Text>
+                    <Chip
+                      mode="flat"
+                      textStyle={[
+                        styles.statusText,
+                        { color: getStatusColor(request.status) },
+                      ]}
+                      style={[
+                        styles.statusChip,
+                        {
+                          backgroundColor: `${getStatusColor(
+                            request.status
+                          )}20`,
+                        },
+                      ]}
+                    >
+                      {request.status.replace("_", " ")}
+                    </Chip>
+                  </View>
+                  <View style={styles.maintenanceRight}>
+                    <Button
+                      icon="chevron-right"
+                      contentStyle={{ flexDirection: "row-reverse" }}
+                      onPress={() =>
+                        router.push(
+                          `/(authenticated)/manager/maintenance/${request.id}`
+                        )
+                      }
+                    >
+                      View
+                    </Button>
+                  </View>
+                </View>
+              ))}
+            </View>
+          ) : (
+            <Text style={styles.noUnitsText}>
+              No recent maintenance requests.
+            </Text>
+          )}
+        </Card.Content>
+      </Card>
 
       {/* Unit Status Card */}
       <Card style={styles.card}>
@@ -456,6 +610,97 @@ const styles = StyleSheet.create({
   },
   vacantNumber: {
     color: "#dc3545",
+  },
+  tenantsContainer: {
+    gap: verticalScale(12),
+  },
+  tenantRow: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    backgroundColor: "#f8f9fa",
+    borderRadius: moderateScale(8),
+    paddingVertical: verticalScale(12),
+    paddingHorizontal: scale(5),
+    borderWidth: 1,
+    borderColor: "#e9ecef",
+  },
+  tenantInfo: {
+    flexDirection: "row",
+    alignItems: "center",
+    flex: 1,
+  },
+  tenantAvatar: {
+    marginRight: scale(12),
+  },
+  tenantDetails: {
+    flex: 1,
+  },
+  tenantNameText: {
+    fontSize: moderateScale(14),
+    fontWeight: "600",
+    color: "#1a1a1a",
+  },
+  tenantEmail: {
+    fontSize: moderateScale(12),
+    color: "#666666",
+  },
+  tenantRentText: {
+    fontWeight: "600",
+    color: "#1a1a1a",
+  },
+  maintenanceContainer: {
+    gap: verticalScale(12),
+  },
+  maintenanceRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    backgroundColor: "#f8f9fa",
+    borderRadius: moderateScale(8),
+    padding: scale(12),
+    borderWidth: 1,
+    borderColor: "#e9ecef",
+  },
+  maintenanceIconContainer: {
+    marginRight: scale(12),
+  },
+  statusText: {
+    fontSize: moderateScale(12),
+    fontWeight: "600",
+  },
+  maintenanceIcon: {
+    width: scale(32),
+    height: scale(32),
+    borderRadius: scale(16),
+    justifyContent: "center",
+    alignItems: "center",
+  },
+  maintenanceDetails: {
+    flex: 1,
+  },
+  statusChip: {
+    alignSelf: "flex-start",
+  },
+  maintenanceTitle: {
+    fontSize: moderateScale(14),
+    fontWeight: "600",
+    color: "#1a1a1a",
+    marginBottom: verticalScale(2),
+  },
+  maintenanceUnit: {
+    fontSize: moderateScale(12),
+    color: "#666666",
+  },
+  maintenanceRight: {
+    alignItems: "flex-end",
+  },
+  maintenanceViewButton: {
+    color: theme.colors.primary,
+    fontSize: moderateScale(12),
+    fontWeight: "600",
+  },
+  maintenanceViewButtonContainer: {
+    marginTop: verticalScale(4),
   },
   sectionTitle: {
     fontSize: moderateScale(18),

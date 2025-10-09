@@ -6,13 +6,7 @@ import { getFormData } from "@/utils/image";
 import { MaterialCommunityIcons } from "@expo/vector-icons";
 import * as ImagePicker from "expo-image-picker";
 import { useState } from "react";
-import {
-  Image,
-  StyleSheet,
-  Text,
-  TouchableOpacity,
-  View
-} from "react-native";
+import { Image, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { ActivityIndicator, Button } from "react-native-paper";
 import { scale } from "react-native-size-matters";
 import ImagePreview from "./ImagePreview";
@@ -32,7 +26,7 @@ const ImageUploader = ({
   setPhotoUrls,
   fileType,
 }: ImageUploaderProps) => {
-  const [selectedPhotos, setSelectedPhotos] = useState<string[]>([]);
+  const [selectedPhotos, setSelectedPhotos] = useState<string[]>(photoUrls);
   const [isLoading, setIsLoading] = useState(false);
   const [images, setImages] = useState<ImageS3[]>([]);
   const [removingIndexes, setRemovingIndexes] = useState<number[]>([]);

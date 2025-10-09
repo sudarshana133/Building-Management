@@ -35,7 +35,6 @@ export const getAllMaintenanceRequests = async (): Promise<GetAllMaitenanceReque
                 Authorization: `Bearer ${token}`
             }
         });
-        console.log(JSON.stringify(res.data, null, 2))
         return res.data;
     } catch (error) {
         console.log(JSON.stringify(error))

@@ -10,11 +10,11 @@ interface PropertyCardProps {
   propertyName: string;
   propertyType: string;
   propertyAddress: string;
-  propertyImages: string[] | number[];
+  propertyImages: string[] | null;
   propertyUnits: number;
-  vacantUnits: number | null;
-  occupiedUnits: number | null;
-  underMaintenanceUnits: number | null;
+  vacantUnits: number;
+  occupiedUnits: number;
+  underMaintenanceUnits: number;
   onViewDetails: () => void;
   onAddUnitClick: () => void;
 }
@@ -32,7 +32,7 @@ const PropertyCard = ({
   onAddUnitClick,
 }: PropertyCardProps) => {
   const renderFeatureItem = (
-    value: number | null,
+    value: number,
     label: string,
     icon?: keyof typeof MaterialCommunityIcons.glyphMap
   ) => (
@@ -44,7 +44,7 @@ const PropertyCard = ({
           size={moderateScale(14)}
           color="#666"
         />
-        <Text style={styles.featureValue}>{value ? value : "N/A"}</Text>
+        <Text style={styles.featureValue}>{value}</Text>
       </View>
     </View>
   );
@@ -63,7 +63,7 @@ const PropertyCard = ({
             <Text style={styles.propertyAddress}>{propertyAddress}</Text>
           </View>
         </View>
-        {propertyImages.length > 0 && (
+        {propertyImages && propertyImages.length > 0 && (
           <View style={styles.imageSection}>
             <ImageCarousel images={propertyImages} />
           </View>

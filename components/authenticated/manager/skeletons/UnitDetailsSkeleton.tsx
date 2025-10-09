@@ -2,7 +2,7 @@ import Skeleton from "@/components/ui/Skeleton";
 import { theme } from "@/styles/theme";
 import React from "react";
 import { StyleSheet, View } from "react-native";
-import { moderateScale, verticalScale } from "react-native-size-matters";
+import { moderateScale, scale, verticalScale } from "react-native-size-matters";
 
 const UnitDetailsSkeleton: React.FC = () => {
   return (
@@ -30,6 +30,20 @@ const UnitDetailsSkeleton: React.FC = () => {
             animated={true}
           />
         </View>
+        <View style={styles.imageContainer}>
+          <Skeleton
+            height={verticalScale(180)}
+            borderRadius={8}
+            animated={true}
+            style={styles.imageSkeleton}
+          />
+          <Skeleton
+            height={verticalScale(180)}
+            borderRadius={8}
+            animated={true}
+            style={styles.imageSkeleton}
+          />
+        </View>
       </View>
 
       {/* Unit Details Card */}
@@ -41,7 +55,7 @@ const UnitDetailsSkeleton: React.FC = () => {
           animated={true}
           style={styles.sectionTitle}
         />
-        {Array.from({ length: 6 }).map((_, index) => (
+        {Array.from({ length: 7 }).map((_, index) => (
           <View key={index} style={styles.detailRow}>
             <Skeleton
               width="35%"
@@ -111,6 +125,23 @@ const UnitDetailsSkeleton: React.FC = () => {
             />
           </View>
         ))}
+        <View style={styles.tenantActions}>
+          <Skeleton
+            width="48%"
+            height={verticalScale(36)}
+            borderRadius={25}
+            animated={true}
+          />
+          <Skeleton
+            width="48%"
+            height={verticalScale(36)}
+            borderRadius={25}
+            animated={true}
+          />
+        </View>
+      </View>
+      <View style={styles.editUnitContainer}>
+        <Skeleton width="100%" height={verticalScale(40)} borderRadius={25} />
       </View>
     </View>
   );
@@ -137,6 +168,10 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     gap: moderateScale(12),
   },
+  imageSkeleton: {
+    marginTop: verticalScale(20),
+    width: "50%",
+  },
   card: {
     backgroundColor: theme.colors.surface,
     borderRadius: moderateScale(10),
@@ -151,5 +186,18 @@ const styles = StyleSheet.create({
     justifyContent: "space-between",
     alignItems: "center",
     marginBottom: verticalScale(12),
+  },
+  tenantActions: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    marginTop: verticalScale(16),
+  },
+  editUnitContainer: {
+    marginBottom: verticalScale(30),
+    paddingHorizontal: moderateScale(4),
+  },
+  imageContainer: {
+    flexDirection: "row",
+    gap: scale(10),
   },
 });

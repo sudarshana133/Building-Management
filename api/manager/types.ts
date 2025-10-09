@@ -39,9 +39,10 @@ export interface PropertyData {
     propertyType: string,
     residentialType: string,
     totalUnits: number,
-    occupiedUnits: number | null,
-    vacantUnits: number | null,
-    underMaintenanceUnits: number | null
+    occupiedUnits: number,
+    vacantUnits: number,
+    underMaintenanceUnits: number,
+    imageUrls: string[] | null
 }
 export interface GetPropertyResponse {
     data: PropertyData[];
@@ -337,6 +338,7 @@ export interface GetPropertyDetailResponse extends BaseResponse {
         yearBuilt: number | null;
         occupiedUnits: number;
         vacantUnits: number;
+        imageUrls: string[] | null;
     };
 }
 export interface GetUnitsUnderPropertyResponse extends BaseResponse {
@@ -363,6 +365,7 @@ export interface EditUnitDetails {
     maintenanceCharges: number;
     occupancyStatus: Occupancy;
     utilityMeterNumbers: string;
+    images: string[];
 }
 
 export interface GetAllTenantResponse extends BaseResponse {
@@ -401,4 +404,27 @@ export interface UpcomingLeaseExpirationData {
     tenantPhoto: string | null;
     unitNumber: string;
     unitType: string;
+}
+
+export interface GetTenantsOfPropertyResponse extends BaseResponse {
+    data: TenantOfPropertyData[] | null;
+}
+
+export interface TenantOfPropertyData {
+    accountStatus: string | null;
+    createdAt: string | null;
+    email: string;
+    firstName: string;
+    lastName: string;
+    phone: string;
+    photo: string | null;
+    tenantId: string;
+    tenantName: string;
+    totalActiveLeases: number | null;
+    totalMonthlyRent: number | null;
+    totalProperties: number | null;
+}
+
+export interface GetRecentMaintenanceOfPropertyResponse extends BaseResponse {
+    data: MaintenanceRequestDetail[] | null;
 }

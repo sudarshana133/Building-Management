@@ -32,9 +32,8 @@ const PropertyDetail = ({
     propertyAddress: property.propertyAddress || "",
     numberOfUnits: property.numberOfUnits || 0,
     propertyType: property.propertyType || PropertyType.Residential,
-    propertyImages: [],
+    propertyImages: property.propertyImages || [],
   });
-
   useEffect(() => {
     setPropertyDetails(property);
   }, [property]);
@@ -207,7 +206,11 @@ const PropertyDetail = ({
         <View style={styles.fieldContainer}>
           <Text style={styles.sectionTitle}>Property Images (Optional)</Text>
           <ImageUploader
-            photoUrls={propertyDetails.propertyImages}
+            photoUrls={
+              propertyDetails.propertyImages
+                ? propertyDetails.propertyImages
+                : []
+            }
             setPhotoUrls={(urls) =>
               setPropertyDetails((prev) => ({
                 ...prev,
