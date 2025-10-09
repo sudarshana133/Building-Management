@@ -24,12 +24,13 @@ export interface UnitData {
     tenantEmail: string | null;
     tenantName: string | null;
     tenantPhone: string | null;
-    tenantId: string;
+    tenantId: string | null;
     unitNumber: string;
     unitType: string;
     updatedAt: string;
     utilityMeterNumbers: string;
-    connectionId: string;
+    connectionId: string | null;
+    imageUrls: string[] | null;
 }
 export interface MaintenancePhoto {
     id: string;

@@ -1,192 +1,232 @@
 import Skeleton from "@/components/ui/Skeleton";
 import React from "react";
-import { StyleSheet, View } from "react-native";
-import { ScrollView } from "react-native-gesture-handler";
+import { ScrollView, StyleSheet, View } from "react-native";
+import { moderateScale, scale, verticalScale } from "react-native-size-matters";
 
-const PropertyDetailsSkeleton = () => (
-  <ScrollView
-    style={styles.container}
-    contentContainerStyle={{ paddingBottom: 32 }}
-    showsVerticalScrollIndicator={false}
-  >
-    {/* Main Image Card */}
-    <View style={styles.card}>
+const PropertyDetailsSkeleton = () => {
+  const renderListItem = (index: number) => (
+    <View key={index} style={styles.listItem}>
       <Skeleton
+        width={scale(40)}
+        height={scale(40)}
+        borderRadius={20}
         animated
-        height={160}
-        borderRadius={18}
-        style={styles.imageBlock}
       />
-      <View style={styles.textRow}>
+      <View style={styles.listItemContent}>
         <Skeleton
+          width="70%"
+          height={moderateScale(16)}
+          borderRadius={6}
           animated
-          width="65%"
-          height={19}
-          borderRadius={8}
-          style={styles.spaced}
+          style={{ marginBottom: verticalScale(6) }}
         />
-        <Skeleton
-          animated
-          width="40%"
-          height={14}
-          borderRadius={8}
-          style={styles.spaced}
-        />
+        <Skeleton width="50%" height={moderateScale(14)} borderRadius={6} animated />
       </View>
-      <View style={styles.statsRow}>
-        {[1, 2, 3].map((k) => (
-          <Skeleton
-            key={k}
-            animated
-            width={62}
-            height={26}
-            borderRadius={10}
-            style={styles.stat}
-          />
-        ))}
-      </View>
-    </View>
-    {/* Financial Overview Card */}
-    <View style={styles.card}>
       <Skeleton
+        width={scale(60)}
+        height={moderateScale(24)}
+        borderRadius={12}
         animated
-        width="30%"
-        height={15}
-        borderRadius={8}
-        style={styles.headerBar}
       />
-      <Skeleton
-        animated
-        width="70%"
-        height={13}
-        borderRadius={6}
-        style={styles.spaced}
-      />
-      <Skeleton animated width="40%" height={13} borderRadius={6} />
     </View>
-    {/* Tenants Card */}
-    <View style={styles.card}>
-      {[1, 2].map((k) => (
-        <View key={k} style={styles.row}>
+  );
+
+  const renderUnitItem = (index: number) => (
+    <View key={index} style={styles.unitItem}>
+      <View style={styles.unitInfo}>
+        <View style={styles.unitHeader}>
           <Skeleton
-            animated
-            width={36}
-            height={36}
-            borderRadius={18}
-            style={styles.avatar}
-          />
-          <View style={{ flex: 1, marginLeft: 14 }}>
-            <Skeleton
-              animated
-              width="55%"
-              height={15}
-              borderRadius={6}
-              style={styles.spaced}
-            />
-            <Skeleton animated width="35%" height={11} borderRadius={6} />
-          </View>
-          <Skeleton animated width={64} height={24} borderRadius={12} />
-        </View>
-      ))}
-    </View>
-    {/* Maintenance Card */}
-    <View style={styles.card}>
-      <Skeleton
-        animated
-        width="30%"
-        height={14}
-        borderRadius={8}
-        style={styles.headerBar}
-      />
-      <View style={styles.row}>
-        <Skeleton
-          animated
-          width={30}
-          height={30}
-          borderRadius={15}
-          style={styles.avatar}
-        />
-        <View style={{ flex: 1, marginLeft: 12 }}>
-          <Skeleton
-            animated
-            width="50%"
-            height={12}
+            width="80%"
+            height={moderateScale(18)}
             borderRadius={6}
-            style={styles.spaced}
+            animated
+            style={{ marginBottom: verticalScale(4) }}
           />
-          <Skeleton animated width="25%" height={12} borderRadius={6} />
+          <Skeleton
+            width="50%"
+            height={moderateScale(14)}
+            borderRadius={6}
+            animated
+          />
         </View>
-        <Skeleton animated width={42} height={20} borderRadius={10} />
+        <View style={styles.unitRight}>
+          <Skeleton
+            width={scale(80)}
+            height={moderateScale(24)}
+            borderRadius={12}
+            animated
+            style={{ marginBottom: verticalScale(4) }}
+          />
+          <Skeleton
+            width={scale(50)}
+            height={moderateScale(16)}
+            borderRadius={6}
+            animated
+          />
+        </View>
+      </View>
+      <View style={styles.unitActions}>
+        <Skeleton
+          width={scale(100)}
+          height={verticalScale(30)}
+          borderRadius={15}
+          animated
+        />
+        <Skeleton
+          width={scale(100)}
+          height={verticalScale(30)}
+          borderRadius={15}
+          animated
+        />
       </View>
     </View>
-    {/* Unit List */}
-    <View style={styles.card}>
-      <Skeleton
-        animated
-        width="35%"
-        height={16}
-        borderRadius={8}
-        style={styles.headerBar}
-      />
-      {[1, 2, 3, 4, 5].map((k) => (
-        <View key={k} style={styles.unitRow}>
+  );
+
+  return (
+    <ScrollView
+      style={styles.container}
+      contentContainerStyle={styles.scrollContent}
+      showsVerticalScrollIndicator={false}
+    >
+      {/* Property Overview Card */}
+      <View style={styles.card}>
+        <Skeleton
+          width="100%"
+          height={verticalScale(180)}
+          borderRadius={8}
+          animated
+          style={{ marginBottom: verticalScale(12) }}
+        />
+        <Skeleton
+          width="70%"
+          height={moderateScale(20)}
+          borderRadius={6}
+          animated
+          style={{ marginBottom: verticalScale(6) }}
+        />
+        <Skeleton
+          width="90%"
+          height={moderateScale(16)}
+          borderRadius={6}
+          animated
+          style={{ marginBottom: verticalScale(16) }}
+        />
+        <View style={styles.statsContainer}>
+          {[1, 2, 3].map((i) => (
+            <View key={i} style={styles.statItem}>
+              <Skeleton
+                width="60%"
+                height={moderateScale(14)}
+                borderRadius={6}
+                animated
+                style={{ marginBottom: verticalScale(6) }}
+              />
+              <Skeleton
+                width="40%"
+                height={moderateScale(20)}
+                borderRadius={6}
+                animated
+              />
+            </View>
+          ))}
+        </View>
+      </View>
+
+      {/* Tenants & Maintenance Cards */}
+      {[1, 2].map((i) => (
+        <View key={i} style={styles.card}>
           <Skeleton
+            width="50%"
+            height={moderateScale(20)}
+            borderRadius={6}
             animated
-            width={13}
-            height={13}
-            borderRadius={6.5}
-            style={styles.dot}
+            style={{ marginBottom: verticalScale(16) }}
           />
-          <View style={{ flex: 1, marginLeft: 10 }}>
-            <Skeleton
-              animated
-              width="30%"
-              height={12}
-              borderRadius={6}
-              style={styles.spaced}
-            />
-            <Skeleton animated width="45%" height={11} borderRadius={6} />
-          </View>
-          <Skeleton
-            animated
-            width={54}
-            height={20}
-            borderRadius={10}
-            style={{ marginRight: 8 }}
-          />
-          <Skeleton animated width={30} height={11} borderRadius={5.5} />
+          {renderListItem(1)}
+          {renderListItem(2)}
         </View>
       ))}
-    </View>
-  </ScrollView>
-);
 
-const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: "#F6F7F9" },
-  card: {
-    backgroundColor: "#fff",
-    borderRadius: 18,
-    marginHorizontal: 10,
-    marginTop: 14,
-    padding: 16,
-    shadowColor: "#000",
-    shadowOpacity: 0.02,
-    shadowRadius: 4,
-  },
-  imageBlock: { width: "100%", marginBottom: 12 },
-  statsRow: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    marginTop: 16,
-  },
-  stat: { marginHorizontal: 4 },
-  textRow: { marginTop: 10 },
-  headerBar: { marginBottom: 14, marginTop: 2 },
-  row: { flexDirection: "row", alignItems: "center", marginVertical: 10 },
-  avatar: {},
-  unitRow: { flexDirection: "row", alignItems: "center", marginVertical: 8 },
-  dot: {},
-  spaced: { marginBottom: 5 },
-});
+      {/* Unit Status Card */}
+      <View style={styles.card}>
+        <Skeleton
+          width="40%"
+          height={moderateScale(20)}
+          borderRadius={6}
+          animated
+          style={{ marginBottom: verticalScale(16) }}
+        />
+        {renderUnitItem(1)}
+        {renderUnitItem(2)}
+      </View>
+    </ScrollView>
+  );
+};
 
 export default PropertyDetailsSkeleton;
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    backgroundColor: "#f5f5f5",
+  },
+  scrollContent: {
+    paddingVertical: scale(12),
+    paddingBottom: verticalScale(32),
+  },
+  card: {
+    marginHorizontal: scale(12),
+    marginVertical: scale(6),
+    borderRadius: moderateScale(12),
+    backgroundColor: "#ffffff",
+    elevation: 2,
+    padding: scale(16),
+  },
+  statsContainer: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    backgroundColor: "#f8f9fa",
+    borderRadius: moderateScale(8),
+    padding: scale(12),
+    marginTop: verticalScale(8),
+  },
+  statItem: {
+    alignItems: "center",
+    flex: 1,
+  },
+  listItem: {
+    flexDirection: "row",
+    alignItems: "center",
+    backgroundColor: "#f8f9fa",
+    borderRadius: moderateScale(8),
+    padding: scale(12),
+    marginBottom: verticalScale(12),
+  },
+  listItemContent: {
+    flex: 1,
+    marginHorizontal: scale(12),
+  },
+  unitItem: {
+    backgroundColor: "#f8f9fa",
+    borderRadius: moderateScale(8),
+    padding: scale(12),
+    marginBottom: verticalScale(12),
+  },
+  unitInfo: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+  },
+  unitHeader: {
+    flex: 1,
+  },
+  unitRight: {
+    alignItems: "flex-end",
+  },
+  unitActions: {
+    flexDirection: "row",
+    justifyContent: "flex-end",
+    marginTop: verticalScale(12),
+    gap: scale(10),
+  },
+});

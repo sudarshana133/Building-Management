@@ -4,7 +4,7 @@ export interface Property {
     numberOfUnits: number;
     propertyType: PropertyType;
     residentialType?: ResidentialType;
-    propertyImages: string[]
+    propertyImages: string[] | null
 }
 
 export enum PropertyType {

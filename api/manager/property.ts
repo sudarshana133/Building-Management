@@ -3,7 +3,7 @@ import { UnitDetail } from "@/types/unitdetail";
 import { getToken, handleAuthenticationFailure } from "@/utils/token";
 import axios, { isAxiosError } from "axios";
 import { BACKEND_URL } from "..";
-import { AddPropertyResponse, AddUnitResponse, GetPropertyDetailResponse, GetPropertyResponse, GetUnitsUnderPropertyResponse } from "./types";
+import { AddPropertyResponse, AddUnitResponse, GetPropertyDetailResponse, GetPropertyResponse, GetRecentMaintenanceOfPropertyResponse, GetTenantsOfPropertyResponse, GetUnitsUnderPropertyResponse } from "./types";
 
 
 export const addProperty = async (property: Property): Promise<AddPropertyResponse> => {
@@ -187,6 +187,7 @@ export const editProperty = async (property: Property, propertyId: string): Prom
             propertyType: property.propertyType,
             residentialType: property.residentialType,
             totalUnits: property.numberOfUnits,
+            images: property.propertyImages
         }, {
             headers: {
                 Authorization: `Bearer ${accessToken}`
@@ -200,4 +201,45 @@ export const editProperty = async (property: Property, propertyId: string): Prom
         }
         throw new Error("Unexpected error while editing property");
     }
+}
+
+export const getTenantsOfProperty = async (propertyId: string): Promise<GetTenantsOfPropertyResponse> => {
+    try {
+        const token = await getToken();
+        if (!token) {
+            throw new Error("Authentication required");
+        }
+        const res = await axios.get(`${BACKEND_URL}/properties/buildings/${propertyId}/tenants`, {
+            headers: {
+                Authorization: `Bearer ${token}`
+            }
+        });
+        return res.data;
+    } catch (error) {
+        if (isAxiosError(error) && error.response?.status === 401) {
+            await handleAuthenticationFailure();
+        }
+        throw new Error("Some error occured while getting tenants of property");
+    }
+}
+
+export const getRecentMaintenceOfProperty = async (propertyId: string): Promise<GetRecentMaintenanceOfPropertyResponse> => {
+    try {
+        const token = await getToken();
+        if (!token) {
+            throw new Error("Authentication required");
+        }
+        const res = await axios.get(`${BACKEND_URL}/properties/buildings/${propertyId}/maintenance/recent`, {
+            headers: {
+                Authorization: `Bearer ${token}`
+            }
+        });
+        return res.data;
+    } catch (error) {
+        if (isAxiosError(error) && error.response?.status === 401) {
+            await handleAuthenticationFailure();
+        }
+        throw new Error("Some error occured while getting maintenance of property");
+    }
+
 }

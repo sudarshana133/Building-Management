@@ -25,6 +25,7 @@ const EditProperty = () => {
           propertyAddress: propertyData.address,
           numberOfUnits: propertyData.totalUnits,
           propertyType: propertyData.propertyType as PropertyType,
+          propertyImages: propertyData.imageUrls,
         });
       } catch (error) {
         console.error("Failed to fetch property details:", error);

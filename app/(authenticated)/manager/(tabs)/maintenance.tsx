@@ -13,23 +13,15 @@ import { router } from "expo-router";
 import React, { useCallback, useEffect, useState } from "react";
 import {
   LayoutAnimation,
-  Platform,
   RefreshControl,
   ScrollView,
   StyleSheet,
   TouchableOpacity,
-  UIManager,
-  View,
+  View
 } from "react-native";
 import { Chip, IconButton, Searchbar, Text } from "react-native-paper";
 import { moderateScale, scale, verticalScale } from "react-native-size-matters";
 
-if (
-  Platform.OS === "android" &&
-  UIManager.setLayoutAnimationEnabledExperimental
-) {
-  UIManager.setLayoutAnimationEnabledExperimental(true);
-}
 
 interface MaintenanceRequest {
   id: string;

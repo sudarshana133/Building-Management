@@ -32,17 +32,17 @@ const UnitDetails = ({
   const [unitDetails, setUnitDetails] = useState<UnitDetail>({
     unitNumber: unit.unitNumber || "",
     unitType: unit.unitType || "",
-    floor: unit.floor || 0,
-    squareFootage: unit.squareFootage || 0,
-    bedrooms: unit.bedrooms || 0,
-    bathrooms: unit.bathrooms || 0,
+    floor: unit.floor,
+    squareFootage: unit.squareFootage,
+    bedrooms: unit.bedrooms,
+    bathrooms: unit.bathrooms,
     balcony: unit.balcony || Balcony.Yes,
     furnished: unit.furnished || Furnished.Furnished,
     occupancy: unit.occupancy || Occupancy.Vacant,
-    rent: unit.rent || 0,
-    securityDeposit: unit.securityDeposit || 0,
-    maintenanceCharges: unit.maintenanceCharges || 0,
-    utilityMeterNumber: unit.utilityMeterNumber || 0,
+    rent: unit.rent,
+    securityDeposit: unit.securityDeposit,
+    maintenanceCharges: unit.maintenanceCharges,
+    utilityMeterNumber: unit.utilityMeterNumber,
     unitImages: unit.unitImages || [],
   });
   const router = useRouter();
@@ -90,6 +90,7 @@ const UnitDetails = ({
             securityDeposit: unitDetails.securityDeposit,
             maintenanceCharges: unitDetails.maintenanceCharges,
             utilityMeterNumbers: String(unitDetails.utilityMeterNumber),
+            images: unitDetails.unitImages,
           },
           unitId
         );

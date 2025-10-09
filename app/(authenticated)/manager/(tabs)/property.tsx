@@ -69,11 +69,7 @@ const Property = () => {
             propertyName={property.name}
             propertyType={property.propertyType}
             propertyAddress={property.address}
-            propertyImages={[
-              require("@/assets/images/dummy/apartment-img1.png"),
-              require("@/assets/images/dummy/apartment-img1.png"),
-              require("@/assets/images/dummy/apartment-img1.png"),
-            ]}
+            propertyImages={property.imageUrls}
             propertyUnits={property.totalUnits}
             vacantUnits={property.vacantUnits}
             occupiedUnits={property.occupiedUnits}
