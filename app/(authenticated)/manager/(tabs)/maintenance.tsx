@@ -1,5 +1,9 @@
 import { getAllMaintenanceRequests } from "@/api/manager/maintenance";
-import { getProperties, getUnitsUnderProperty } from "@/api/manager/property";
+import {
+  getProperties,
+  getRecentMaintenceOfProperty,
+  getUnitsUnderProperty,
+} from "@/api/manager/property";
 import { PropertyData } from "@/api/manager/types";
 import { MaintenancePhoto, UnitData } from "@/api/types";
 import MaintenanceSkeleton from "@/components/authenticated/manager/skeletons/MaintenanceSkeleton";
@@ -17,11 +21,10 @@ import {
   ScrollView,
   StyleSheet,
   TouchableOpacity,
-  View
+  View,
 } from "react-native";
 import { Chip, IconButton, Searchbar, Text } from "react-native-paper";
 import { moderateScale, scale, verticalScale } from "react-native-size-matters";
-
 
 interface MaintenanceRequest {
   id: string;
@@ -131,6 +134,54 @@ const Maintenance = () => {
       } catch {
         setCompleteUnitDetails([]);
         setUnits([]);
+      }
+    })();
+  }, [selectedPropertyId]);
+
+  // set the maintenance request based on the property
+  useEffect(() => {
+    (async () => {
+      try {
+        if (selectedPropertyId) {
+          const res = await getRecentMaintenceOfProperty(selectedPropertyId);
+          const data = res.data;
+          setMaintenanceRequests(
+            data.map((item: any) => ({
+              title: item.title,
+              status: item.status,
+              category: item.serviceCategoryName || "N/A",
+              description: item.description,
+              images: item.photos ? item.photos : [],
+              submittedDate: item.createdAt,
+              managerUpdate: undefined,
+              id: item.id,
+              priority: item.priority,
+              apartmentId: item.apartmentId,
+              unitNumber: item.apartmentUnitNumber,
+            }))
+          );
+        } else {
+          // No property selected, fetch ALL
+          const res = await getAllMaintenanceRequests();
+          const data = res.data;
+          setMaintenanceRequests(
+            data.map((item: any) => ({
+              title: item.title,
+              status: item.status,
+              category: item.serviceCategoryName || "N/A",
+              description: item.description,
+              images: item.photos ? item.photos : [],
+              submittedDate: item.createdAt,
+              managerUpdate: undefined,
+              id: item.id,
+              priority: item.priority,
+              apartmentId: item.apartmentId,
+              unitNumber: item.apartmentUnitNumber,
+            }))
+          );
+        }
+      } catch {
+        setMaintenanceRequests([]);
       }
     })();
   }, [selectedPropertyId]);
