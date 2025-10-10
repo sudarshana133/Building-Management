@@ -46,7 +46,23 @@ const RenderContent = () => {
           const res = await getUnitDetails(unitId);
           if (!cancelled) {
             const unitData = res.data;
-            if (unitData) setUnit(unitData);
+            if (unitData)
+              setUnit({
+                unitNumber: unitData.unitNumber,
+                unitType: unitData.unitType,
+                floor: unitData.floor,
+                squareFootage: unitData.squareFootage,
+                bedrooms: unitData.bedrooms,
+                bathrooms: unitData.bathrooms,
+                balcony: unitData.balcony as any,
+                furnished: unitData.furnished as any,
+                occupancy: unitData.occupancyStatus as any,
+                baseRent: unitData.baseRent,
+                baseSecurityDeposit: unitData.baseSecurityDeposit,
+                maintenanceCharges: unitData.maintenanceCharges,
+                utilityMeterNumber: Number(unitData.utilityMeterNumbers),
+                unitImages: unitData.imageUrls,
+              });
           }
         } catch {
           if (!cancelled) reset();

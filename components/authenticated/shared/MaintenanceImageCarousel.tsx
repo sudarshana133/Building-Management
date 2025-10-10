@@ -7,7 +7,7 @@ import {
   ScrollView,
   StyleSheet,
   TouchableOpacity,
-  View
+  View,
 } from "react-native";
 import { IconButton, Surface } from "react-native-paper";
 import { moderateScale, scale, verticalScale } from "react-native-size-matters";
@@ -69,14 +69,14 @@ const MaintenanceImageCarousel = ({
         style={styles.scrollView}
         contentContainerStyle={[
           styles.scrollContent,
-          { paddingHorizontal: (screenWidth - CARD_WIDTH) / 2 },
+          { paddingHorizontal: scale(22) },
         ]}
         snapToInterval={CARD_WIDTH + CARD_SPACING}
         decelerationRate="fast"
         snapToAlignment="center"
       >
         {images.map((image, index) => (
-          <TouchableOpacity
+          <View
             key={index}
             style={[
               styles.imageContainer,
@@ -85,8 +85,6 @@ const MaintenanceImageCarousel = ({
                 marginRight: index === images.length - 1 ? 0 : CARD_SPACING,
               },
             ]}
-            activeOpacity={0.9}
-            onPress={() => goToSlide(index)}
           >
             <AsyncImage
               image={image}
@@ -99,7 +97,7 @@ const MaintenanceImageCarousel = ({
               ]}
               resizeMode="cover"
             />
-          </TouchableOpacity>
+          </View>
         ))}
       </ScrollView>
 

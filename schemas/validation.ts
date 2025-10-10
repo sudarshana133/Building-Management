@@ -69,9 +69,9 @@ export const UnitDetailInfo = z.object({
   bathrooms: z.number().min(1, "Number of bathrooms should be greater than 0"),
   balcony: z.enum(["YES", "NO"]),
   furnished: z.enum(["FURNISHED", "SEMI-FURNISHED", "UNFURNISHED"]),
-  occupancy: z.enum(["OCCUPIED", "UNDER-MAINTENANCE", "VACANT"]),
-  rent: z.number(),
-  securityDeposit: z.number(),
+  occupancy: z.enum(["OCCUPIED", "MAINTENANCE", "VACANT"]),
+  baseRent: z.number(),
+  baseSecurityDeposit: z.number(),
   maintenanceCharges: z.number(),
   utilityMeterNumber: z.number()
 })

@@ -224,18 +224,40 @@ const UnitDetails: React.FC = () => {
 
           <View style={styles.detailsGrid}>
             <DetailRow
-              label="Monthly Rent"
-              value={`₹${unitDetails.rent.toLocaleString()}`}
+              label="Base Monthly Rent"
+              value={`$${unitDetails.baseRent.toLocaleString()}`}
               valueStyle={styles.priceText}
             />
             <DetailRow
-              label="Security Deposit"
-              value={`₹${unitDetails.securityDeposit.toLocaleString()}`}
+              label="Currently Monthly Rent"
+              value={
+                unitDetails.currentRent
+                  ? `$${unitDetails.currentRent.toLocaleString()}`
+                  : null
+              }
+              valueStyle={styles.currentPriceText}
+            />
+            <DetailRow
+              label="Base Security Deposit"
+              value={`$${unitDetails.baseSecurityDeposit.toLocaleString()}`}
               valueStyle={styles.priceText}
+            />
+            <DetailRow
+              label="Current Security Deposit"
+              value={
+                unitDetails.currentSecurityDeposit
+                  ? `$${unitDetails.currentSecurityDeposit.toLocaleString()}`
+                  : null
+              }
+              valueStyle={styles.currentPriceText}
             />
             <DetailRow
               label="Maintenance Charges"
-              value={`₹${unitDetails.maintenanceCharges.toLocaleString()}`}
+              value={
+                unitDetails.maintenanceCharges
+                  ? `$${unitDetails.maintenanceCharges.toLocaleString()}`
+                  : null
+              }
               valueStyle={styles.priceText}
             />
           </View>
@@ -314,7 +336,7 @@ const UnitDetails: React.FC = () => {
         <Button
           mode="contained"
           icon="pencil"
-          style={styles.actionButton}
+          contentStyle={styles.actionButton}
           onPress={handleEditUnit}
         >
           Edit Unit
@@ -337,7 +359,7 @@ const UnitDetails: React.FC = () => {
 // Helper component for detail rows
 interface DetailRowProps {
   label: string;
-  value: string;
+  value: string | null;
   valueStyle?: any;
 }
 
@@ -347,7 +369,7 @@ const DetailRow: React.FC<DetailRowProps> = ({ label, value, valueStyle }) => (
       {label}
     </Text>
     <Text variant="bodyMedium" style={[styles.detailValue, valueStyle]}>
-      {value}
+      {value ? value : "N/A"}
     </Text>
   </View>
 );
@@ -448,6 +470,10 @@ const styles = StyleSheet.create({
   priceText: {
     color: theme.colors.success,
     fontWeight: "600",
+  },
+  currentPriceText: {
+    color: theme.colors.primaryTextColor,
+    fontWeight: "700",
   },
   emptyTenant: {
     alignItems: "center",

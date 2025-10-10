@@ -28,6 +28,7 @@ const UnitDetails = ({
   unitId?: string;
 }) => {
   const { unit, setUnit, reset } = useUnitDetailStore();
+  console.log(unitId, "unit details", unit);
   const [isLoading, setIsLoading] = useState(false);
   const [unitDetails, setUnitDetails] = useState<UnitDetail>({
     unitNumber: unit.unitNumber || "",
@@ -39,8 +40,8 @@ const UnitDetails = ({
     balcony: unit.balcony || Balcony.Yes,
     furnished: unit.furnished || Furnished.Furnished,
     occupancy: unit.occupancy || Occupancy.Vacant,
-    rent: unit.rent,
-    securityDeposit: unit.securityDeposit,
+    baseRent: unit.baseRent,
+    baseSecurityDeposit: unit.baseSecurityDeposit,
     maintenanceCharges: unit.maintenanceCharges,
     utilityMeterNumber: unit.utilityMeterNumber,
     unitImages: unit.unitImages || [],
@@ -86,8 +87,8 @@ const UnitDetails = ({
             balcony: unitDetails.balcony,
             furnished: unitDetails.furnished,
             occupancyStatus: unitDetails.occupancy,
-            rent: unitDetails.rent,
-            securityDeposit: unitDetails.securityDeposit,
+            baseRent: unitDetails.baseRent,
+            baseSecurityDeposit: unitDetails.baseSecurityDeposit,
             maintenanceCharges: unitDetails.maintenanceCharges,
             utilityMeterNumbers: String(unitDetails.utilityMeterNumber),
             images: unitDetails.unitImages,
@@ -95,11 +96,11 @@ const UnitDetails = ({
           unitId
         );
         if (res) {
-          router.push("/(authenticated)/manager/");
-          reset();
           ToastHelper.success({
             title: "Edited unit",
           });
+          reset();
+          router.back()
         } else {
           throw new Error("Failed to edit unit");
         }
@@ -117,8 +118,8 @@ const UnitDetails = ({
           balcony: formatted.balcony?._errors[0],
           furnished: formatted.furnished?._errors[0],
           occupancy: formatted.occupancy?._errors[0],
-          rent: formatted.rent?._errors[0],
-          securityDeposit: formatted.securityDeposit?._errors[0],
+          baseRent: formatted.rent?._errors[0],
+          baseSecurityDeposit: formatted.securityDeposit?._errors[0],
           maintenanceCharges: formatted.maintenanceCharges?._errors[0],
           utilityMeterNumber: formatted.utilityMeterNumber?._errors[0],
         });
@@ -227,7 +228,7 @@ const UnitDetails = ({
 
       {/* Unit images section */}
       <ImageUploader
-        photoUrls={unitDetails.unitImages}
+        photoUrls={unitDetails.unitImages || []}
         setPhotoUrls={(urls) =>
           setUnitDetails((prev) => ({
             ...prev,

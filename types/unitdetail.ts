@@ -8,11 +8,11 @@ export interface UnitDetail {
     balcony: Balcony;
     furnished: Furnished;
     occupancy: Occupancy;
-    rent: number;
-    securityDeposit: number;
+    baseRent: number;
+    baseSecurityDeposit: number;
     maintenanceCharges: number;
     utilityMeterNumber: number;
-    unitImages: string[];
+    unitImages: string[] | null;
 }
 
 export enum Balcony {
@@ -29,7 +29,7 @@ export enum Furnished {
 export enum Occupancy {
     Vacant = "VACANT",
     Occupied = "OCCUPIED",
-    UnderMaintenance = "UNDER-MAINTENANCE",
+    Maintenance = "MAINTENANCE",
 }
 
 export enum UnitDetailFieldType {

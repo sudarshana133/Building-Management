@@ -5,6 +5,7 @@ import { STATUS } from "@/types/shared/maintenance";
 import React, { useEffect, useState } from "react";
 import { StyleSheet, View } from "react-native";
 import { scale, verticalScale } from "react-native-size-matters";
+import MaintenanceImageCarousel from "../shared/MaintenanceImageCarousel";
 import {
   ApartmentInfo,
   DateSection,
@@ -15,7 +16,6 @@ import {
   MaintenanceDetailHeader,
   MaintenanceTimeline,
 } from "./maintenanceDetail";
-import MaintenanceImageCarousel from "./maintenanceDetail/MaintenanceImageCarousel";
 import MaintenanceNotesModal from "./maintenanceDetail/MaintenanceNotesModal";
 
 interface Props {

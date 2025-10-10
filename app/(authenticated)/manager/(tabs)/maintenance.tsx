@@ -21,7 +21,7 @@ import {
   ScrollView,
   StyleSheet,
   TouchableOpacity,
-  View,
+  View
 } from "react-native";
 import { Chip, IconButton, Searchbar, Text } from "react-native-paper";
 import { moderateScale, scale, verticalScale } from "react-native-size-matters";
@@ -205,6 +205,14 @@ const Maintenance = () => {
     }
   );
 
+  const handleClearFilters = async () => {
+    setSelectedFilter("ALL");
+    setSearchQuery("");
+    setSelectedPriority("ALL");
+    setSelectedPropertyId("");
+    setSelectedUnitId("ALL");
+  };
+
   const renderMaintenanceCard = (item: MaintenanceRequest, index: number) => (
     <MaintenanceCard
       key={item.id}
@@ -366,6 +374,9 @@ const Maintenance = () => {
                 image={require("@/assets/images/tenant/NoRentPayment.png")}
                 title="No maintenance requests found"
                 subtitle="Try adjusting your filters to see more results."
+                isButtonRequired={true}
+                buttonTitle="Clear Filters"
+                onPress={handleClearFilters}
               />
             </View>
           )

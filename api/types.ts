@@ -7,19 +7,22 @@ export interface BaseResponse {
     success: boolean;
     timestamp: string;
 }
-export interface UnitData {
-    balcony: Balcony;
+export interface UnitData { 
+    balcony: Balcony; 
+    baseRent: number; 
+    baseSecurityDeposit: number; 
     bathrooms: number;
     bedrooms: number;
     createdAt: string;
+    currentLeaseId: string | null;
+    currentRent: number | null;
+    currentSecurityDeposit: number | null;
     documents: string | null;
     floor: number;
     furnished: Furnished;
     id: string;
     maintenanceCharges: number;
     occupancyStatus: Occupancy;
-    rent: number;
-    securityDeposit: number;
     squareFootage: number;
     tenantEmail: string | null;
     tenantName: string | null;

@@ -75,7 +75,6 @@ export const getMaintenanceRequests = async (): Promise<GetMaintenanceRequestsRe
                 Authorization: `Bearer ${token}`
             }
         });
-        console.log(JSON.stringify(res.data, null, 2))
         return res.data;
     } catch (error) {
         if (isAxiosError(error) && error.response?.status === 401) {
@@ -117,6 +116,7 @@ export const getMaintenanceDetail = async (maintenanceId: string): Promise<GetMa
                 Authorization: `Bearer ${token}`
             }
         });
+        console.log(res.data)
         return res.data;
     } catch (error) {
         if (isAxiosError(error) && error.response?.status === 401) {

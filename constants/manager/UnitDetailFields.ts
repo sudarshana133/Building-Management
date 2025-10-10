@@ -47,13 +47,13 @@ export const unitDetailFields = [
         type: UnitDetailFieldType.Radio
     },
     {
-        name: "rent",
-        label: "Rent",
+        name: "baseRent",
+        label: "Base Rent",
         type: UnitDetailFieldType.Number
     },
     {
-        name: "securityDeposit",
-        label: "Security Deposit",
+        name: "baseSecurityDeposit",
+        label: "Base Security Deposit",
         type: UnitDetailFieldType.Number
     },
     {
