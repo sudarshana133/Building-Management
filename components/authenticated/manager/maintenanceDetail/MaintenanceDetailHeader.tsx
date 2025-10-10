@@ -43,7 +43,6 @@ export const MaintenanceDetailHeader: React.FC<Props> = ({
     }
   };
 
-  console.log(selectedStatus);
   return (
     <View>
       <View style={styles.headerRow}>

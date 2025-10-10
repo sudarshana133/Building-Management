@@ -51,7 +51,7 @@ export const getOccupancyColor = (occupancy: string) => {
     switch (occupancy) {
         case "OCCUPIED":
             return "#28a745";
-        case "UNDER-MAINTENANCE":
+        case "MAINTENANCE":
             return "#ffc107";
         case "VACANT":
             return "#dc3545";
@@ -64,7 +64,7 @@ export const getOccupancyBackgroundColor = (occupancy: string) => {
     switch (occupancy) {
         case "OCCUPIED":
             return "#d4edda";
-        case "UNDER-MAINTENANCE":
+        case "MAINTENANCE":
             return "#fff3cd";
         case "VACANT":
             return "#f8d7da";

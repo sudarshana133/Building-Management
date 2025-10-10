@@ -10,6 +10,7 @@ interface EmptyStateScreenProps {
   subtitle: string;
   isButtonRequired?: boolean;
   onPress?: () => void;
+  buttonTitle?: string;
 }
 
 const EmptyStateScreen: React.FC<EmptyStateScreenProps> = ({
@@ -18,6 +19,7 @@ const EmptyStateScreen: React.FC<EmptyStateScreenProps> = ({
   subtitle,
   isButtonRequired,
   onPress,
+  buttonTitle,
 }) => {
   return (
     <View style={styles.container}>
@@ -47,7 +49,7 @@ const EmptyStateScreen: React.FC<EmptyStateScreenProps> = ({
           onPress={onPress}
           rippleColor={theme.colors.inversePrimary}
         >
-          Retry
+          {buttonTitle ? buttonTitle : "Retry"}
         </Button>
       )}
     </View>

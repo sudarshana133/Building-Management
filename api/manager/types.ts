@@ -360,12 +360,12 @@ export interface EditUnitDetails {
     bathrooms: number;
     balcony: Balcony;
     furnished: Furnished;
-    rent: number;
-    securityDeposit: number;
+    baseRent: number;
+    baseSecurityDeposit: number;
     maintenanceCharges: number;
     occupancyStatus: Occupancy;
     utilityMeterNumbers: string;
-    images: string[];
+    images: string[] | null;
 }
 
 export interface GetAllTenantResponse extends BaseResponse {

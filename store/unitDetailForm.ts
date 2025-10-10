@@ -17,8 +17,8 @@ const initialState: UnitDetail = {
     balcony: Balcony.Yes,
     furnished: Furnished.Furnished,
     occupancy: Occupancy.Occupied,
-    rent: 0,
-    securityDeposit: 0,
+    baseRent: 0,
+    baseSecurityDeposit: 0,
     maintenanceCharges: 0,
     utilityMeterNumber: 0,
     unitImages: []

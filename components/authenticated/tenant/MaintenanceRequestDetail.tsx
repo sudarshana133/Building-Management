@@ -20,7 +20,7 @@ import {
   Text,
 } from "react-native-paper";
 import { moderateScale, scale, verticalScale } from "react-native-size-matters";
-import MaintenanceImageCarousel from "./MaintenanceImageCarousel";
+import MaintenanceImageCarousel from "../shared/MaintenanceImageCarousel";
 
 export interface MaintenanceRequestData {
   id: string;
