@@ -16,14 +16,19 @@ import { STATUS } from "@/types/shared/maintenance";
 import { router } from "expo-router";
 import React, { useCallback, useEffect, useState } from "react";
 import {
-  LayoutAnimation,
   RefreshControl,
   ScrollView,
   StyleSheet,
   TouchableOpacity,
-  View
+  View,
 } from "react-native";
 import { Chip, IconButton, Searchbar, Text } from "react-native-paper";
+import Animated, {
+  Easing,
+  useAnimatedStyle,
+  useSharedValue,
+  withTiming,
+} from "react-native-reanimated";
 import { moderateScale, scale, verticalScale } from "react-native-size-matters";
 
 interface MaintenanceRequest {
@@ -69,6 +74,23 @@ const Maintenance = () => {
     MaintenanceRequest[]
   >([]);
   const [filterExpanded, setFilterExpanded] = useState(true);
+  const MAX_FILTER_HEIGHT = 300; // Or measure with onLayout if needed
+  const filterAnim = useSharedValue(filterExpanded ? 1 : 0);
+
+  const filterPanelAnimatedStyle = useAnimatedStyle(() => ({
+    maxHeight: filterAnim.value * MAX_FILTER_HEIGHT, // 0 when collapsed, max when open
+    opacity: filterAnim.value,
+    overflow: "hidden",
+  }));
+
+  // Animation stuffs
+  useEffect(() => {
+    filterAnim.value = withTiming(filterExpanded ? 1 : 0, {
+      duration: 380,
+      easing: Easing.inOut(Easing.exp),
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [filterExpanded]);
 
   const fetchData = useCallback(async () => {
     setLoading(true);
@@ -230,11 +252,6 @@ const Maintenance = () => {
     />
   );
 
-  const handleAccordion = () => {
-    LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
-    setFilterExpanded((prev) => !prev);
-  };
-
   if (loading) {
     return <MaintenanceSkeleton />;
   }
@@ -277,7 +294,7 @@ const Maintenance = () => {
           <View style={styles.filtersHeaderRow}>
             <Text style={styles.filtersHeader}>Filters</Text>
             <TouchableOpacity
-              onPress={handleAccordion}
+              onPress={() => setFilterExpanded((prev) => !prev)}
               style={styles.filtersToggle}
             >
               <IconButton
@@ -288,7 +305,7 @@ const Maintenance = () => {
               />
             </TouchableOpacity>
           </View>
-          {filterExpanded && (
+          <Animated.View style={filterPanelAnimatedStyle}>
             <>
               <View style={styles.filterFieldWrap}>
                 <Text style={styles.filterFieldLabel}>Priority</Text>
@@ -344,7 +361,7 @@ const Maintenance = () => {
                 </View>
               </View>
             </>
-          )}
+          </Animated.View>
         </View>
       </View>
 
