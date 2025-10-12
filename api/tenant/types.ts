@@ -55,6 +55,16 @@ export interface GetTenantLeasesResponse extends BaseResponse {
     data: LeaseDetail[]
 }
 
+export interface PropertyImage {
+    imageId: string;
+    imageUrl: string;
+    imageData: string | null;
+    imageName: string | null;
+    description: string | null;
+    displayOrder: number;
+    primary: boolean;
+}
+
 export interface LeaseData {
     apartmentId: string;
     bathrooms: number;
@@ -76,7 +86,7 @@ export interface LeaseData {
     occupancyStatus: string;
     propertyAddress: string;
     propertyId: string;
-    propertyImages: string[] | null;
+    propertyImages: PropertyImage[] | null;
     propertyName: string;
     propertyType: string;
     rentAmount: number;
