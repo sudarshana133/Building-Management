@@ -1,8 +1,7 @@
 import { ApartmentData } from "@/app/(authenticated)/tenant/[leaseId]";
 import { MaterialCommunityIcons } from "@expo/vector-icons";
-import { router } from "expo-router";
 import React from "react";
-import { StyleSheet, TouchableOpacity, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 import {
   Avatar,
   Card,
@@ -38,15 +37,6 @@ const LeaseDetailCard = ({ data }: { data: ApartmentData }) => {
       </Text>
     </View>
   );
-
-  const handleMaintenancePress = () => {
-    router.push(`/(authenticated)/tenant/maintenance/${data.lease.id}`);
-  };
-
-  const handleDocumentsPress = () => {
-    // Navigate to documents page
-    router.push(`/(authenticated)/tenant/documents/${data.lease.id}`);
-  };
 
   return (
     <Card style={styles.card} elevation={2}>
@@ -159,35 +149,6 @@ const LeaseDetailCard = ({ data }: { data: ApartmentData }) => {
           true
         )}
       </Card.Content>
-
-      {/* Bottom Action Buttons */}
-      <View style={styles.bottomActions}>
-        <TouchableOpacity
-          style={styles.actionButton}
-          onPress={handleMaintenancePress}
-        >
-          <MaterialCommunityIcons
-            name="tools"
-            size={moderateScale(20)}
-            color="#666"
-          />
-          <Text style={styles.actionText}>Maintenance</Text>
-        </TouchableOpacity>
-
-        <View style={styles.actionDivider} />
-
-        <TouchableOpacity
-          style={styles.actionButton}
-          onPress={handleDocumentsPress}
-        >
-          <MaterialCommunityIcons
-            name="file-document"
-            size={moderateScale(20)}
-            color="#666"
-          />
-          <Text style={styles.actionText}>Documents</Text>
-        </TouchableOpacity>
-      </View>
     </Card>
   );
 };
@@ -315,26 +276,5 @@ const styles = StyleSheet.create({
     color: "#2c3e50",
     fontWeight: "500",
     textAlign: "right",
-  },
-  bottomActions: {
-    flexDirection: "row",
-    borderTopWidth: 1,
-    borderTopColor: "#eee",
-  },
-  actionButton: {
-    flex: 1,
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
-    paddingVertical: verticalScale(16),
-  },
-  actionDivider: {
-    width: 1,
-    backgroundColor: "#eee",
-  },
-  actionText: {
-    fontSize: moderateScale(14),
-    color: "#666",
-    marginLeft: scale(8),
   },
 });

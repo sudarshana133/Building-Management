@@ -1,4 +1,5 @@
 import { getLeaseFromId } from "@/api/tenant/leases";
+import { PropertyImage } from "@/api/tenant/types";
 import LeaseDetailCard from "@/components/authenticated/tenant/LeaseDetailCard";
 import LeaseImageSlider from "@/components/authenticated/tenant/LeaseImageSlider";
 import { theme } from "@/styles/theme";
@@ -51,6 +52,7 @@ export interface ApartmentData {
     status: string;
     furnished: string;
   };
+  images: PropertyImage[] | null;
 }
 
 interface LoadingState {
@@ -71,12 +73,6 @@ const LeaseDetails = () => {
     error: null,
     hasRetried: false,
   });
-
-  const images = [
-    require("@/assets/images/dummy/apartment-img1.png"),
-    require("@/assets/images/dummy/apartment-img1.png"),
-    require("@/assets/images/dummy/apartment-img1.png"),
-  ];
 
   // Safe date formatting with error handling
   const safeFormatDate = (dateString: string | null | undefined): string => {
@@ -181,6 +177,7 @@ const LeaseDetails = () => {
           status: data.occupancyStatus || "Unknown",
           furnished: data.furnished || "Unknown",
         },
+        images: data.propertyImages,
       };
 
       setApartmentData(formattedData);
@@ -283,7 +280,7 @@ const LeaseDetails = () => {
   return (
     <SafeAreaView style={styles.safeArea}>
       <ScrollView contentContainerStyle={styles.content}>
-        <LeaseImageSlider images={images} />
+        <LeaseImageSlider images={apartmentData.images} />
         <LeaseDetailCard data={apartmentData} />
       </ScrollView>
     </SafeAreaView>
