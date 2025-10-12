@@ -13,7 +13,7 @@ import EmptyStateScreen from "@/components/ui/EmptyStateScreen";
 import { STATUS_LABELS } from "@/constants/manager/Status";
 import { theme } from "@/styles/theme";
 import { STATUS } from "@/types/shared/maintenance";
-import { router } from "expo-router";
+import { router, useFocusEffect } from "expo-router";
 import React, { useCallback, useEffect, useState } from "react";
 import {
   RefreshControl,
@@ -119,60 +119,60 @@ const Maintenance = () => {
     }
   }, []);
 
-  useEffect(() => {
-    fetchData();
-  }, [fetchData]);
-
   const onRefresh = useCallback(async () => {
     setRefreshing(true);
     await fetchData();
     setRefreshing(false);
   }, [fetchData]);
 
-  useEffect(() => {
-    (async () => {
-      try {
-        const res = await getProperties();
-        setCompletePropertiesData(res.data);
-        setProperties(res.data.map((item) => item.name));
-      } catch {
-        setCompletePropertiesData([]);
-        setProperties([]);
-      }
-    })();
-  }, []);
+  useFocusEffect(
+    useCallback(() => {
+      let isActive = true;
 
-  useEffect(() => {
-    (async () => {
-      try {
-        if (!selectedPropertyId) {
-          setCompleteUnitDetails([]);
-          setUnits([]);
-          return;
+      const loadInitialData = async () => {
+        await fetchData(); // Fetches maintenance requests
+
+        // Fetch properties
+        try {
+          const res = await getProperties();
+          if (isActive) {
+            setCompletePropertiesData(res.data);
+            setProperties(res.data.map((item) => item.name));
+          }
+        } catch (error) {
+          console.error("Failed to fetch properties:", error);
+          if (isActive) {
+            setCompletePropertiesData([]);
+            setProperties([]);
+          }
         }
-        const res = await getUnitsUnderProperty(selectedPropertyId);
-        setCompleteUnitDetails(res.data);
-        setUnits(res.data.map((item) => item.unitNumber));
-      } catch {
-        setCompleteUnitDetails([]);
-        setUnits([]);
-      }
-    })();
-  }, [selectedPropertyId]);
+      };
+
+      loadInitialData();
+
+      return () => {
+        isActive = false;
+      };
+    }, [fetchData])
+  );
 
   // set the maintenance request based on the property
   useEffect(() => {
     (async () => {
       try {
-        if (selectedPropertyId) {
-          const res = await getRecentMaintenceOfProperty(selectedPropertyId);
+        if (!selectedPropertyId) {
+          // When property is deselected, fetch all units if needed or reset
+          setCompleteUnitDetails([]);
+          setUnits([]);
+          // Refetch all maintenance requests if the logic requires it
+          const res = await getAllMaintenanceRequests();
           const data = res.data;
           setMaintenanceRequests(
             data.map((item: any) => ({
               title: item.title,
               status: item.status,
               category: item.serviceCategoryName || "N/A",
-              description: item.description,
+              description: item.description, // Corrected typo from `descriptoin`
               images: item.photos ? item.photos : [],
               submittedDate: item.createdAt,
               managerUpdate: undefined,
@@ -183,9 +183,16 @@ const Maintenance = () => {
             }))
           );
         } else {
-          // No property selected, fetch ALL
-          const res = await getAllMaintenanceRequests();
-          const data = res.data;
+          // Fetch units for the selected property
+          const unitsRes = await getUnitsUnderProperty(selectedPropertyId);
+          setCompleteUnitDetails(unitsRes.data);
+          setUnits(unitsRes.data.map((item) => item.unitNumber));
+
+          // Fetch maintenance requests for the selected property
+          const maintenanceRes = await getRecentMaintenceOfProperty(
+            selectedPropertyId
+          );
+          const data = maintenanceRes.data;
           setMaintenanceRequests(
             data.map((item: any) => ({
               title: item.title,
@@ -203,6 +210,11 @@ const Maintenance = () => {
           );
         }
       } catch {
+        // Reset units and maintenance requests on error
+        if (selectedPropertyId) {
+          setCompleteUnitDetails([]);
+          setUnits([]);
+        }
         setMaintenanceRequests([]);
       }
     })();

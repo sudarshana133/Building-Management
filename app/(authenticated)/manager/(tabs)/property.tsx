@@ -89,13 +89,7 @@ const Property = () => {
           />
         ))
       ) : (
-        <View
-          style={{
-            flex: 1,
-            justifyContent: "center",
-            alignItems: "center",
-          }}
-        >
+        <View style={styles.emptyContainer}>
           <EmptyStateScreen
             image={require("@/assets/images/tenant/NoLeaseFound.png")}
             title="No Properties Found"
@@ -116,6 +110,12 @@ const styles = StyleSheet.create({
   container: {
     flexGrow: 1,
     paddingBottom: verticalScale(24),
+  },
+  emptyContainer: {
+    flex: 1,
+    justifyContent: "center",
+    alignItems: "center",
+    minHeight: "100%",
   },
   searchContainer: {
     flexDirection: "row",
