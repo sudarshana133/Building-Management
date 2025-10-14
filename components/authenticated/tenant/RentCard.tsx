@@ -1,5 +1,6 @@
 import { theme } from "@/styles/theme";
 import { MaterialIcons } from "@expo/vector-icons";
+import { router } from "expo-router";
 import React from "react";
 import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { Button, Card, useTheme } from "react-native-paper";
@@ -92,7 +93,13 @@ const RentCard = ({
             mode="contained"
             style={[styles.button, styles.payButton]}
             labelStyle={styles.payButtonText}
-            onPress={() => {}}
+            onPress={() => {
+              // high risk: for now the lease id is hardcoded
+              router.push({
+                pathname: "/tenant/pay/[leaseId]",
+                params: { leaseId: "7157203b-a029-433d-adef-de2baf2e6e99" },
+              });
+            }}
           >
             Pay Now
           </Button>
@@ -111,7 +118,13 @@ const RentCard = ({
               styles.fullWidthButton,
             ]}
             labelStyle={styles.payButtonText}
-            onPress={() => {}}
+            onPress={() => {
+              // high risk: for now the lease id is hardcoded
+              router.push({
+                pathname: "/tenant/pay/[leaseId]",
+                params: { leaseId: "7157203b-a029-433d-adef-de2baf2e6e99" },
+              });
+            }}
           >
             Pay Now
           </Button>
