@@ -1,1 +1,2 @@
 export const BACKEND_URL = process.env.EXPO_PUBLIC_BACKEND_URL
+export const PAYMENT_BACKEND_URL = process.env.EXPO_PUBLIC_PAYMENT_BACKEND_URL

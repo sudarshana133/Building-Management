@@ -196,3 +196,22 @@ export interface MaintenanceProgress {
     updatedByName: string;
     updatedByRole: string;
 }
+
+export interface PaymentDetailsData {
+    connectionId: string;
+    latePaymentCharges: number;
+    leaseId: string;
+    paymentFrequency: string | null;
+    propertyName: string;
+    rentAmount: number;
+    securityDeposit: number;
+    tenantEmail: string;
+    tenantId: string;
+    tenantName: string;
+    tenantPhone: string;
+    totalPayableAmount: number;
+}
+
+export interface GetPaymentDetailsFromLeaseId extends BaseResponse {
+    data: PaymentDetailsData;
+}

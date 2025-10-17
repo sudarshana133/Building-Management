@@ -1,72 +1,94 @@
 import { createPaymentIntent } from "@/api/tenant/payment";
-import {
-  IntentCreationCallbackParams,
-  PaymentMethod,
-  useStripe,
-} from "@stripe/stripe-react-native";
+import ToastHelper from "@/components/ui/Toast";
+import { useStripe } from "@stripe/stripe-react-native";
 import { useState } from "react";
-import { Alert, View } from "react-native";
+import { View } from "react-native";
 import { Button } from "react-native-paper";
-const CardPayment = () => {
+
+type CardPaymentProps = {
+  leaseId: string;
+  tenantId: string;
+  tenantName?: string;
+  tenantEmail?: string;
+  tenantPhone?: string;
+  description?: string;
+};
+
+const CardPayment = ({
+  leaseId,
+  tenantId,
+  tenantName,
+  tenantEmail,
+  tenantPhone,
+  description,
+}: CardPaymentProps) => {
   const { initPaymentSheet, presentPaymentSheet } = useStripe();
   const [isReady, setIsReady] = useState(false);
+  const [isLoading, setIsLoading] = useState(false);
 
-  const initializePaymentSheet = async (amount: number, currency = "USD") => {
-    const { error } = await initPaymentSheet({
-      merchantDisplayName: "Urbanease",
-      intentConfiguration: {
-        mode: {
-          amount: amount * 100,
-          currencyCode: currency,
-        },
-        confirmHandler: confirmHandler,
-      },
-    });
-    if (!error) {
-      setIsReady(true);
-    }
-  };
-
-  const confirmHandler = async (
-    paymentMethod: PaymentMethod.Result,
-    shouldSavePaymentMethod: boolean,
-    intentCreationCallback: (params: IntentCreationCallbackParams) => void
-  ) => {
+  // You do NOT need amount
+  const onContinue = async () => {
     try {
-      // TODO: fix this amount to be dynamic
-      const response = await createPaymentIntent(
-        100,
-        paymentMethod.id,
-        shouldSavePaymentMethod
-      );
-      const { clientSecret, error } = response;
-      if (clientSecret) {
-        intentCreationCallback({ clientSecret });
-      } else {
-        intentCreationCallback({ error });
-      }
-    } catch (error) {
-      intentCreationCallback({
-        error: { message: error.message, code: "Failed" },
+      setIsLoading(true);
+      const res = await createPaymentIntent({
+        leaseId,
+        tenantId,
+        tenantName,
+        tenantEmail,
+        tenantPhone,
+        description,
       });
+      if (!res.clientSecret)
+        throw new Error(res.errorMessage || "No client secret");
+      const { error } = await initPaymentSheet({
+        merchantDisplayName: "Urbanease",
+        paymentIntentClientSecret: res.clientSecret,
+      });
+      if (!error) setIsReady(true);
+      else
+        ToastHelper.error({
+          title: "Stripe Error",
+          message: error.message,
+        });
+    } catch (err: any) {
+      ToastHelper.error({
+        title: "Payment Init Error",
+        message: err.message,
+      });
+      setIsReady(false);
+    } finally {
+      setIsLoading(false);
     }
   };
 
   const handlePayment = async () => {
     const { error } = await presentPaymentSheet();
     if (error) {
-      Alert.alert("Payment failed", error.message);
+      ToastHelper.error({
+        title: "Payment Failed",
+        message: error.message,
+      });
     } else {
-      Alert.alert("Payment successful", "Thank you for you payment");
+      ToastHelper.success({
+        title: "Payment Successful",
+        message: "Thank you for your payment!",
+      });
     }
   };
+
   return (
     <View style={{ padding: 20 }}>
-      <Button onPress={() => initializePaymentSheet(50)}>
-        Initialize Payment
-      </Button>
-      {isReady && <Button onPress={handlePayment}>Pay Now</Button>}
+      {!isReady ? (
+        <Button mode="contained" loading={isLoading} onPress={onContinue}>
+          Continue
+        </Button>
+      ) : (
+        <Button mode="contained" onPress={handlePayment}>
+          Pay Now
+        </Button>
+      )}
     </View>
   );
 };
+
 export default CardPayment;

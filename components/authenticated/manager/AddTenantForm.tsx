@@ -100,6 +100,9 @@ const AddTenantForm = ({
           monthlyRent: addTenantData.rentAmount,
           securityDeposit: addTenantData.securityDeposit,
         });
+        ToastHelper.success({
+          title: "Tenant Added Successfully",
+        });
       }
       if (isEditMode && initialData) {
         await editTenantLease(
