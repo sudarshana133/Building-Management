@@ -1,10 +1,13 @@
-import { createACHPaymentIntent } from "@/api/tenant/payment"; // you'll need to implement this API like createPaymentIntent
+import { createACHPaymentIntent } from "@/api/tenant/payment";
+import ToastHelper from "@/components/ui/Toast";
+import { theme } from "@/styles/theme";
 import { useStripe } from "@stripe/stripe-react-native";
 import { useState } from "react";
-import { Alert, Text, TextInput, View } from "react-native";
-import { Button } from "react-native-paper";
+import { StyleSheet, Text, TextInput, View } from "react-native";
 
-// Fill in required props!
+import { Button } from "react-native-paper";
+import { moderateScale, scale, verticalScale } from "react-native-size-matters";
+
 type ACHBankTransferProps = {
   amount: number;
   leaseId: string;
@@ -28,6 +31,9 @@ const ACHBankTransfer = ({
   const [name, setName] = useState(tenantName || "");
   const [isReady, setIsReady] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
+  const [paymentStatus, setPaymentStatus] = useState<
+    "idle" | "processing" | "completed" | "failed"
+  >("idle");
 
   const onContinue = async () => {
     try {
@@ -41,16 +47,65 @@ const ACHBankTransfer = ({
         tenantPhone,
         description: description || `ACH Rent for lease ${leaseId}`,
       });
+
+      const customAppearance = {
+        shapes: {
+          borderRadius: 12,
+          borderWidth: 1,
+          shadow: {
+            color: theme.colors.primary,
+            opacity: 0.1,
+            offset: {
+              x: 0,
+              y: 2,
+            },
+            blurRadius: 4,
+          },
+        },
+        primaryButton: {
+          shapes: {
+            borderRadius: 12,
+          },
+          colors: {
+            background: theme.colors.primary,
+            text: "#FFFFFF",
+          },
+        },
+        colors: {
+          primary: theme.colors.primary,
+          background: theme.colors.surface,
+          componentBackground: theme.colors.surface,
+          componentBorder: theme.colors.secondaryBackground,
+          componentDivider: theme.colors.secondaryBackground,
+          primaryText: theme.colors.primaryTextColor,
+          secondaryText: theme.colors.secondaryTextColor,
+          componentText: theme.colors.primaryTextColor,
+          placeholderText: theme.colors.secondaryTextColor,
+          icon: theme.colors.primary,
+          error: theme.colors.error,
+        },
+      };
+
       if (!res.clientSecret)
         throw new Error(res.errorMessage || "No client secret");
       const { error } = await initPaymentSheet({
         merchantDisplayName: "Urbanease",
         paymentIntentClientSecret: res.clientSecret,
+        appearance: customAppearance,
       });
       if (!error) setIsReady(true);
-      else Alert.alert("Stripe error", error.message);
+      else {
+        console.log(error.message);
+        ToastHelper.error({
+          title: "Stripe Error",
+          message: error.message,
+        });
+      }
     } catch (err: any) {
-      Alert.alert("Payment Init Error", err.message);
+      ToastHelper.error({
+        title: "Payment Init Error",
+        message: err.message,
+      });
       setIsReady(false);
     } finally {
       setIsLoading(false);
@@ -58,48 +113,133 @@ const ACHBankTransfer = ({
   };
 
   const handlePayment = async () => {
+    setPaymentStatus("processing");
     const { error } = await presentPaymentSheet();
     if (error) {
-      Alert.alert("Payment failed", error.message);
+      setPaymentStatus("failed");
+      setIsReady(false); // Reset to allow retry with new payment intent
+      ToastHelper.error({
+        title: "Payment Failed",
+        message: error.message,
+      });
     } else {
-      Alert.alert(
-        "Bank Payment started",
-        "Please check your bank for verification and watch payment status."
-      );
+      setPaymentStatus("completed");
+      ToastHelper.success({
+        title: "Bank Payment Started",
+        message:
+          "Please check your bank for verification and watch payment status.",
+      });
     }
   };
 
+  const resetPayment = () => {
+    setIsReady(false);
+    setPaymentStatus("idle");
+  };
+
   return (
-    <View style={{ padding: 20 }}>
-      <Text>Account Holder Name</Text>
-      <TextInput
-        value={name}
-        onChangeText={setName}
-        placeholder="Full Name"
-        style={{
-          borderColor: "#AAA",
-          borderWidth: 1,
-          marginVertical: 8,
-          padding: 8,
-          borderRadius: 6,
-        }}
-      />
-      {!isReady ? (
+    <View style={styles.container}>
+      <View style={styles.inputGroup}>
+        <Text style={styles.label}>Account Holder Name</Text>
+        <TextInput
+          value={name}
+          onChangeText={setName}
+          placeholder="Jane Doe"
+          placeholderTextColor={theme.colors.secondaryTextColor}
+          style={styles.textInput}
+          editable={paymentStatus !== "completed"}
+        />
+      </View>
+
+      {paymentStatus === "completed" ? (
+        <Button
+          mode="outlined"
+          onPress={resetPayment}
+          style={styles.resetButton}
+          contentStyle={styles.buttonContent}
+          labelStyle={styles.resetButtonLabel}
+        >
+          Make Another Payment
+        </Button>
+      ) : !isReady ? (
         <Button
           mode="contained"
           loading={isLoading}
           onPress={onContinue}
-          disabled={!name}
+          disabled={!name || paymentStatus === "processing"}
+          style={styles.button}
+          contentStyle={styles.buttonContent}
+          labelStyle={styles.buttonLabel}
+          buttonColor={theme.colors.primary}
         >
           Continue
         </Button>
       ) : (
-        <Button mode="contained" onPress={handlePayment}>
+        <Button
+          mode="contained"
+          onPress={handlePayment}
+          loading={paymentStatus === "processing"}
+          disabled={paymentStatus === "processing"}
+          style={styles.button}
+          contentStyle={styles.buttonContent}
+          labelStyle={styles.buttonLabel}
+          buttonColor={theme.colors.primary}
+        >
           Pay from Bank (${amount.toFixed(2)})
         </Button>
       )}
     </View>
   );
 };
+
+const styles = StyleSheet.create({
+  container: {
+    paddingTop: verticalScale(5),
+  },
+  inputGroup: {
+    marginBottom: verticalScale(24),
+  },
+  label: {
+    fontSize: moderateScale(14),
+    fontWeight: "500",
+    color: theme.colors.primaryTextColor,
+    marginBottom: verticalScale(8),
+  },
+  textInput: {
+    backgroundColor: theme.colors.surface,
+    borderRadius: moderateScale(12),
+    borderWidth: 1,
+    borderColor: theme.colors.secondaryBackground,
+    paddingHorizontal: scale(16),
+    paddingVertical: verticalScale(14),
+    fontSize: moderateScale(14),
+    color: theme.colors.primaryTextColor,
+    fontWeight: "500",
+  },
+  button: {
+    borderRadius: moderateScale(12),
+    elevation: 0,
+    shadowOffset: { width: 0, height: verticalScale(2) },
+    shadowOpacity: 0.1,
+    shadowRadius: moderateScale(4),
+  },
+  resetButton: {
+    borderRadius: moderateScale(12),
+    borderColor: theme.colors.primary,
+    elevation: 0,
+  },
+  buttonContent: {
+    paddingVertical: verticalScale(6),
+  },
+  buttonLabel: {
+    fontSize: moderateScale(16),
+    fontWeight: "600",
+  },
+  resetButtonLabel: {
+    fontSize: moderateScale(16),
+    fontWeight: "600",
+    color: theme.colors.primary,
+  },
+});
 
 export default ACHBankTransfer;
