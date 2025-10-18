@@ -97,7 +97,7 @@ const RentCard = ({
               // high risk: for now the lease id is hardcoded
               router.push({
                 pathname: "/tenant/pay/[leaseId]",
-                params: { leaseId: "7157203b-a029-433d-adef-de2baf2e6e99" },
+                params: { leaseId: "ab569d9d-7786-466e-af89-e09097af47f5" },
               });
             }}
           >
@@ -122,7 +122,7 @@ const RentCard = ({
               // high risk: for now the lease id is hardcoded
               router.push({
                 pathname: "/tenant/pay/[leaseId]",
-                params: { leaseId: "7157203b-a029-433d-adef-de2baf2e6e99" },
+                params: { leaseId: "ab569d9d-7786-466e-af89-e09097af47f5" },
               });
             }}
           >

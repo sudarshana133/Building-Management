@@ -1,8 +1,10 @@
-import { getLeaseFromId } from "@/api/tenant/leases";
-import { LeaseData } from "@/api/tenant/types";
+import { getPaymentDetailsFromLeaseId } from "@/api/tenant/leases";
+import { PaymentDetailsData } from "@/api/tenant/types";
+import ACHBankTransfer from "@/components/authenticated/tenant/payment/ACHBankTransfer";
+import CardPayment from "@/components/authenticated/tenant/payment/CardPayment";
 import { theme } from "@/styles/theme";
 import { Ionicons } from "@expo/vector-icons";
-import { useLocalSearchParams, useRouter } from "expo-router";
+import { useLocalSearchParams } from "expo-router";
 import { useEffect, useState } from "react";
 import {
   ActivityIndicator,
@@ -17,17 +19,17 @@ import { moderateScale, scale, verticalScale } from "react-native-size-matters";
 
 const PaymentScreen = () => {
   const { leaseId } = useLocalSearchParams<{ leaseId: string }>();
-  const [leaseDetails, setLeaseDetails] = useState<LeaseData | null>(null);
+  const [leaseDetails, setLeaseDetails] = useState<PaymentDetailsData | null>(
+    null
+  );
   const [isLoading, setIsLoading] = useState(false);
   const [selectedOption, setSelectedOption] = useState<"CARD" | "BANK">("CARD");
-  const router = useRouter();
 
   useEffect(() => {
     (async () => {
       try {
         setIsLoading(true);
-        const res = await getLeaseFromId(leaseId);
-        console.log(res.data);
+        const res = await getPaymentDetailsFromLeaseId(leaseId);
         setLeaseDetails(res.data);
       } catch {
         setLeaseDetails(null);
@@ -53,18 +55,16 @@ const PaymentScreen = () => {
     );
   }
 
-  const renderPaymentItem = (label: string, value: string, isTotal = false) => {
-    return (
-      <View style={styles.paymentRow}>
-        <Text style={[styles.paymentLabel, isTotal && styles.totalLabel]}>
-          {label}
-        </Text>
-        <Text style={[styles.paymentValue, isTotal && styles.totalValue]}>
-          {value}
-        </Text>
-      </View>
-    );
-  };
+  const renderPaymentItem = (label: string, value: string, isTotal = false) => (
+    <View style={styles.paymentRow}>
+      <Text style={[styles.paymentLabel, isTotal && styles.totalLabel]}>
+        {label}
+      </Text>
+      <Text style={[styles.paymentValue, isTotal && styles.totalValue]}>
+        {value}
+      </Text>
+    </View>
+  );
 
   const renderPaymentOption = (
     iconName: keyof typeof Ionicons.glyphMap,
@@ -72,7 +72,6 @@ const PaymentScreen = () => {
     optionType: "CARD" | "BANK"
   ) => {
     const isSelected = selectedOption === optionType;
-
     return (
       <Pressable
         style={({ pressed }) => [
@@ -123,52 +122,75 @@ const PaymentScreen = () => {
     );
   };
 
-  const lateCharges = 60;
-  const totalPayable = leaseDetails.rentAmount + lateCharges;
-
   return (
     <ScrollView style={styles.container} showsVerticalScrollIndicator={false}>
       <Card style={styles.paymentCard}>
         <Card.Content style={styles.cardContent}>
           {renderPaymentItem("Lease ID", leaseDetails.leaseId)}
-          {renderPaymentItem("Pay To", leaseDetails.managerName)}
+          {renderPaymentItem("Pay For", leaseDetails.propertyName)}
           <View style={styles.separator} />
           {renderPaymentItem(
             "Rent Amount",
             `$${leaseDetails.rentAmount.toLocaleString()}`
           )}
-          {renderPaymentItem("Late Payment Charges", `$${lateCharges}`)}
+          {renderPaymentItem(
+            "Late Payment Charges",
+            `$${leaseDetails.latePaymentCharges}`
+          )}
           <View style={styles.totalSeparator} />
           {renderPaymentItem(
             "Total Payable Amount",
-            `$${totalPayable.toLocaleString()}`,
+            `$${leaseDetails.totalPayableAmount.toLocaleString()}`,
             true
           )}
         </Card.Content>
       </Card>
 
+      {/* Only show if CARD is selected */}
+      {selectedOption === "CARD" && (
+        <View style={styles.cardWarning}>
+          <Ionicons
+            name="information-circle"
+            size={16}
+            color="#B98117"
+            style={{ marginRight: 8 }}
+          />
+          <Text style={styles.cardWarningText}>
+            If you pay by card, an additional processing fee of{" "}
+            <Text style={{ fontWeight: "bold" }}>2.9% + $0.30</Text> will apply.
+          </Text>
+        </View>
+      )}
+
       <View style={styles.paymentMethods}>
         {renderPaymentOption("card", "Credit/Debit Card", "CARD")}
-        {renderPaymentOption("business", "Bank", "BANK")}
+        {renderPaymentOption("business", "Bank (ACH)", "BANK")}
       </View>
 
-      <Pressable
-        style={({ pressed }) => [
-          styles.continueButton,
-          pressed && styles.continueButtonPressed,
-        ]}
-        onPress={() => {
-          router.push({
-            pathname:
-              selectedOption === "BANK"
-                ? "/(authenticated)/tenant/pay/bank/[leaseId]"
-                : "/(authenticated)/tenant/pay/card/[leaseId]",
-            params: { leaseId: leaseId },
-          });
-        }}
+      <View
+        style={{ marginHorizontal: scale(16), marginBottom: verticalScale(30) }}
       >
-        <Text style={styles.continueButtonText}>Continue Payment</Text>
-      </Pressable>
+        {selectedOption === "CARD" && (
+          <CardPayment
+            leaseId={leaseDetails.connectionId}
+            tenantId={leaseDetails.tenantId}
+            tenantName={leaseDetails.tenantName}
+            tenantEmail={leaseDetails.tenantEmail}
+            tenantPhone={leaseDetails.tenantPhone}
+            description={`Rent for ${leaseDetails.propertyName} - ${leaseDetails.leaseId}`}
+          />
+        )}
+        {selectedOption === "BANK" && (
+          <ACHBankTransfer
+            amount={leaseDetails.totalPayableAmount}
+            leaseId={leaseDetails.connectionId}
+            tenantId={leaseDetails.tenantId}
+            tenantName={leaseDetails.tenantName}
+            tenantEmail={leaseDetails.tenantEmail}
+            tenantPhone={leaseDetails.tenantPhone}
+          />
+        )}
+      </View>
     </ScrollView>
   );
 };
@@ -308,26 +330,22 @@ const styles = StyleSheet.create({
     fontWeight: "600",
     color: theme.colors.primary,
   },
-  continueButton: {
-    backgroundColor: theme.colors.primary,
-    borderRadius: moderateScale(12),
-    marginHorizontal: scale(16),
-    marginBottom: verticalScale(30),
-    paddingVertical: verticalScale(14),
+  cardWarning: {
+    flexDirection: "row",
     alignItems: "center",
-    justifyContent: "center",
-    shadowOffset: { width: 0, height: verticalScale(2) },
-    shadowOpacity: 0.1,
-    shadowRadius: moderateScale(4),
-    elevation: 2,
+    backgroundColor: "#FFF8ED",
+    borderRadius: 8,
+    borderWidth: 1,
+    borderColor: "#FFE066",
+    paddingVertical: 10,
+    paddingHorizontal: 16,
+    marginHorizontal: scale(16),
+    marginBottom: verticalScale(10),
   },
-  continueButtonPressed: {
-    opacity: 0.85,
-    transform: [{ scale: 0.98 }],
-  },
-  continueButtonText: {
-    fontSize: moderateScale(15),
-    fontWeight: "600",
-    color: theme.colors.surface,
+  cardWarningText: {
+    color: "#B98117",
+    fontSize: 14,
+    flex: 1,
+    fontWeight: "500",
   },
 });
