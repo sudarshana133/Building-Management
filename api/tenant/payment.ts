@@ -1,6 +1,7 @@
+import { PaymentFilterType } from "@/types/payment";
 import { getToken, handleAuthenticationFailure } from "@/utils/token";
 import axios, { isAxiosError } from "axios";
-import { PAYMENT_BACKEND_URL } from "..";
+import { BACKEND_URL, PAYMENT_BACKEND_URL } from "..";
 import { CreateACHPaymentIntentPayload, CreatePaymentIntentPayload, GetPublishableKeyResponse } from "./payment-types";
 
 export const getPublishableKey = async (): Promise<GetPublishableKeyResponse> => {
@@ -46,7 +47,6 @@ export const createPaymentIntent = async (payload: CreatePaymentIntentPayload) =
         });
         return res.data;
     } catch (err) {
-        console.log(JSON.stringify(err));
         if (isAxiosError(err) && err.response?.status === 401) {
             await handleAuthenticationFailure();
         }
@@ -84,5 +84,32 @@ export const createACHPaymentIntent = async (payload: CreateACHPaymentIntentPayl
             await handleAuthenticationFailure();
         }
         throw new Error("Some error occurred while creating ACH payment intent");
+    }
+}
+
+export const getAllPayments = async (paymentFilterType: PaymentFilterType) => {
+    try {
+        const token = await getToken();
+        if (!token) {
+            throw new Error("Authentication required");
+        }
+
+        // Fix the endpoint construction
+        const endpoint = paymentFilterType === 'all'
+            ? '/payments'
+            : `/payments/${paymentFilterType}`;
+
+        const res = await axios.get(`${BACKEND_URL}${endpoint}`, {
+            headers: {
+                Authorization: `Bearer ${token}`
+            }
+        });
+
+        return res.data;
+    } catch (err) {
+        if (isAxiosError(err) && err.response?.status === 401) {
+            await handleAuthenticationFailure();
+        }
+        throw new Error("Some error occurred while fetching payments");
     }
 }

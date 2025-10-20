@@ -3,6 +3,7 @@ import { dateFormat } from "@/utils/date-format";
 import { getToken, handleAuthenticationFailure } from "@/utils/token";
 import axios, { isAxiosError } from "axios";
 import { BACKEND_URL } from "..";
+import { BaseResponse } from "../types";
 import { AuthApiError, LoginPayload, ProfileResponse, SignUpPayload, UpdateProfileRequest } from "./types";
 
 
@@ -84,5 +85,31 @@ export const updateProfile = async (data: UpdateProfileRequest) => {
             await handleAuthenticationFailure();
         }
         throw new Error("Updating profile failed")
+    }
+}
+
+export const updatePassword = async (oldPassword: string, newPassword: string): Promise<BaseResponse> => {
+    try {
+        const token = await getToken();
+        if (!token) {
+            throw new Error("Authentication required");
+        }
+        const res = await axios.post(`${BACKEND_URL}/auth/change-password`, {
+            oldPassword,
+            newPassword
+        }, {
+            headers: {
+                Authorization: `Bearer ${token}`
+            }
+        });
+        return res.data;
+    } catch (error) {
+        if (isAxiosError(error) && error.response?.status === 401) {
+            await handleAuthenticationFailure();
+        }
+        if (isAxiosError(error) && error.response) {
+            throw new Error(error.response.data.message || "Updating password failed");
+        }
+        throw new Error("Updating password failed");
     }
 }

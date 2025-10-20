@@ -1,0 +1,1 @@
+export type PaymentFilterType = 'all' | 'paid' | 'pending' | 'overdue'

@@ -78,7 +78,10 @@ export const UnitDetailInfo = z.object({
 
 export const PasswordUpdateInfo = z.object({
   oldPassword: z.string().min(1, "Old password is required"),
-  newPassword: z.string().min(1, "New password is required"),
+  newPassword: z.string().min(8, "Minimum of 8 characters is required").regex(
+    /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@#$%^&+=!])[A-Za-z\d@#$%^&+=!]{8,}$/,
+    "Password must include at least one uppercase letter, one lowercase letter, one number, and one special character (@#$%^&+=!)"
+  ),
   confirmPassword: z.string().min(1, "Confirm password is required")
 }).superRefine(({ newPassword, confirmPassword }, ctx) => {
   if (newPassword !== confirmPassword) {
