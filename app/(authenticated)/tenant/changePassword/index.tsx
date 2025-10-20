@@ -1,6 +1,4 @@
 import PasswordUpdateForm from "@/components/authenticated/tenant/PasswordUpdateForm";
-import { Ionicons } from "@expo/vector-icons";
-import { router } from "expo-router";
 import {
   Image,
   KeyboardAvoidingView,
@@ -8,8 +6,7 @@ import {
   StatusBar,
   StyleSheet,
   Text,
-  TouchableOpacity,
-  View,
+  View
 } from "react-native";
 import { scale, verticalScale } from "react-native-size-matters";
 
@@ -19,12 +16,6 @@ const ChangePassword = () => {
       <StatusBar barStyle="dark-content" backgroundColor="#f5f5f5" />
 
       <View style={styles.headerSection}>
-        <TouchableOpacity
-          style={styles.backButton}
-          onPress={() => router.back()}
-        >
-          <Ionicons name="arrow-back" size={scale(24)} color="#333" />
-        </TouchableOpacity>
         <View style={styles.logoContainer}>
           <Image
             source={require("@/assets/images/logo.png")}
@@ -66,14 +57,6 @@ const styles = StyleSheet.create({
     paddingBottom: verticalScale(30),
     position: "relative",
     backgroundColor: "#f5f5f5",
-  },
-  backButton: {
-    position: "absolute",
-    left: scale(20),
-    top: verticalScale(15),
-    zIndex: 1,
-    padding: scale(8),
-    borderRadius: scale(20),
   },
   logoContainer: {
     alignItems: "center",

@@ -12,6 +12,7 @@ import { AddTenantFormInfo, EditTenantFormInfo } from "@/schemas/validation";
 import { AddTenantType, EditTenantType } from "@/types/shared/tenant";
 import { FieldType } from "@/types/shared/userInfo";
 import DateTimePicker from "@react-native-community/datetimepicker";
+import { router } from "expo-router";
 import { useEffect, useState } from "react";
 import {
   Platform,
@@ -103,6 +104,7 @@ const AddTenantForm = ({
         ToastHelper.success({
           title: "Tenant Added Successfully",
         });
+        router.back();
       }
       if (isEditMode && initialData) {
         await editTenantLease(
