@@ -32,6 +32,7 @@ interface RentItem {
   dueDate: Date;
   month: string;
   leaseId: string;
+  paymentId: string;
 }
 
 type FilterType = "All" | PayStatus;
@@ -105,6 +106,7 @@ const RentPayment = () => {
             dueDate: new Date(item.dueDate),
             month: item.month,
             leaseId: selectedLeaseId,
+            paymentId: item.paymentTransactionId,
           })
         );
         setRentItems((prev) => {
@@ -172,6 +174,7 @@ const RentPayment = () => {
                 dueDate: new Date(item.dueDate),
                 month: item.month,
                 leaseId: selectedLeaseId,
+                paymentId: item.paymentTransactionId,
               })
             );
             setRentItems(transformedData);
@@ -449,6 +452,7 @@ const RentPayment = () => {
                 amount={item.amount}
                 dueDate={item.dueDate}
                 leaseId={item.leaseId}
+                paymentId={item.paymentId}
               />
             )}
             onEndReached={loadMorePayments}

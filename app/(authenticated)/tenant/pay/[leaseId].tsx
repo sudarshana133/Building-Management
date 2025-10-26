@@ -18,7 +18,10 @@ import { Card } from "react-native-paper";
 import { moderateScale, scale, verticalScale } from "react-native-size-matters";
 
 const PaymentScreen = () => {
-  const { leaseId } = useLocalSearchParams<{ leaseId: string }>();
+  const { leaseId, paymentId } = useLocalSearchParams<{
+    leaseId: string;
+    paymentId: string;
+  }>();
   const [leaseDetails, setLeaseDetails] = useState<PaymentDetailsData | null>(
     null
   );
@@ -178,6 +181,7 @@ const PaymentScreen = () => {
             tenantEmail={leaseDetails.tenantEmail}
             tenantPhone={leaseDetails.tenantPhone}
             description={`Rent for ${leaseDetails.propertyName} - ${leaseDetails.leaseId}`}
+            paymentId={paymentId}
           />
         )}
         {selectedOption === "BANK" && (
@@ -188,6 +192,7 @@ const PaymentScreen = () => {
             tenantName={leaseDetails.tenantName}
             tenantEmail={leaseDetails.tenantEmail}
             tenantPhone={leaseDetails.tenantPhone}
+            paymentId={paymentId}
           />
         )}
       </View>

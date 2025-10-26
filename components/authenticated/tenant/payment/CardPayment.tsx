@@ -14,6 +14,7 @@ type CardPaymentProps = {
   tenantEmail?: string;
   tenantPhone?: string;
   description?: string;
+  paymentId: string;
 };
 
 const CardPayment = ({
@@ -23,6 +24,7 @@ const CardPayment = ({
   tenantEmail,
   tenantPhone,
   description,
+  paymentId,
 }: CardPaymentProps) => {
   const { initPaymentSheet, presentPaymentSheet } = useStripe();
   const [isReady, setIsReady] = useState(false);
@@ -41,6 +43,7 @@ const CardPayment = ({
         tenantEmail,
         tenantPhone,
         description,
+        paymentId,
       });
 
       const customAppearance = {

@@ -15,6 +15,7 @@ interface RentCardProps {
   amount: number;
   dueDate: Date;
   leaseId: string;
+  paymentId: string;
 }
 
 const RentCard = ({
@@ -24,6 +25,7 @@ const RentCard = ({
   amount,
   dueDate,
   leaseId,
+  paymentId,
 }: RentCardProps) => {
   const theme = useTheme();
 
@@ -96,10 +98,9 @@ const RentCard = ({
             style={[styles.button, styles.payButton]}
             labelStyle={styles.payButtonText}
             onPress={() => {
-              // high risk: for now the lease id is hardcoded
               router.push({
                 pathname: "/tenant/pay/[leaseId]",
-                params: { leaseId: leaseId },
+                params: { leaseId: leaseId, paymentId: paymentId },
               });
             }}
           >
@@ -121,10 +122,9 @@ const RentCard = ({
             ]}
             labelStyle={styles.payButtonText}
             onPress={() => {
-              // high risk: for now the lease id is hardcoded
               router.push({
                 pathname: "/tenant/pay/[leaseId]",
-                params: { leaseId: leaseId },
+                params: { leaseId: leaseId, paymentId: paymentId },
               });
             }}
           >
