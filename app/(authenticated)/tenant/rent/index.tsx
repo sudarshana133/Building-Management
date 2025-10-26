@@ -236,7 +236,8 @@ const RentPayment = () => {
     }
 
     // Sort by due date (newest first)
-    return filtered.sort((a, b) => b.dueDate.getTime() - a.dueDate.getTime());
+    // Sort by due date (oldest first)
+    return filtered.sort((a, b) => a.dueDate.getTime() - b.dueDate.getTime());
   }, [rentItems, activeFilter, searchQuery, startDate, endDate]);
 
   // Handle unit selection
