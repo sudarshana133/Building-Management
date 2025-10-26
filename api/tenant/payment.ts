@@ -138,16 +138,23 @@ export const getAllTrasactions = async (connectionId: string) => {
 
 export const getLeasePaymentSchedule = async (
     leaseId: string,
-    limit: number = 3
+    limit: number = 3,
+    startMonth?: string,
+    endMonth?: string
 ): Promise<GetLeasePaymentScheduleResponse> => {
     try {
         const token = await getToken();
         if (!token) throw new Error("Authentication required");
+
+        const params = new URLSearchParams();
+        params.append('limit', limit.toString());
+        if (startMonth) params.append('startMonth', startMonth);
+        if (endMonth) params.append('endMonth', endMonth);
+
         const res = await axios.get(
-            `${BACKEND_URL}/leases/${leaseId}/payment-schedule?limit=${limit}`,
+            `${BACKEND_URL}/leases/${leaseId}/payment-schedule?${params.toString()}`,
             { headers: { Authorization: `Bearer ${token}` } }
         );
-        console.log(JSON.stringify(res.data))
         return res.data;
     } catch (err) {
         console.log(JSON.stringify(err))
