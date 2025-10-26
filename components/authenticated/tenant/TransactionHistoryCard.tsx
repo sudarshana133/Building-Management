@@ -1,16 +1,15 @@
-import { Dimensions, Image, StyleSheet, Text, View } from "react-native";
+import { MaterialCommunityIcons } from "@expo/vector-icons";
+import { Image, StyleSheet, Text, View } from "react-native";
 import { scale } from "react-native-size-matters";
-
-const { width: screenWidth } = Dimensions.get('window');
 
 interface TransactionHistoryCardProps {
   id: string;
   propertyName: string;
   propertyId: string;
-  propertyImage: string | number;
-  date: Date;
+  propertyImage: string | number | null;
+  date: Date | null;
   amount: number;
-  status: "Paid" | "Failed";
+  status: "Paid" | "Failed" | "Pending";
 }
 
 const TransactionHistoryCard = ({
@@ -22,7 +21,8 @@ const TransactionHistoryCard = ({
   amount,
   status,
 }: TransactionHistoryCardProps) => {
-  const formatDate = (date: Date) => {
+  const formatDate = (date: Date | null) => {
+    if (!date) return "N/A";
     return date.toLocaleDateString("en-US", {
       month: "short",
       day: "numeric",
@@ -40,13 +40,21 @@ const TransactionHistoryCard = ({
       <View
         style={[
           styles.statusContainer,
-          status === "Paid" ? styles.paidStatus : styles.failedStatus,
+          status === "Paid"
+            ? styles.paidStatus
+            : status === "Failed"
+            ? styles.failedStatus
+            : styles.pendingStatus,
         ]}
       >
         <Text
           style={[
             styles.statusText,
-            status === "Paid" ? styles.paidText : styles.failedText,
+            status === "Paid"
+              ? styles.paidText
+              : status === "Failed"
+              ? styles.failedText
+              : styles.pendingText,
           ]}
         >
           {status}
@@ -57,7 +65,9 @@ const TransactionHistoryCard = ({
       <View style={styles.contentSection}>
         {/* Header Row - Transaction ID and Date */}
         <View style={styles.headerRow}>
-          <Text style={styles.transactionId} numberOfLines={1}>#{id}</Text>
+          <Text style={styles.transactionId} numberOfLines={1}>
+            #{id}
+          </Text>
           <Text style={styles.date}>{formatDate(date)}</Text>
         </View>
 
@@ -67,15 +77,25 @@ const TransactionHistoryCard = ({
         {/* Bottom Row - Property Info and Amount */}
         <View style={styles.bottomRow}>
           <View style={styles.propertySection}>
-            <Image
-              source={
-                typeof propertyImage === "string"
-                  ? { uri: propertyImage }
-                  : propertyImage
-              }
-              style={styles.propertyImage}
-              resizeMode="cover"
-            />
+            {propertyImage ? (
+              <Image
+                source={
+                  typeof propertyImage === "string"
+                    ? { uri: propertyImage }
+                    : propertyImage
+                }
+                style={styles.propertyImage}
+                resizeMode="cover"
+              />
+            ) : (
+              <View style={[styles.propertyImage, styles.imageIconContainer]}>
+                <MaterialCommunityIcons
+                  name="domain"
+                  size={scale(24)}
+                  color="#9FA1BA"
+                />
+              </View>
+            )}
             <View style={styles.propertyInfo}>
               <Text style={styles.propertyName} numberOfLines={1}>
                 {propertyName}
@@ -123,6 +143,9 @@ const styles = StyleSheet.create({
   failedStatus: {
     backgroundColor: "rgba(239, 68, 68, 0.1)",
   },
+  pendingStatus: {
+    backgroundColor: "rgba(156, 39, 176, 0.1)", // Purple background for Pending
+  },
   statusText: {
     fontFamily: "Poppins",
     fontWeight: "500",
@@ -134,6 +157,9 @@ const styles = StyleSheet.create({
   },
   failedText: {
     color: "#EF4444",
+  },
+  pendingText: {
+    color: "#9C27B0", // Purple text for Pending
   },
   contentSection: {
     flex: 1,
@@ -190,6 +216,12 @@ const styles = StyleSheet.create({
     height: scale(44),
     borderRadius: scale(5),
     marginRight: scale(10),
+    backgroundColor: "#F5F5F5",
+  },
+  imageIconContainer: {
+    justifyContent: "center",
+    alignItems: "center",
+    backgroundColor: "#EBEFFA",
   },
   propertyInfo: {
     flex: 1,

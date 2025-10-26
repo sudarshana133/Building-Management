@@ -2,7 +2,7 @@ import { PaymentFilterType } from "@/types/payment";
 import { getToken, handleAuthenticationFailure } from "@/utils/token";
 import axios, { isAxiosError } from "axios";
 import { BACKEND_URL, PAYMENT_BACKEND_URL } from "..";
-import { CreateACHPaymentIntentPayload, CreatePaymentIntentPayload, GetPublishableKeyResponse } from "./payment-types";
+import { CreateACHPaymentIntentPayload, CreatePaymentIntentPayload, GetAllPaymentsResponse, GetAllTransactionsResponse, GetLeasePaymentScheduleResponse, GetPublishableKeyResponse } from "./payment-types";
 
 export const getPublishableKey = async (): Promise<GetPublishableKeyResponse> => {
     try {
@@ -87,7 +87,7 @@ export const createACHPaymentIntent = async (payload: CreateACHPaymentIntentPayl
     }
 }
 
-export const getAllPayments = async (paymentFilterType: PaymentFilterType) => {
+export const getAllPayments = async (paymentFilterType: PaymentFilterType): Promise<GetAllPaymentsResponse> => {
     try {
         const token = await getToken();
         if (!token) {
@@ -113,3 +113,56 @@ export const getAllPayments = async (paymentFilterType: PaymentFilterType) => {
         throw new Error("Some error occurred while fetching payments");
     }
 }
+
+export const getAllTransactions = async (connectionId: string): Promise<GetAllTransactionsResponse> => {
+    try {
+        const token = await getToken();
+        if (!token) {
+            throw new Error("Authentication required");
+        }
+
+        const res = await axios.get(`${BACKEND_URL}/payments/lease/${connectionId}/history`, {
+            headers: {
+                Authorization: `Bearer ${token}`
+            }
+        })
+
+        return res.data;
+    } catch (err) {
+        if (isAxiosError(err) && err.response?.status === 401) {
+            await handleAuthenticationFailure();
+        }
+        throw new Error("Some error occurred while fetching payments");
+    }
+}
+
+export const getLeasePaymentSchedule = async (
+    leaseId: string,
+    limit: number = 3,
+    startMonth?: string,
+    endMonth?: string
+): Promise<GetLeasePaymentScheduleResponse> => {
+    try {
+        const token = await getToken();
+        if (!token) throw new Error("Authentication required");
+
+        const params = new URLSearchParams();
+        params.append('limit', limit.toString());
+        if (startMonth) params.append('startMonth', startMonth);
+        if (endMonth) params.append('endMonth', endMonth);
+
+        const res = await axios.get(
+            `${BACKEND_URL}/leases/${leaseId}/payment-schedule?${params.toString()}`,
+            { headers: { Authorization: `Bearer ${token}` } }
+        );
+        return res.data;
+    } catch (err) {
+        console.log(JSON.stringify(err))
+        if (isAxiosError(err) && err.response?.status === 401) {
+            await handleAuthenticationFailure();
+        }
+        throw new Error(
+            "Some error occurred while fetching lease payment schedule"
+        );
+    }
+};
