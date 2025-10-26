@@ -14,6 +14,7 @@ export type CreatePaymentIntentPayload = {
     description?: string;
     connectionId?: string;
     savePaymentMethod?: boolean;
+    paymentId: string;
 };
 
 
@@ -28,6 +29,7 @@ export type CreateACHPaymentIntentPayload = {
     connectionId?: string;
     savePaymentMethod?: boolean;
     receiptEmail?: string;
+    paymentId: string;
 };
 
 export interface GetAllPaymentsResponse extends BaseResponse {
@@ -69,6 +71,7 @@ export interface PaymentScheduleItem {
     lateCharges: number;
     totalAmount: number;
     status: string;
+    paymentTransactionId: string;
 }
 
 export interface LeasePaymentScheduleData {

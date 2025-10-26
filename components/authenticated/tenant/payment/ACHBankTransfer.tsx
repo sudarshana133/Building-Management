@@ -16,6 +16,7 @@ type ACHBankTransferProps = {
   tenantEmail?: string;
   tenantPhone?: string;
   description?: string;
+  paymentId: string;
 };
 
 const ACHBankTransfer = ({
@@ -26,6 +27,7 @@ const ACHBankTransfer = ({
   tenantEmail,
   tenantPhone,
   description,
+  paymentId,
 }: ACHBankTransferProps) => {
   const { initPaymentSheet, presentPaymentSheet } = useStripe();
   const [name, setName] = useState(tenantName || "");
@@ -46,6 +48,7 @@ const ACHBankTransfer = ({
         tenantEmail,
         tenantPhone,
         description: description || `ACH Rent for lease ${leaseId}`,
+        paymentId,
       });
 
       const customAppearance = {

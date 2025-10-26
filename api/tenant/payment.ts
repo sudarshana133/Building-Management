@@ -30,7 +30,7 @@ export const createPaymentIntent = async (payload: CreatePaymentIntentPayload) =
         if (!token) {
             throw new Error("Authentication required");
         }
-        const { leaseId, tenantId, tenantEmail, tenantName, tenantPhone, connectionId, savePaymentMethod, description } = payload;
+        const { leaseId, tenantId, tenantEmail, tenantName, tenantPhone, connectionId, savePaymentMethod, description, paymentId } = payload;
         const res = await axios.post(`${PAYMENT_BACKEND_URL}/payments/create-card-intent`, {
             leaseId,
             tenantId,
@@ -40,6 +40,7 @@ export const createPaymentIntent = async (payload: CreatePaymentIntentPayload) =
             description,
             connectionId,
             savePaymentMethod,
+            paymentTransactionId: paymentId
         }, {
             headers: {
                 Authorization: `Bearer ${token}`
@@ -72,7 +73,8 @@ export const createACHPaymentIntent = async (payload: CreateACHPaymentIntentPayl
             connectionId: payload.connectionId,
             savePaymentMethod: payload.savePaymentMethod,
             receiptEmail: payload.receiptEmail,
-            paymentMethodTypes: ["us_bank_account"]
+            paymentMethodTypes: ["us_bank_account"],
+            paymentTransactionId: payload.paymentId
         }, {
             headers: {
                 Authorization: `Bearer ${token}`
