@@ -2,7 +2,7 @@ import { PaymentFilterType } from "@/types/payment";
 import { getToken, handleAuthenticationFailure } from "@/utils/token";
 import axios, { isAxiosError } from "axios";
 import { BACKEND_URL, PAYMENT_BACKEND_URL } from "..";
-import { CreateACHPaymentIntentPayload, CreatePaymentIntentPayload, GetAllPaymentsResponse, GetLeasePaymentScheduleResponse, GetPublishableKeyResponse } from "./payment-types";
+import { CreateACHPaymentIntentPayload, CreatePaymentIntentPayload, GetAllPaymentsResponse, GetAllTransactionsResponse, GetLeasePaymentScheduleResponse, GetPublishableKeyResponse } from "./payment-types";
 
 export const getPublishableKey = async (): Promise<GetPublishableKeyResponse> => {
     try {
@@ -114,7 +114,7 @@ export const getAllPayments = async (paymentFilterType: PaymentFilterType): Prom
     }
 }
 
-export const getAllTrasactions = async (connectionId: string) => {
+export const getAllTransactions = async (connectionId: string): Promise<GetAllTransactionsResponse> => {
     try {
         const token = await getToken();
         if (!token) {

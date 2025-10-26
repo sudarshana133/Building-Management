@@ -84,3 +84,34 @@ export interface LeasePaymentScheduleData {
 export interface GetLeasePaymentScheduleResponse extends BaseResponse {
     data: LeasePaymentScheduleData;
 }
+
+export interface GetAllTransactionsResponse extends BaseResponse {
+    data: TransactionData[];
+}
+
+export interface TransactionData {
+    amount: number;
+    amountFormatted: string;
+    connectionId: string;
+    createdAt: string;
+    currency: string;
+    description: string;
+    dueDate: string;
+    failureReason: string | null;
+    id: string;
+    leaseId: string;
+    overdue: boolean;
+    paymentDate: string | null;
+    paymentMethod: string | null;
+    propertyImage: string | null;
+    propertyName: string;
+    receiptEmail: string | null;
+    receiptUrl: string | null;
+    status: string;
+    statusLabel: string;
+    stripePaymentIntentId: string | null;
+    stripePaymentMethodId: string | null;
+    tenantId: string;
+    unitNumber: string;
+    updatedAt: string;
+}
