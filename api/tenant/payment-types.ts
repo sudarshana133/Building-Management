@@ -1,3 +1,5 @@
+import { BaseResponse } from "../types";
+
 export interface GetPublishableKeyResponse {
     publishableKey: string;
 }
@@ -27,3 +29,58 @@ export type CreateACHPaymentIntentPayload = {
     savePaymentMethod?: boolean;
     receiptEmail?: string;
 };
+
+export interface GetAllPaymentsResponse extends BaseResponse {
+    data: PaymentData[];
+}
+
+export interface PaymentData {
+    amount: number;
+    amountFormatted: string;
+    connectionId: string;
+    createdAt: string;
+    currency: string;
+    description: string;
+    dueDate: string;
+    failureReason: string | null;
+    id: string;
+    leaseId: string;
+    overdue: boolean;
+    paymentDate: string | null;
+    paymentMethod: string | null;
+    propertyImage: string | null;
+    propertyName: string;
+    receiptEmail: string | null;
+    receiptUrl: string | null;
+    status: string;
+    statusLabel: string;
+    stripePaymentIntentId: string | null;
+    stripePaymentMethodId: string | null;
+    tenantId: string;
+    unitNumber: string;
+    updatedAt: string;
+}
+
+
+export interface PaymentScheduleItem {
+    month: string;
+    dueDate: string;
+    rentAmount: number;
+    lateCharges: number;
+    totalAmount: number;
+    status: string;
+}
+
+export interface LeasePaymentScheduleData {
+    leaseId: string;
+    propertyName: string;
+    tenantName: string;
+    schedule: PaymentScheduleItem[];
+    totalMonths: number;
+    currentPage: number;
+    itemsReturned: number;
+}
+
+export interface GetLeasePaymentScheduleResponse extends BaseResponse {
+    data: LeasePaymentScheduleData;
+}
