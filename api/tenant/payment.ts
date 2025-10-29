@@ -2,7 +2,7 @@ import { PaymentFilterType } from "@/types/payment";
 import { getToken, handleAuthenticationFailure } from "@/utils/token";
 import axios, { isAxiosError } from "axios";
 import { BACKEND_URL, PAYMENT_BACKEND_URL } from "..";
-import { CreateACHPaymentIntentPayload, CreatePaymentIntentPayload, GetAllPaymentsResponse, GetAllTransactionsResponse, GetLeasePaymentScheduleResponse, GetPublishableKeyResponse } from "./payment-types";
+import { CreateACHPaymentIntentPayload, CreatePaymentIntentPayload, GetAllPaymentsResponse, GetAllTransactionsResponse, GetLeasePaymentScheduleResponse, GetPaymentRentSummaryResponse, GetPaymentSummaryResponse, GetPublishableKeyResponse } from "./payment-types";
 
 export const getPublishableKey = async (): Promise<GetPublishableKeyResponse> => {
     try {
@@ -168,3 +168,45 @@ export const getLeasePaymentSchedule = async (
         );
     }
 };
+
+export const getPaymentRentSummary = async (): Promise<GetPaymentRentSummaryResponse> => {
+    try {
+        const token = await getToken();
+        if (!token) throw new Error("Authentication required");
+
+        const res = await axios.get(
+            `${BACKEND_URL}/tenants/urgent-payment`,
+            { headers: { Authorization: `Bearer ${token}` } }
+        );
+        return res.data;
+    } catch (err) {
+        console.log(JSON.stringify(err))
+        if (isAxiosError(err) && err.response?.status === 401) {
+            await handleAuthenticationFailure();
+        }
+        throw new Error(
+            "Some error occurred while fetching lease payment schedule"
+        );
+    }
+}
+
+export const getPaymentSummary = async (leaseId: string): Promise<GetPaymentSummaryResponse> => {
+    try {
+        const token = await getToken();
+        if (!token) throw new Error("Authentication required");
+
+        const res = await axios.get(
+            `${BACKEND_URL}/leases/${leaseId}/payment-summary`,
+            { headers: { Authorization: `Bearer ${token}` } }
+        );
+        return res.data;
+    } catch (err) {
+        console.log(JSON.stringify(err))
+        if (isAxiosError(err) && err.response?.status === 401) {
+            await handleAuthenticationFailure();
+        }
+        throw new Error(
+            "Some error occurred while fetching lease payment schedule"
+        );
+    }
+}

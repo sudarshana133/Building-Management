@@ -118,3 +118,39 @@ export interface TransactionData {
     unitNumber: string;
     updatedAt: string;
 }
+
+export interface GetPaymentRentSummaryResponse extends BaseResponse {
+    data: PaymentRentSummaryData | null;
+}
+
+export interface PaymentRentSummaryData {
+    connectionId: string;
+    dueDate: string;
+    lateCharges: number;
+    leaseId: string;
+    month: string;
+    paymentTransactionId: string;
+    propertyName: string;
+    rentAmount: number;
+    status: string;
+    totalAmount: number;
+    unitDescription: string;
+}
+export interface GetPaymentSummaryResponse extends BaseResponse {
+    data: PaymentSummaryData;
+}
+
+export interface PaymentSummaryData {
+    leaseId: string;
+    formattedLeaseId: string;
+    propertyName: string;
+    tenantName: string;
+    monthlyRent: number;
+    totalPending: number;
+    nextDueDate: string;
+    upcomingPaymentsCount: number;
+    overduePaymentsCount: number;
+    leaseStartDate: string;
+    leaseEndDate: string;
+    totalMonths: number;
+}

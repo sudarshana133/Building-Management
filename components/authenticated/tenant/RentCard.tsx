@@ -1,4 +1,8 @@
 import { theme } from "@/styles/theme";
+import {
+  getStatusBackgroundColor,
+  getStatusColor,
+} from "@/utils/payment-utils";
 import { MaterialIcons } from "@expo/vector-icons";
 import { router } from "expo-router";
 import React from "react";
@@ -28,32 +32,6 @@ const RentCard = ({
   paymentId,
 }: RentCardProps) => {
   const theme = useTheme();
-
-  const getStatusColor = () => {
-    switch (status) {
-      case "Paid":
-        return "#4CAF50";
-      case "Pending":
-        return "#9C27B0";
-      case "Overdue":
-        return "#F44336";
-      default:
-        return "#757575";
-    }
-  };
-
-  const getStatusBackgroundColor = () => {
-    switch (status) {
-      case "Paid":
-        return "#E8F5E8";
-      case "Pending":
-        return "#F3E5F5";
-      case "Overdue":
-        return "#FFEBEE";
-      default:
-        return "#F5F5F5";
-    }
-  };
 
   const formatDate = (date: Date) => {
     return date.toLocaleDateString("en-US", {
@@ -148,10 +126,12 @@ const RentCard = ({
           <View
             style={[
               styles.statusChip,
-              { backgroundColor: getStatusBackgroundColor() },
+              { backgroundColor: getStatusBackgroundColor(status) },
             ]}
           >
-            <Text style={[styles.statusText, { color: getStatusColor() }]}>
+            <Text
+              style={[styles.statusText, { color: getStatusColor(status) }]}
+            >
               {status}
             </Text>
           </View>

@@ -27,6 +27,6 @@ export const theme = {
         warning: "#FFC800",
         errorBackground: "#FFF0ED",
         warningBackground: "#FFF9E8"
-    }
+    },
 };
 
