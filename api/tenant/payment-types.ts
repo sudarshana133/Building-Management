@@ -153,4 +153,5 @@ export interface PaymentSummaryData {
     leaseStartDate: string;
     leaseEndDate: string;
     totalMonths: number;
+    unitId: string;
 }
