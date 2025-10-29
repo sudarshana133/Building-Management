@@ -8,6 +8,7 @@ import RentCard, {
 import DropDown from "@/components/ui/DropDown";
 import EmptyStateScreen from "@/components/ui/EmptyStateScreen";
 import { theme } from "@/styles/theme";
+import { mapApiStatusToPayStatus } from "@/utils/payment-utils";
 import { MaterialIcons } from "@expo/vector-icons";
 import { useFocusEffect } from "expo-router";
 import React, { useEffect, useMemo, useState } from "react";
@@ -53,20 +54,6 @@ const RentPayment = () => {
   const [hasMore, setHasMore] = useState(true);
   const ITEMS_PER_PAGE = 10;
   const filterOptions: FilterType[] = ["All", "Paid", "Pending", "Overdue"];
-
-  // Map API status to PayStatus
-  const mapApiStatusToPayStatus = (status: string): PayStatus => {
-    switch (status.toUpperCase()) {
-      case "PAID":
-        return "Paid";
-      case "PENDING":
-        return "Pending";
-      case "OVERDUE":
-        return "Overdue";
-      default:
-        return "Pending";
-    }
-  };
 
   const loadMorePayments = async () => {
     if (loading || !hasMore || !selectedLeaseId) return;
