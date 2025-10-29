@@ -90,47 +90,50 @@ export default function PaymentSummaryCard() {
   }
 
   return (
-    <Card style={styles.card} mode="elevated">
-      <View style={styles.cardContent}>
-        <Text style={styles.title}>{paymentSummary.propertyName}</Text>
-        <Text style={styles.amount}>
-          ${paymentSummary.totalPending.toLocaleString()}
-        </Text>
-        <Text style={styles.due}>
-          <Text style={styles.dueLabel}>Due Date:</Text>{" "}
-          {formatDate(paymentSummary.nextDueDate)}
-        </Text>
-        {(paymentSummary.overduePaymentsCount > 0 ||
-          paymentSummary.upcomingPaymentsCount > 0) && (
-          <View style={styles.paymentStatusContainer}>
-            {paymentSummary.overduePaymentsCount > 0 && (
-              <View style={styles.statusBadge}>
-                <Ionicons
-                  name="alert-circle"
-                  size={scale(12)}
-                  color={theme.colors.error}
-                />
-                <Text style={styles.overdueText}>
-                  {paymentSummary.overduePaymentsCount} Overdue
-                </Text>
-              </View>
-            )}
-            {paymentSummary.upcomingPaymentsCount > 0 && (
-              <View style={styles.statusBadge}>
-                <Ionicons
-                  name="time-outline"
-                  size={scale(12)}
-                  color={theme.colors.info}
-                />
-                <Text style={styles.upcomingText}>
-                  {paymentSummary.upcomingPaymentsCount} Upcoming
-                </Text>
-              </View>
-            )}
-          </View>
-        )}
-      </View>
-    </Card>
+    <View style={styles.container}>
+      <Text style={styles.header}>Payment Summary</Text>
+      <Card style={styles.card} mode="elevated">
+        <View style={styles.cardContent}>
+          <Text style={styles.title}>{paymentSummary.propertyName}</Text>
+          <Text style={styles.amount}>
+            ${paymentSummary.totalPending.toLocaleString()}
+          </Text>
+          <Text style={styles.due}>
+            <Text style={styles.dueLabel}>Due Date:</Text>{" "}
+            {formatDate(paymentSummary.nextDueDate)}
+          </Text>
+          {(paymentSummary.overduePaymentsCount > 0 ||
+            paymentSummary.upcomingPaymentsCount > 0) && (
+            <View style={styles.paymentStatusContainer}>
+              {paymentSummary.overduePaymentsCount > 0 && (
+                <View style={styles.statusBadge}>
+                  <Ionicons
+                    name="alert-circle"
+                    size={scale(12)}
+                    color={theme.colors.error}
+                  />
+                  <Text style={styles.overdueText}>
+                    {paymentSummary.overduePaymentsCount} Overdue
+                  </Text>
+                </View>
+              )}
+              {paymentSummary.upcomingPaymentsCount > 0 && (
+                <View style={styles.statusBadge}>
+                  <Ionicons
+                    name="time-outline"
+                    size={scale(12)}
+                    color={theme.colors.info}
+                  />
+                  <Text style={styles.upcomingText}>
+                    {paymentSummary.upcomingPaymentsCount} Upcoming
+                  </Text>
+                </View>
+              )}
+            </View>
+          )}
+        </View>
+      </Card>
+    </View>
   );
 }
 
@@ -147,7 +150,7 @@ const styles = StyleSheet.create({
   card: {
     borderRadius: scale(12),
     marginHorizontal: scale(16),
-    marginVertical: scale(16),
+    marginVertical: scale(7),
     overflow: "hidden",
     backgroundColor: theme.colors.surface,
     elevation: 2,
