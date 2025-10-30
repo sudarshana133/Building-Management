@@ -1,4 +1,3 @@
-import MaintenanceCard from "@/components/authenticated/shared/MaintenanceCard";
 import Welcome from "@/components/authenticated/shared/Welcome";
 import LeaseSummary from "@/components/authenticated/tenant/LeaseSummary";
 import PaymentSummaryCard from "@/components/authenticated/tenant/PaymentSummaryCard";
@@ -17,20 +16,6 @@ export default function Home() {
         <PaymentSummaryCard />
         <LeaseSummary />
         <RentSummary />
-        <MaintenanceCard
-          id="Maintenance-001"
-          title="Silver Birch Villa"
-          status="In Progress"
-          category="Plumbing"
-          description="Water dripping from under the kitchen sink. Getting worse daily."
-          images={[
-            require("@/assets/images/dummy/dripping-water.png"),
-            require("@/assets/images/dummy/dripping-water.png"),
-            require("@/assets/images/dummy/dripping-water.png"),
-          ]}
-          submittedDate="Jan 15, 2025"
-          managerUpdate="Plumber scheduled for tomorrow 2PM"
-        />
       </ScrollView>
     </SafeAreaView>
   );
