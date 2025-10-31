@@ -23,7 +23,7 @@ interface MaintenanceRequest {
   description: string;
   images: MaintenancePhoto[] | null;
   submittedDate: string;
-  managerUpdate?: string;
+  managerUpdate: string | null;
 }
 
 const Maintenance = () => {
@@ -105,7 +105,7 @@ const Maintenance = () => {
             description: item.description,
             images: item.photos,
             submittedDate: item.createdAt,
-            managerUpdate: undefined,
+            managerUpdate: item.managerUpdate,
           }))
         );
       } else {
@@ -203,10 +203,10 @@ const Maintenance = () => {
           value !== undefined
             ? styles.statsValue
             : {
-                fontSize: moderateScale(23),
-                color: "#555",
-                marginBottom: verticalScale(4),
-              }
+              fontSize: moderateScale(23),
+              color: "#555",
+              marginBottom: verticalScale(4),
+            }
         }
       >
         {value !== undefined ? value : "N/A"}

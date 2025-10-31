@@ -124,6 +124,15 @@ export interface MaintenanceRequest {
     submittedAt: string | null;
     tenantEmail: string;
     title: string | null;
+    apartmentUnitType: string;
+    apartmentId: string;
+    serviceCategoryId: string;
+    requesterId: string;
+    requesterName: string;
+    tenantId: string;
+    tenantName: string;
+    landlordEmail: string;
+    managerUpdate: string | null;
     updatedAt: string;
     photos: MaintenancePhoto[] | null;
 }
