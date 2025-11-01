@@ -2,6 +2,7 @@ import Welcome from "@/components/authenticated/shared/Welcome";
 import LeaseSummary from "@/components/authenticated/tenant/LeaseSummary";
 import PaymentSummaryCard from "@/components/authenticated/tenant/PaymentSummaryCard";
 import RentSummary from "@/components/authenticated/tenant/RentSummary";
+import { router } from "expo-router";
 import { ScrollView, StyleSheet } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
@@ -12,7 +13,13 @@ export default function Home() {
         contentContainerStyle={styles.container}
         showsVerticalScrollIndicator={false}
       >
-        <Welcome notifications={5} />
+        <Welcome
+          notifications={5}
+          onProfileIconClick={() => {
+            router.push({
+              pathname: "/(authenticated)/tenant/contactInfo"
+            })
+          }} />
         <PaymentSummaryCard />
         <LeaseSummary />
         <RentSummary />

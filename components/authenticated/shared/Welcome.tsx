@@ -13,6 +13,7 @@ interface WelcomeProps {
   imageUrl?: string;
   isNotificationIconRequired?: boolean;
   onClick?: () => void;
+  onProfileIconClick?: () => void;
 }
 
 export default function Welcome({
@@ -20,6 +21,7 @@ export default function Welcome({
   imageUrl,
   isNotificationIconRequired = true,
   onClick,
+  onProfileIconClick,
 }: WelcomeProps) {
   const [user, setUser] = useState<ProfileData | null>(null);
   const [isLoading, setIsLoading] = useState(true);
@@ -148,7 +150,7 @@ export default function Welcome({
           animated
         />
       ) : (
-        <View
+        <Pressable
           style={{
             width: scale(48),
             height: scale(48),
@@ -158,6 +160,7 @@ export default function Welcome({
             alignItems: "center",
             justifyContent: "center",
           }}
+          onPress={onProfileIconClick}
         >
           <AsyncImage
             image={
@@ -172,7 +175,7 @@ export default function Welcome({
             }}
             resizeMode="cover"
           />
-        </View>
+        </Pressable>
       )}
 
       <View style={styles.textContainer}>

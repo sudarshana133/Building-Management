@@ -11,6 +11,7 @@ import {
 import DropDown from "@/components/ui/DropDown";
 import ImageUploader from "@/components/ui/ImageUploader";
 import ToastHelper from "@/components/ui/Toast";
+import { MaintenanceRequestFormInfo } from "@/schemas/validation";
 import { theme } from "@/styles/theme";
 import { router } from "expo-router";
 import React, { useEffect, useState } from "react";
@@ -23,6 +24,7 @@ import {
 } from "react-native";
 import { Button, Card, RadioButton, Text, TextInput } from "react-native-paper";
 import { moderateScale, scale, verticalScale } from "react-native-size-matters";
+import * as z from "zod";
 
 const AddMaintenance = () => {
   // --- State Management ---
@@ -39,30 +41,65 @@ const AddMaintenance = () => {
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
   const [photoUrls, setPhotoUrls] = useState<string[]>([]);
+  const [isLoading, setIsLoading] = useState(false);
+  const [errors, setErrors] = useState<{
+    title?: string;
+    unit?: string;
+    category?: string;
+    priority?: string;
+    description?: string;
+  }>({});
 
   const handleSubmit = async () => {
-    const serviceCategoryId = serviceCategories.find(
-      (category) => category.name === selectedService
-    )?.id!;
-    const apartmendId = unitList.find(
-      (unit) => unit.unitNumber === selectedUnit
-    )?.apartmentId!;
-    const maintenanceRequest: CreateMaintenanceRequestData = {
-      apartmentId: apartmendId,
-      serviceCategoryId: serviceCategoryId,
+    setIsLoading(true);
+    setErrors({});
+
+    const formData = {
+      title,
+      unit: selectedUnit,
+      category: selectedService,
       priority: priority.toUpperCase(),
-      description: description,
-      title: title,
-      photos: photoUrls,
+      description,
     };
+
     try {
+      MaintenanceRequestFormInfo.parse(formData);
+
+      const serviceCategoryId = serviceCategories.find(
+        (category) => category.name === selectedService
+      )?.id!;
+      const apartmendId = unitList.find(
+        (unit) => unit.unitNumber === selectedUnit
+      )?.apartmentId!;
+      const maintenanceRequest: CreateMaintenanceRequestData = {
+        apartmentId: apartmendId,
+        serviceCategoryId: serviceCategoryId,
+        priority: priority.toUpperCase(),
+        description: description,
+        title: title,
+        photos: photoUrls,
+      };
+
       await createMaintenanceRequest(maintenanceRequest);
       ToastHelper.success("Maintenance request submitted successfully!");
       router.push("/(authenticated)/tenant/");
-    } catch {
-      ToastHelper.error({
-        title: "Failed to submit request",
-      });
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        const formattedErrors = error.format();
+        setErrors({
+          title: formattedErrors.title?._errors[0],
+          unit: formattedErrors.unit?._errors[0],
+          category: formattedErrors.category?._errors[0],
+          description: formattedErrors.description?._errors[0],
+          priority: formattedErrors.priority?._errors[0],
+        });
+      } else {
+        ToastHelper.error({
+          title: "Failed to submit request",
+        });
+      }
+    } finally {
+      setIsLoading(false);
     }
   };
 
@@ -156,14 +193,21 @@ const AddMaintenance = () => {
         <Text style={styles.sectionTitle}>Title</Text>
         <TextInput
           value={title}
-          onChangeText={setTitle}
+          onChangeText={(text) => {
+            setTitle(text);
+            if (errors.title) {
+              setErrors((prev) => ({ ...prev, title: undefined }));
+            }
+          }}
           mode="outlined"
           style={styles.titleInput}
           outlineStyle={styles.titleInputOutline}
           placeholder="Add Title"
           placeholderTextColor="#98A2B3"
           textColor="#101828"
+          error={!!errors.title}
         />
+        {errors.title && <Text style={styles.errorText}>{errors.title}</Text>}
       </View>
       {/* Property Dropdown */}
       <View style={styles.fieldContainer}>
@@ -171,12 +215,18 @@ const AddMaintenance = () => {
         <DropDown
           data={unitDisplayList}
           isSearchable={true}
-          onSelecteItem={(item: string) => setSelectedUnit(item)}
+          onSelecteItem={(item: string) => {
+            setSelectedUnit(item);
+            if (errors.unit) {
+              setErrors((prev) => ({ ...prev, unit: undefined }));
+            }
+          }}
           label="label"
           placeholder="Select Unit"
           searchPlaceholder="Search Unit"
           onSearch={searchProperties}
         />
+        {errors.unit && <Text style={styles.errorText}>{errors.unit}</Text>}
       </View>
 
       {/* Service Category Dropdown */}
@@ -185,11 +235,17 @@ const AddMaintenance = () => {
         <DropDown
           data={serviceCategoriesDisplayName}
           isSearchable={false}
-          onSelecteItem={(item: string) => setSelectedService(item)}
+          onSelecteItem={(item: string) => {
+            setSelectedService(item);
+            if (errors.category) {
+              setErrors((prev) => ({ ...prev, category: undefined }));
+            }
+          }}
           label="label"
           placeholder="Select Service Category"
           searchPlaceholder="Search Service"
         />
+        {errors.category && <Text style={styles.errorText}>{errors.category}</Text>}
       </View>
 
       {/* Priority Level */}
@@ -237,6 +293,7 @@ const AddMaintenance = () => {
             );
           })}
         </View>
+        {errors.priority && <Text style={styles.errorText}>{errors.priority}</Text>}
       </View>
 
       {/* Description */}
@@ -244,7 +301,12 @@ const AddMaintenance = () => {
         <Text style={styles.sectionTitle}>Description</Text>
         <TextInput
           value={description}
-          onChangeText={setDescription}
+          onChangeText={(text) => {
+            setDescription(text);
+            if (errors.description) {
+              setErrors((prev) => ({ ...prev, description: undefined }));
+            }
+          }}
           mode="outlined"
           multiline
           numberOfLines={6}
@@ -253,10 +315,14 @@ const AddMaintenance = () => {
           placeholder="Add Description"
           placeholderTextColor="#98A2B3"
           textColor="#101828"
+          error={!!errors.description}
         />
         <Text style={styles.subTitle}>
           Be as detailed as posssible to help us understand your needs.
         </Text>
+        {errors.description && (
+          <Text style={styles.errorText}>{errors.description}</Text>
+        )}
       </View>
 
       <View style={styles.fieldContainer}>
@@ -274,7 +340,9 @@ const AddMaintenance = () => {
         style={styles.submitButton}
         labelStyle={styles.submitButtonText}
         onPress={handleSubmit}
-        buttonColor="#3366FF"
+        buttonColor={isLoading ? theme.colors.disabledBackground : theme.colors.primary}
+        loading={isLoading}
+        disabled={isLoading}
       >
         Add Maintenance
       </Button>
@@ -424,5 +492,11 @@ const styles = StyleSheet.create({
     fontSize: moderateScale(16),
     fontWeight: "600",
     color: "#FFFFFF",
+  },
+  errorText: {
+    color: theme.colors.error,
+    fontSize: scale(12),
+    marginTop: verticalScale(4),
+    marginLeft: scale(4),
   },
 });

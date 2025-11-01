@@ -124,3 +124,11 @@ export const EditTenantFormInfo = z.object({
     });
   }
 });
+
+export const MaintenanceRequestFormInfo = z.object({
+  title: z.string().min(1, "Title is required"),
+  description: z.string().min(1, "Description is required"),
+  unit: z.string().min(1, "Please select a unit"),
+  category: z.string().min(1, "Please select a service category"),
+  priority: z.enum(["LOW", "MEDIUM", "HIGH"] as const, { error: "Please select a priority" }),
+});

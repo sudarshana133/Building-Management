@@ -53,7 +53,7 @@ export default function PaymentSummaryCarousel({
             try {
               const summaryRes = await getPaymentSummary(lease.connectionId);
               if (summaryRes.data) results.push(summaryRes.data);
-            } catch {}
+            } catch { }
           }
           if (!isCancelled) setSummaries(results);
         } catch {
@@ -115,14 +115,14 @@ export default function PaymentSummaryCarousel({
     const accentColor = hasOverdue
       ? theme.colors.error
       : isPaid
-      ? theme.colors.success
-      : theme.colors.warning;
+        ? theme.colors.success
+        : theme.colors.warning;
 
     const amountColor = hasOverdue
       ? theme.colors.error
       : isPaid
-      ? theme.colors.success
-      : theme.colors.onSurface;
+        ? theme.colors.success
+        : theme.colors.onSurface;
 
     return (
       <View style={[styles.card, { borderLeftColor: accentColor }]}>
@@ -139,7 +139,7 @@ export default function PaymentSummaryCarousel({
               {item.propertyName}
             </Text>
             <Text style={styles.unitSubtitle} numberOfLines={1}>
-              {item.unitId ? item.unitId : "N/A"}
+              {item.unitNumber}
             </Text>
           </View>
         </View>

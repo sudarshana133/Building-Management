@@ -2,6 +2,7 @@ import { createPaymentIntent } from "@/api/tenant/payment";
 import ToastHelper from "@/components/ui/Toast";
 import { theme } from "@/styles/theme";
 import { useStripe } from "@stripe/stripe-react-native";
+import { router } from "expo-router";
 import { useState } from "react";
 import { StyleSheet, View } from "react-native";
 import { Button } from "react-native-paper";
@@ -124,6 +125,7 @@ const CardPayment = ({
         title: "Payment Successful",
         message: "Thank you for your payment!",
       });
+      router.back();
     }
   };
 

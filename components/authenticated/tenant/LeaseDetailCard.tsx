@@ -6,9 +6,8 @@ import {
   Avatar,
   Card,
   Divider,
-  IconButton,
   Surface,
-  Text,
+  Text
 } from "react-native-paper";
 import { moderateScale, scale, verticalScale } from "react-native-size-matters";
 
@@ -89,12 +88,6 @@ const LeaseDetailCard = ({ data }: { data: ApartmentData }) => {
           <Text style={styles.contactEmail}>{data.contact.email}</Text>
           <Text style={styles.contactPhone}>{data.contact.phone}</Text>
         </View>
-        <IconButton
-          icon="message"
-          size={moderateScale(20)}
-          iconColor="#2F61D5"
-          style={styles.messageButton}
-        />
       </Surface>
 
       {/* Lease Details Section */}
@@ -117,7 +110,7 @@ const LeaseDetailCard = ({ data }: { data: ApartmentData }) => {
         <Divider />
         {renderDetailRow(
           "Maintenance Charges :",
-          `$${data.charges.maintenanceCharges}/${data.charges.maintenancePeriod}`
+          `$${data.charges.maintenanceCharges}`
         )}
         <Divider />
         {renderDetailRow(

@@ -318,15 +318,12 @@ const TenantPersonalInfo = ({
                   selectedImage
                     ? { uri: selectedImage }
                     : profileImageUrl
-                    ? { uri: profileImageUrl }
-                    : require("../../../../assets/images/profile.png")
+                      ? { uri: profileImageUrl }
+                      : require("../../../../assets/images/profile.png")
                 }
                 style={styles.profileImage}
                 resizeMode="cover"
               />
-              <View style={styles.cameraIconContainer}>
-                <Text style={styles.cameraIcon}>📷</Text>
-              </View>
             </View>
           </TouchableOpacity>
         </View>
@@ -362,8 +359,8 @@ const TenantPersonalInfo = ({
                   isPhone
                     ? userDetails.contactNum
                     : isEmail
-                    ? userDetails.email
-                    : ""
+                      ? userDetails.email
+                      : ""
                 }
                 onFieldChange={(fieldName: string, hasChanged: boolean) => {
                   if (hasChanged) {
@@ -585,8 +582,8 @@ const TenantPersonalInfo = ({
           isPasswordFieldToBeShown
             ? { bottom: -30 }
             : fieldsChanged.has("email") || fieldsChanged.has("contactNum")
-            ? { bottom: 10 }
-            : { bottom: 50 },
+              ? { bottom: 10 }
+              : { bottom: 50 },
         ]}
       >
         {/* Verification Status Display */}
@@ -594,30 +591,30 @@ const TenantPersonalInfo = ({
         {(isPasswordFieldToBeShown ||
           fieldsChanged.has("contactNum") ||
           fieldsChanged.has("email")) && (
-          <View style={styles.verificationStatus}>
-            <View style={styles.statusRow}>
-              {(isPasswordFieldToBeShown ||
-                fieldsChanged.has("contactNum")) && (
-                <Text
-                  style={
-                    phoneVerified ? styles.verifiedText : styles.pendingText
-                  }
-                >
-                  {phoneVerified ? "✓" : "○"} Phone Verified
-                </Text>
-              )}
-              {(isPasswordFieldToBeShown || fieldsChanged.has("email")) && (
-                <Text
-                  style={
-                    emailVerified ? styles.verifiedText : styles.pendingText
-                  }
-                >
-                  {emailVerified ? "✓" : "○"} Email Verified
-                </Text>
-              )}
+            <View style={styles.verificationStatus}>
+              <View style={styles.statusRow}>
+                {(isPasswordFieldToBeShown ||
+                  fieldsChanged.has("contactNum")) && (
+                    <Text
+                      style={
+                        phoneVerified ? styles.verifiedText : styles.pendingText
+                      }
+                    >
+                      {phoneVerified ? "✓" : "○"} Phone Verified
+                    </Text>
+                  )}
+                {(isPasswordFieldToBeShown || fieldsChanged.has("email")) && (
+                  <Text
+                    style={
+                      emailVerified ? styles.verifiedText : styles.pendingText
+                    }
+                  >
+                    {emailVerified ? "✓" : "○"} Email Verified
+                  </Text>
+                )}
+              </View>
             </View>
-          </View>
-        )}
+          )}
 
         <Button
           mode="contained"
@@ -631,12 +628,12 @@ const TenantPersonalInfo = ({
           {imageUploadLoading
             ? "Uploading Image..."
             : isLoading
-            ? isPasswordFieldToBeShown
-              ? "Signing Up..."
-              : "Editing..."
-            : isPasswordFieldToBeShown
-            ? "Signup"
-            : "Edit"}
+              ? isPasswordFieldToBeShown
+                ? "Signing Up..."
+                : "Editing..."
+              : isPasswordFieldToBeShown
+                ? "Signup"
+                : "Edit"}
         </Button>
       </View>
 

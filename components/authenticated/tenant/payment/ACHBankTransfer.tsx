@@ -2,6 +2,7 @@ import { createACHPaymentIntent } from "@/api/tenant/payment";
 import ToastHelper from "@/components/ui/Toast";
 import { theme } from "@/styles/theme";
 import { useStripe } from "@stripe/stripe-react-native";
+import { router } from "expo-router";
 import { useState } from "react";
 import { StyleSheet, Text, TextInput, View } from "react-native";
 
@@ -120,7 +121,7 @@ const ACHBankTransfer = ({
     const { error } = await presentPaymentSheet();
     if (error) {
       setPaymentStatus("failed");
-      setIsReady(false); // Reset to allow retry with new payment intent
+      setIsReady(false);
       ToastHelper.error({
         title: "Payment Failed",
         message: error.message,
@@ -132,6 +133,7 @@ const ACHBankTransfer = ({
         message:
           "Please check your bank for verification and watch payment status.",
       });
+      router.back();
     }
   };
 

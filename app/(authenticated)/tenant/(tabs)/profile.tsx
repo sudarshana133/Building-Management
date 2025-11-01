@@ -4,6 +4,7 @@ import {
   ProfileItem,
   createProfileItems,
 } from "@/constants/tenant/ProfileItems";
+import { router } from "expo-router";
 import React, { useState } from "react";
 import { ScrollView, StyleSheet, TouchableOpacity, View } from "react-native";
 import { Text } from "react-native-paper";
@@ -50,6 +51,11 @@ const Profile = () => {
     <ScrollView style={styles.container}>
       <Welcome
         isNotificationIconRequired={false}
+        onProfileIconClick={() => {
+          router.push({
+            pathname: "/(authenticated)/tenant/contactInfo"
+          })
+        }}
       />
       <View style={styles.profileList}>
         {profileItems.map((item, index) => renderItem(item, index))}

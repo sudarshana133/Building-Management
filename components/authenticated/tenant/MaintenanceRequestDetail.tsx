@@ -11,13 +11,12 @@ import { Ionicons } from "@expo/vector-icons";
 import React, { useEffect, useState } from "react";
 import { StyleSheet, View } from "react-native";
 import {
-  Avatar,
   Button,
   Card,
   Chip,
-  IconButton,
   List,
-  Text,
+  Surface,
+  Text
 } from "react-native-paper";
 import { moderateScale, scale, verticalScale } from "react-native-size-matters";
 import MaintenanceImageCarousel from "../shared/MaintenanceImageCarousel";
@@ -330,34 +329,19 @@ const MaintenanceRequestDetail = ({
 
       {/* Landlord Details Card */}
       <Card.Title title="Landlord Details" titleStyle={styles.cardTitle} />
-      <Card style={styles.card} mode="elevated">
-        <Card.Content>
-          <List.Item
-            title={maintenanceData.landlord.name}
-            description={`${maintenanceData.landlord.email.slice(0, 10)}...\n${
-              maintenanceData.landlord.phoneNumber
-            }`}
-            left={() => (
-              <Avatar.Image
-                size={moderateScale(48)}
-                source={{
-                  uri: "https://via.placeholder.com/150/4A90E2/FFFFFF?text=SK",
-                }}
-              />
-            )}
-            right={() => (
-              <IconButton
-                icon="message"
-                size={moderateScale(24)}
-                iconColor="#2F61D5"
-                style={styles.messageButton}
-              />
-            )}
-            titleStyle={styles.landlordName}
-            descriptionStyle={styles.landlordContact}
-          />
-        </Card.Content>
-      </Card>
+      <Surface style={styles.featuresContainer}>
+        {/* {maintenanceData.landlord.avatar && (
+        <Avatar.Image
+          size={moderateScale(40)}
+          source={{ uri: maintenanceData.landlord.avatar }}
+        />
+        )} */}
+        <View style={styles.contactInfo}>
+          <Text style={styles.contactName}>{maintenanceData.landlord.name}</Text>
+          <Text style={styles.contactEmail}>{maintenanceData.landlord.email}</Text>
+          <Text style={styles.contactPhone}>{maintenanceData.landlord.phoneNumber}</Text>
+        </View>
+      </Surface>
 
       {/* Description Card */}
       <Card.Title title="Description" titleStyle={styles.cardTitle} />
@@ -638,20 +622,34 @@ export const styles = StyleSheet.create({
   },
 
   // Landlord Styles
-  landlordName: {
+  featuresContainer: {
+    flexDirection: "row",
+    justifyContent: "space-around",
+    paddingVertical: verticalScale(20),
+    paddingHorizontal: scale(16),
+    backgroundColor: "#f8f9fa",
+    marginHorizontal: scale(16),
+    borderRadius: moderateScale(8),
+    marginBottom: verticalScale(16),
+  },
+  contactInfo: {
+    flex: 1,
+    marginLeft: scale(12),
+  },
+  contactName: {
     fontSize: moderateScale(18),
     fontWeight: "bold",
     color: "#2c3e50",
   },
-  landlordContact: {
+  contactEmail: {
     fontSize: moderateScale(14),
     color: "#666",
-    marginTop: verticalScale(4),
-    lineHeight: moderateScale(20),
+    marginTop: verticalScale(2),
   },
-  messageButton: {
-    backgroundColor: "#f0f8ff",
-    margin: 0,
+  contactPhone: {
+    fontSize: moderateScale(14),
+    color: "#666",
+    marginTop: verticalScale(2),
   },
 
   // Timeline Styles

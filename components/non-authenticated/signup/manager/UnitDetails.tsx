@@ -141,7 +141,7 @@ const UnitDetails = ({
       if (propertyId) {
         const res = await addUnitToProperty(unitDetails, propertyId);
         if (res) {
-          router.push("/(authenticated)/manager/");
+          router.back()
           reset();
           ToastHelper.success({
             title: "Unit Added Successfully",

@@ -16,6 +16,11 @@ const Index = () => {
           onClick={() => {
             router.push("/(authenticated)/manager/notifications");
           }}
+          onProfileIconClick={() => {
+            router.push({
+              pathname: "/(authenticated)/manager/personalInfo"
+            })
+          }}
         />
         <RentCollectedCard
           totalAmt={1000}

@@ -59,7 +59,7 @@ const TenantLayout = () => {
       />
       <Stack.Screen
         name="changePassword/index"
-        options={{ headerShown: false }}
+        options={{ headerTitle: "Change Password" }}
       />
       <Stack.Screen name="pay" options={{ headerTitle: "Payment" }} />
     </Stack>

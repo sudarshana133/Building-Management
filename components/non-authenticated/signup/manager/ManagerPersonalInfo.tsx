@@ -177,16 +177,12 @@ const ManagerPersonalInfo = ({
                   selectedImage
                     ? { uri: selectedImage }
                     : profileImageUrl
-                    ? { uri: profileImageUrl }
-                    : require("../../../../assets/images/profile.png")
+                      ? { uri: profileImageUrl }
+                      : require("../../../../assets/images/profile.png")
                 }
                 style={styles.profileImage}
                 resizeMode="cover"
               />
-
-              <View style={styles.cameraIconContainer}>
-                <Text style={styles.cameraIcon}>📷</Text>
-              </View>
             </View>
           </TouchableOpacity>
         </View>
@@ -349,12 +345,12 @@ const ManagerPersonalInfo = ({
           {imageUploadLoading
             ? "Uploading Image..."
             : isLoading
-            ? isPasswordFieldToBeShown
-              ? "Signing Up..."
-              : "Editing..."
-            : isPasswordFieldToBeShown
-            ? "Signup"
-            : "Edit"}
+              ? isPasswordFieldToBeShown
+                ? "Signing Up..."
+                : "Editing..."
+              : isPasswordFieldToBeShown
+                ? "Signup"
+                : "Edit"}
         </Button>
       </View>
 
