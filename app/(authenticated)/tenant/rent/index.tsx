@@ -1,5 +1,5 @@
 import { getTenantLeases } from "@/api/tenant/leases";
-import { getLeasePaymentSchedule } from "@/api/tenant/payment";
+import { getAllPayments, getLeasePaymentSchedule } from "@/api/tenant/payment";
 import { PaymentScheduleItem } from "@/api/tenant/payment-types";
 import { LeaseDetail } from "@/api/tenant/types";
 import RentCard, {
@@ -131,64 +131,72 @@ const RentPayment = () => {
     fetchLeases();
   }, []);
 
-  // Load payments when the screen is focused or selectedLeaseId changes
-  useFocusEffect(
-    React.useCallback(() => {
-      const loadPayments = async () => {
-        if (!selectedLeaseId) {
-          setRentItems([]);
-          setHasMore(true);
-          setPage(0);
-          return;
-        }
-        setLoading(true);
-        setError(null);
-        setPage(0);
+  // Load payments when selectedLeaseId or activeFilter changes
+  useEffect(() => {
+    const loadPayments = async () => {
+      if (!selectedLeaseId) {
+        setRentItems([]);
         setHasMore(true);
-        try {
-          const response = await getLeasePaymentSchedule(
-            selectedLeaseId,
-            ITEMS_PER_PAGE
-          );
-          if (response.success && response.data.schedule.length > 0) {
-            const transformedData: RentItem[] = response.data.schedule.map(
-              (item: PaymentScheduleItem, index: number) => ({
-                id: `${selectedLeaseId}-${item.month}-${index}`,
-                propertyName: response.data.propertyName,
-                unitId: selectedUnit,
-                status: mapApiStatusToPayStatus(item.status),
-                amount: item.totalAmount,
-                dueDate: new Date(item.dueDate),
-                month: item.month,
-                leaseId: selectedLeaseId,
-                paymentId: item.paymentTransactionId,
-              })
-            );
-            setRentItems(transformedData);
-            setHasMore(transformedData.length === ITEMS_PER_PAGE);
-          } else {
-            setRentItems([]);
-            setHasMore(false);
-          }
-        } catch {
-          setError("Failed to load payments. Please try again.");
+        setPage(0);
+        return;
+      }
+      setLoading(true);
+      setError(null);
+      setPage(0);
+      setHasMore(true);
+      try {
+        // Load ALL payments once and filter client-side (faster than multiple API calls)
+        console.log(`🔍 UI: Loading all payments for lease ${selectedLeaseId}`);
+        const response = await getAllPayments('all');
+
+        console.log(`📦 UI: Response - success=${response.success}, data length=${response.data?.length || 0}`);
+
+        if (response.success && response.data.length > 0) {
+          const filteredByConnection = response.data.filter((payment: any) => payment.connectionId === selectedLeaseId);
+          console.log(`✅ UI: Filtered by connectionId ${selectedLeaseId}: ${filteredByConnection.length} payments`);
+
+          const transformedData: RentItem[] = filteredByConnection.map((payment: any) => ({
+            id: payment.id,
+            propertyName: payment.propertyName,
+            unitId: payment.unitNumber || selectedUnit,
+            status: mapApiStatusToPayStatus(payment.statusLabel),
+            amount: payment.amount,
+            dueDate: new Date(payment.dueDate),
+            month: new Date(payment.dueDate).toISOString().slice(0, 7),
+            leaseId: selectedLeaseId,
+            paymentId: payment.id,
+          }));
+          console.log(`✨ UI: Setting ${transformedData.length} rent items (will filter by ${activeFilter} client-side)`);
+          setRentItems(transformedData);
+          setHasMore(false);
+        } else {
+          console.log(`⚠️ UI: Empty response, clearing items`);
           setRentItems([]);
           setHasMore(false);
-        } finally {
-          setLoading(false);
         }
-      };
-      loadPayments();
-    }, [selectedLeaseId, selectedUnit])
-  );
+      } catch {
+        setError("Failed to load payments. Please try again.");
+        setRentItems([]);
+        setHasMore(false);
+      } finally {
+        setLoading(false);
+      }
+    };
+    loadPayments();
+  }, [selectedLeaseId, selectedUnit]);
 
   // Filter and search rent items
   const filteredRentItems = useMemo(() => {
     let filtered = rentItems;
 
-    // Apply status filter
-    if (activeFilter !== "All") {
-      filtered = filtered.filter((item) => item.status === activeFilter);
+    // Apply client-side filter on statusLabel to separate "Pending" from "Overdue" and "Paid"
+    // (Backend returns all PENDING status payments, but UI needs to separate by statusLabel)
+    if (activeFilter === "Paid") {
+      filtered = filtered.filter((item) => item.status === "Paid");
+    } else if (activeFilter === "Pending") {
+      filtered = filtered.filter((item) => item.status === "Pending");
+    } else if (activeFilter === "Overdue") {
+      filtered = filtered.filter((item) => item.status === "Overdue");
     }
 
     // Apply search filter
@@ -225,7 +233,6 @@ const RentPayment = () => {
       });
     }
 
-    // Sort by due date (newest first)
     // Sort by due date (oldest first)
     return filtered.sort((a, b) => a.dueDate.getTime() - b.dueDate.getTime());
   }, [rentItems, activeFilter, searchQuery, startDate, endDate]);
