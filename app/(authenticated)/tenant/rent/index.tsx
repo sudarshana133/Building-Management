@@ -10,7 +10,6 @@ import EmptyStateScreen from "@/components/ui/EmptyStateScreen";
 import { theme } from "@/styles/theme";
 import { mapApiStatusToPayStatus } from "@/utils/payment-utils";
 import { MaterialIcons } from "@expo/vector-icons";
-import { useFocusEffect } from "expo-router";
 import React, { useEffect, useMemo, useState } from "react";
 import {
   FlatList,
@@ -146,14 +145,11 @@ const RentPayment = () => {
       setHasMore(true);
       try {
         // Load ALL payments once and filter client-side (faster than multiple API calls)
-        console.log(`🔍 UI: Loading all payments for lease ${selectedLeaseId}`);
         const response = await getAllPayments('all');
 
-        console.log(`📦 UI: Response - success=${response.success}, data length=${response.data?.length || 0}`);
 
         if (response.success && response.data.length > 0) {
           const filteredByConnection = response.data.filter((payment: any) => payment.connectionId === selectedLeaseId);
-          console.log(`✅ UI: Filtered by connectionId ${selectedLeaseId}: ${filteredByConnection.length} payments`);
 
           const transformedData: RentItem[] = filteredByConnection.map((payment: any) => ({
             id: payment.id,
@@ -166,11 +162,9 @@ const RentPayment = () => {
             leaseId: selectedLeaseId,
             paymentId: payment.id,
           }));
-          console.log(`✨ UI: Setting ${transformedData.length} rent items (will filter by ${activeFilter} client-side)`);
           setRentItems(transformedData);
           setHasMore(false);
         } else {
-          console.log(`⚠️ UI: Empty response, clearing items`);
           setRentItems([]);
           setHasMore(false);
         }
@@ -338,7 +332,7 @@ const RentPayment = () => {
           <Text style={styles.errorText}>{error}</Text>
           <Button
             mode="contained"
-            onPress={() => {}}
+            onPress={() => { }}
             style={styles.retryButton}
           >
             Retry

@@ -44,7 +44,11 @@ const RentCard = ({
   const renderActionButtons = () => {
     if (status === "Paid") {
       return (
-        <TouchableOpacity style={styles.transactionHistoryContainer}>
+        <TouchableOpacity style={styles.transactionHistoryContainer} onPress={() =>
+          router.push({
+            pathname: "/(authenticated)/tenant/transactionHistory",
+          })
+        }>
           <View style={styles.transactionHistoryContent}>
             <View style={styles.blueLine} />
             <Text style={styles.transactionHistoryText}>
@@ -67,7 +71,7 @@ const RentCard = ({
             mode="outlined"
             style={[styles.button, styles.remindButton]}
             labelStyle={styles.remindButtonText}
-            onPress={() => {}}
+            onPress={() => { }}
           >
             Remind later
           </Button>
