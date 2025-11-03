@@ -185,6 +185,8 @@ export interface GetMaintenaceDetailResponse extends BaseResponse {
         tenantName: string;
         title: string | null;
         updatedAt: string;
+        landlordProfileImageUrl: string | null;
+        propertyAddress: string;
     };
 }
 

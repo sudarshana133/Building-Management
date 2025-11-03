@@ -1,6 +1,6 @@
 import React from "react";
 import { StyleSheet, View } from "react-native";
-import { Card, Surface, Text } from "react-native-paper";
+import { Avatar, Card, Surface, Text } from "react-native-paper";
 import { moderateScale, scale, verticalScale } from "react-native-size-matters";
 
 interface Props {
@@ -8,6 +8,7 @@ interface Props {
     name: string;
     email: string;
     phoneNumber: string;
+    avatar: string | null;
   };
 }
 
@@ -16,12 +17,12 @@ export const LandlordCard: React.FC<Props> = ({ landlord }) => {
     <>
       <Card.Title title="Landlord Details" titleStyle={styles.cardTitle} />
       <Surface style={styles.featuresContainer}>
-        {/* {landlord.avatar && (
-        <Avatar.Image
-          size={moderateScale(40)}
-          source={{ uri: landlord.avatar }}
-        />
-        )} */}
+        {landlord.avatar && (
+          <Avatar.Image
+            size={moderateScale(40)}
+            source={{ uri: landlord.avatar }}
+          />
+        )}
         <View style={styles.contactInfo}>
           <Text style={styles.contactName}>{landlord.name}</Text>
           <Text style={styles.contactEmail}>{landlord.email}</Text>

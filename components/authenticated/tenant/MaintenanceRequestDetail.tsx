@@ -11,6 +11,7 @@ import { Ionicons } from "@expo/vector-icons";
 import React, { useEffect, useState } from "react";
 import { StyleSheet, View } from "react-native";
 import {
+  Avatar,
   Button,
   Card,
   Chip,
@@ -33,11 +34,11 @@ export interface MaintenanceRequestData {
   submittedDate: string;
   lastUpdate: string;
   description: string;
-  type: string;
   landlord: {
     name: string;
     email: string;
     phoneNumber: string;
+    avatar: string | null;
   };
   images: string[] | null;
 }
@@ -170,17 +171,17 @@ const MaintenanceRequestDetail = ({
         category: data.serviceCategoryName,
         apartment: {
           name: data.apartmentUnitNumber,
-          address: "789 Maple Street, Denver, CO 80202, USA",
+          address: data.propertyAddress,
         },
         submittedDate: data.createdAt,
         lastUpdate: data.updatedAt,
         description: data.description,
         status: data.status,
-        type: data.apartmentUnitType,
         landlord: {
           name: data.landlordName,
           email: data.landlordEmail,
           phoneNumber: data.landlordPhone,
+          avatar: data.landlordProfileImageUrl || null,
         },
         images:
           data.photos?.map((photo: { photoData: string }) => photo.photoData) ??
@@ -298,7 +299,6 @@ const MaintenanceRequestDetail = ({
           <View style={styles.apartmentRow}>
             <List.Icon icon="office-building" color="#666" />
             <View style={styles.apartmentContent}>
-              <Text style={styles.apartmentTitle}>{maintenanceData.type}</Text>
               <Text style={styles.apartmentAddress}>
                 {maintenanceData.apartment.address}
               </Text>
@@ -330,12 +330,12 @@ const MaintenanceRequestDetail = ({
       {/* Landlord Details Card */}
       <Card.Title title="Landlord Details" titleStyle={styles.cardTitle} />
       <Surface style={styles.featuresContainer}>
-        {/* {maintenanceData.landlord.avatar && (
-        <Avatar.Image
-          size={moderateScale(40)}
-          source={{ uri: maintenanceData.landlord.avatar }}
-        />
-        )} */}
+        {maintenanceData.landlord.avatar && (
+          <Avatar.Image
+            size={moderateScale(40)}
+            source={{ uri: maintenanceData.landlord.avatar }}
+          />
+        )}
         <View style={styles.contactInfo}>
           <Text style={styles.contactName}>{maintenanceData.landlord.name}</Text>
           <Text style={styles.contactEmail}>{maintenanceData.landlord.email}</Text>
@@ -583,7 +583,7 @@ export const styles = StyleSheet.create({
     fontSize: moderateScale(14),
     color: "#666",
     lineHeight: moderateScale(20),
-    marginTop: 0,
+    marginTop: verticalScale(2),
   },
 
   dateRow: {

@@ -155,4 +155,5 @@ export interface PaymentSummaryData {
     totalMonths: number;
     unitId: string;
     unitNumber: string;
+    overdueAmount: number;
 }

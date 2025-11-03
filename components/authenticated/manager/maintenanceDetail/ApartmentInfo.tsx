@@ -4,17 +4,15 @@ import { List, Text } from "react-native-paper";
 import { moderateScale, scale, verticalScale } from "react-native-size-matters";
 
 interface Props {
-  type: string;
   address: string;
 }
 
-export const ApartmentInfo: React.FC<Props> = ({ type, address }) => {
+export const ApartmentInfo: React.FC<Props> = ({ address }) => {
   return (
     <View style={styles.apartmentSection}>
       <View style={styles.apartmentRow}>
         <List.Icon icon="office-building" color="#666" />
         <View style={styles.apartmentContent}>
-          <Text style={styles.apartmentTitle}>{type}</Text>
           <Text style={styles.apartmentAddress}>{address}</Text>
         </View>
       </View>
@@ -44,6 +42,6 @@ const styles = StyleSheet.create({
     fontSize: moderateScale(14),
     color: "#666",
     lineHeight: moderateScale(20),
-    marginTop: 0,
+    marginTop: verticalScale(2),
   },
 });

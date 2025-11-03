@@ -91,7 +91,6 @@ export const MaintenanceRequestDetail: React.FC<Props> = ({
           setIsModalOpen={setIsModalOpen}
         />
         <ApartmentInfo
-          type={maintenanceData.type}
           address={maintenanceData.apartment.address}
         />
         <DateSection

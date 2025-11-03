@@ -16,7 +16,7 @@ interface MaintenanceCardProps {
   description: string;
   images: MaintenancePhoto[] | null;
   submittedDate: string;
-  managerUpdate: string | null;
+  managerUpdate?: string;
   onPress: (id: string) => void;
 }
 

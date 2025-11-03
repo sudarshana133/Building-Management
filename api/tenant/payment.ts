@@ -180,7 +180,6 @@ export const getPaymentRentSummary = async (): Promise<GetPaymentRentSummaryResp
         );
         return res.data;
     } catch (err) {
-        console.log(JSON.stringify(err))
         if (isAxiosError(err) && err.response?.status === 401) {
             await handleAuthenticationFailure();
         }
@@ -199,6 +198,7 @@ export const getPaymentSummary = async (leaseId: string): Promise<GetPaymentSumm
             `${BACKEND_URL}/leases/${leaseId}/payment-summary`,
             { headers: { Authorization: `Bearer ${token}` } }
         );
+        console.log(res.data)
         return res.data;
     } catch (err) {
         console.log(JSON.stringify(err))

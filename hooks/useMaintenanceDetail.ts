@@ -27,18 +27,18 @@ export const useMaintenanceDetail = (maintenanceId: string) => {
                 category: data.serviceCategoryName,
                 apartment: {
                     name: data.apartmentUnitNumber,
-                    address: '789 Maple Street, Denver, CO 80202, USA',
+                    address: data.propertyAddress,
                 },
                 submittedDate: data.createdAt,
                 lastUpdate: data.updatedAt,
                 description: data.description,
                 status: data.status,
-                type: data.apartmentUnitType,
                 priority: data.priority,
                 landlord: {
                     name: data.landlordName,
                     email: data.landlordEmail,
                     phoneNumber: data.landlordPhone,
+                    avatar: data.landlordProfileImageUrl,
                 },
                 images: data.photos?.map((photo: { photoData: string }) => photo.photoData) ?? null,
             });

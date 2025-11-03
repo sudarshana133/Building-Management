@@ -12,11 +12,11 @@ export interface MaintenanceRequestData {
     submittedDate: string;
     lastUpdate: string;
     description: string;
-    type: string;
     landlord: {
         name: string;
         email: string;
         phoneNumber: string;
+        avatar: string | null
     };
     images: string[] | null;
     priority: string;

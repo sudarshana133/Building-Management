@@ -116,7 +116,6 @@ export const getMaintenanceDetail = async (maintenanceId: string): Promise<GetMa
                 Authorization: `Bearer ${token}`
             }
         });
-        console.log(res.data)
         return res.data;
     } catch (error) {
         if (isAxiosError(error) && error.response?.status === 401) {

@@ -321,6 +321,9 @@ export interface MaintenanceRequestDetail {
     createdAt: string;
     updatedAt: string;
     photos: MaintenancePhoto[] | null;
+    propertyAddress: string;
+    landlordProfileImageUrl: string | null;
+    managerUpdate: string | null;
 }
 
 export interface GetPropertyDetailResponse extends BaseResponse {
