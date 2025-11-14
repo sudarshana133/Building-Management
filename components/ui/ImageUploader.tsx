@@ -1,11 +1,11 @@
-import { deleteImage, uploadImage } from "@/api/images/image";
+import { uploadImage } from "@/api/images/image";
 import { ImageS3 } from "@/api/images/types";
 import { theme } from "@/styles/theme";
 import { FileType } from "@/types/shared/image";
 import { getFormData } from "@/utils/image";
 import { MaterialCommunityIcons } from "@expo/vector-icons";
 import * as ImagePicker from "expo-image-picker";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Image, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { ActivityIndicator, Button } from "react-native-paper";
 import { scale } from "react-native-size-matters";
@@ -34,6 +34,10 @@ const ImageUploader = ({
   const [currentPreviewUri, setCurrentPreviewUri] = useState<string | null>(
     null
   );
+
+  useEffect(() => {
+    setSelectedPhotos(photoUrls);
+  }, [photoUrls]);
 
   const handleAddPhotos = async () => {
     setIsLoading(true);
@@ -90,12 +94,13 @@ const ImageUploader = ({
     setRemovingIndexes((prev) => [...prev, index]);
 
     try {
-      const s3Url = images[index]?.fileUrl;
-      await deleteImage(s3Url);
-
-      setSelectedPhotos((prev) => prev.filter((_, i) => i !== index));
+      const newPhotos = selectedPhotos.filter((_, i) => i !== index);
+      setSelectedPhotos(newPhotos);
       setImages((prev) => prev.filter((_, i) => i !== index));
-      setPhotoUrls((prev) => prev.filter((_, i) => i !== index));
+
+      const newPhotoUrls = photoUrls.filter((_, i) => i !== index);
+      setPhotoUrls(newPhotoUrls);
+
       ToastHelper.success("Image removed!");
     } catch {
       ToastHelper.error({ title: "Failed to remove image. Please try again." });
@@ -103,6 +108,7 @@ const ImageUploader = ({
       setRemovingIndexes((prev) => prev.filter((i) => i !== index));
     }
   };
+
 
   const openPreview = (uri: string) => {
     setCurrentPreviewUri(uri);
