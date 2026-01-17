@@ -49,7 +49,7 @@ export const getPaymentDetailsFromLeaseId = async (leaseId: string): Promise<Get
         if (!token) {
             throw new Error("Authentication required");
         }
-        const res = await axios.get(`${BACKEND_URL}/leases/${leaseId}/payment-details `, {
+        const res = await axios.get(`${BACKEND_URL}/leases/${leaseId}/payment-details`, {
             headers: {
                 Authorization: `Bearer ${token}`
             }

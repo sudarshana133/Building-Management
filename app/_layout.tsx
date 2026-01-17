@@ -99,20 +99,11 @@ export default function RootLayout() {
       <PaperProvider theme={theme}>
         <GestureHandlerRootView>
           <StatusBar style="dark" />
-          {status.isIntroShown ? (
-            <Stack screenOptions={{ headerShown: false }}>
-              <Stack.Protected guard={status.isLoggedIn}>
-                <Stack.Screen name="(authenticated)/index" />
-              </Stack.Protected>
-              <Stack.Protected guard={!status.isLoggedIn}>
-                <Stack.Screen name="(not-authenticated)" />
-              </Stack.Protected>
-            </Stack>
-          ) : (
-            <Stack screenOptions={{ headerShown: false }}>
-              <Stack.Screen name="index" />
-            </Stack>
-          )}
+          <Stack screenOptions={{ headerShown: false }}>
+            <Stack.Screen name="index" />
+            <Stack.Screen name="(not-authenticated)" />
+            <Stack.Screen name="(authenticated)" />
+          </Stack>
           <Toast config={toastConfig} />
         </GestureHandlerRootView>
       </PaperProvider>

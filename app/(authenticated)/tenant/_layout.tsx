@@ -5,6 +5,7 @@ const TenantLayout = () => {
     <Stack
       screenOptions={{
         headerTitleStyle: { color: theme.colors.primary },
+        headerBackTitle: "",
       }}
     >
       <Stack.Screen
@@ -14,7 +15,7 @@ const TenantLayout = () => {
           headerTitleStyle: { color: theme.colors.primary },
         }}
       />
-      <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+      <Stack.Screen name="(tabs)" options={{ headerShown: false, title: "" }} />
       <Stack.Screen
         name="maintenance/[maintenanceId]"
         options={{

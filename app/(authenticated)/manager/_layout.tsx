@@ -7,9 +7,10 @@ const ManagerLayout = () => {
         headerTitleStyle: {
           color: theme.colors.primary,
         },
+        headerBackTitle: "",
       }}
     >
-      <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+      <Stack.Screen name="(tabs)" options={{ headerShown: false, title: "" }} />
       <Stack.Screen
         name="addProperty/index"
         options={{ headerTitle: "Add Property" }}
