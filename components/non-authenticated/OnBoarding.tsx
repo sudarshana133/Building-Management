@@ -56,7 +56,7 @@ const OnBoarding = () => {
       setCurrentIndex(index + 1);
     } else {
       await AsyncStorage.setItem("isIntroShown", "true");
-      router.navigate("/(not-authenticated)");
+      router.replace("/(not-authenticated)");
     }
   };
 

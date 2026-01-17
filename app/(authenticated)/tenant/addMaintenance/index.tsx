@@ -264,6 +264,7 @@ const AddMaintenance = () => {
                   isSelected && styles.selectedPriorityCard,
                 ]}
                 mode="outlined"
+                onPress={() => setPriority(priorityLevel)}
               >
                 <Card.Content style={styles.priorityContent}>
                   <View style={styles.priorityRow}>

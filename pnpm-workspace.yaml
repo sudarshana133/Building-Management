@@ -1,0 +1,3 @@
+ignoredBuiltDependencies:
+  - react-native-calendar-picker
+  - unrs-resolver
