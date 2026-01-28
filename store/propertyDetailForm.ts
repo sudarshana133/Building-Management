@@ -9,7 +9,6 @@ interface PropertyDetailState {
 
 const initialState: Property = {
     propertyName: "",
-    propertyManagerName: "",
     propertyAddress: "",
     propertyType: PropertyType.Residential,
     numberOfUnits: 0,

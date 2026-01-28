@@ -81,7 +81,7 @@ export default Welcome;
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: "#F5F5F5",
+    backgroundColor: "#320302",
     justifyContent: "space-between",
   },
   logoContainer: {
@@ -92,8 +92,8 @@ const styles = StyleSheet.create({
     paddingBottom: scale(40),
   },
   logo: {
-    width: scale(80),
-    height: scale(80),
+    width: scale(280),
+    height: scale(280),
   },
   contentContainer: {
     backgroundColor: "#FFFFFF",
