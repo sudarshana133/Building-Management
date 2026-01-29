@@ -126,7 +126,10 @@ const TenantPersonalInfo = ({
   };
 
   const handleDateChange = (event: any, selectedDate?: Date) => {
-    setShowDatePicker(false);
+    // On Android, close immediately. On iOS, the modal "Done" button handles closing.
+    if (Platform.OS === "android") {
+      setShowDatePicker(false);
+    }
     if (selectedDate) {
       setUserDetails((prev) => ({
         ...prev,
@@ -230,11 +233,12 @@ const TenantPersonalInfo = ({
       if (isPasswordFieldToBeShown) {
         const { confirmPassword, ...data } = userDetails;
         const phoneNumber = parsePhoneNumberFromString(userDetails.contactNum);
-        const nationalPhoneNumber = phoneNumber?.nationalNumber || "";
+        // Use full international number (e.g., +916901745029) to match OTP verification
+        const internationalPhoneNumber = phoneNumber?.number || userDetails.contactNum;
         const signupRes: SignUpPayload = await handleSignup(
           {
             ...data,
-            contactNum: nationalPhoneNumber,
+            contactNum: internationalPhoneNumber,
           },
           Role.Tenant
         );
@@ -512,11 +516,38 @@ const TenantPersonalInfo = ({
                   />
                 </TouchableOpacity>
 
-                {showDatePicker && (
+                {showDatePicker && Platform.OS === "ios" && (
+                  <Modal
+                    transparent
+                    animationType="slide"
+                    visible={showDatePicker}
+                    onRequestClose={() => setShowDatePicker(false)}
+                  >
+                    <View style={styles.datePickerModalOverlay}>
+                      <View style={styles.datePickerModalContent}>
+                        <View style={styles.datePickerHeader}>
+                          <TouchableOpacity onPress={() => setShowDatePicker(false)}>
+                            <Text style={styles.datePickerDone}>Done</Text>
+                          </TouchableOpacity>
+                        </View>
+                        <DateTimePicker
+                          value={userDetails.dob || new Date()}
+                          mode="date"
+                          display="spinner"
+                          onChange={handleDateChange}
+                          themeVariant="light"
+                          textColor="#000"
+                          style={{ backgroundColor: "#fff" }}
+                        />
+                      </View>
+                    </View>
+                  </Modal>
+                )}
+                {showDatePicker && Platform.OS === "android" && (
                   <DateTimePicker
                     value={userDetails.dob || new Date()}
                     mode="date"
-                    display={Platform.OS === "ios" ? "spinner" : "default"}
+                    display="default"
                     onChange={handleDateChange}
                   />
                 )}
@@ -837,6 +868,29 @@ const styles = StyleSheet.create({
     fontSize: moderateScale(12),
     marginTop: verticalScale(4),
     marginLeft: scale(4),
+  },
+  datePickerModalOverlay: {
+    flex: 1,
+    justifyContent: "flex-end",
+    backgroundColor: "rgba(0, 0, 0, 0.5)",
+  },
+  datePickerModalContent: {
+    backgroundColor: "#fff",
+    borderTopLeftRadius: moderateScale(16),
+    borderTopRightRadius: moderateScale(16),
+    paddingBottom: verticalScale(20),
+  },
+  datePickerHeader: {
+    flexDirection: "row",
+    justifyContent: "flex-end",
+    padding: moderateScale(16),
+    borderBottomWidth: 1,
+    borderBottomColor: "#E5E7EB",
+  },
+  datePickerDone: {
+    fontSize: moderateScale(16),
+    fontWeight: "600",
+    color: "#2F61D5",
   },
 });
 

@@ -1,9 +1,10 @@
-import { sendOTPDemo, verifyOTPDemo } from "@/api/auth/otp";
+import { sendOTP, verifyOTP } from "@/api/auth/otp";
 import { OTPData } from "@/types/shared/otp";
 import { UserInfo } from "@/types/shared/userInfo";
+import { useRouter } from "expo-router";
 import parsePhoneNumberFromString, { AsYouType } from "libphonenumber-js";
 import React, { useEffect, useState } from "react";
-import { StyleSheet, View } from "react-native";
+import { Alert, StyleSheet, View } from "react-native";
 import { OtpInput } from "react-native-otp-entry";
 import { Button, Menu, Text, TextInput } from "react-native-paper";
 import { moderateScale, scale, verticalScale } from "react-native-size-matters";
@@ -34,6 +35,7 @@ const OTPValidatorInput = ({
   onFieldChange,
   originalValue = "",
 }: OTPValidatorInputProps) => {
+  const router = useRouter();
   const [inputValue, setInputValue] = useState(initialValue);
   const [selectedCountry, setSelectedCountry] = useState<Country>({
     code: "IN",
@@ -232,7 +234,7 @@ const OTPValidatorInput = ({
 
     try {
       const valueToSend = getFullPhoneNumber();
-      const result = await sendOTPDemo(valueToSend, isPhoneOrEmail);
+      const result = await sendOTP(valueToSend, isPhoneOrEmail);
 
       if (result.success) {
         setOtpData((prev) => ({
@@ -259,17 +261,35 @@ const OTPValidatorInput = ({
 
   // Enhanced verify OTP with verification callback
   const handleVerifyOTP = async () => {
-    if (otpData.code.length !== 4) return;
+    if (otpData.code.length !== 6) return;
 
     setOtpData((prev) => ({ ...prev, state: "verifying", error: "" }));
 
     try {
-      const result = await verifyOTPDemo(otpData.code, isPhoneOrEmail);
+      const identifier = getFullPhoneNumber();
+      const result = await verifyOTP(identifier, otpData.code, isPhoneOrEmail);
 
       if (result.success) {
         setOtpData((prev) => ({ ...prev, state: "verified" }));
         onVerificationChange?.(true); // Notify parent of successful verification
       } else {
+        // Check if the error is about already registered email/phone
+        if (result.message?.toLowerCase().includes("already registered")) {
+          Alert.alert(
+            "Account Exists",
+            `This ${isPhoneOrEmail === "phone" ? "phone number" : "email"} is already registered. Would you like to login instead?`,
+            [
+              {
+                text: "Cancel",
+                style: "cancel",
+              },
+              {
+                text: "Go to Login",
+                onPress: () => router.replace("/(not-authenticated)/login"),
+              },
+            ]
+          );
+        }
         setOtpData((prev) => ({
           ...prev,
           state: "failed",
@@ -300,7 +320,7 @@ const OTPValidatorInput = ({
 
     try {
       const valueToSend = getFullPhoneNumber();
-      const result = await sendOTPDemo(valueToSend, isPhoneOrEmail);
+      const result = await sendOTP(valueToSend, isPhoneOrEmail);
 
       if (result.success) {
         setOtpData((prev) => ({
@@ -364,7 +384,7 @@ const OTPValidatorInput = ({
         return {
           text: "Verify",
           mode: "contained" as const,
-          disabled: otpData.code.length !== 4,
+          disabled: otpData.code.length !== 6,
           onPress: handleVerifyOTP,
         };
       case "verifying":
@@ -385,7 +405,7 @@ const OTPValidatorInput = ({
         return {
           text: "Verify",
           mode: "contained" as const,
-          disabled: otpData.code.length !== 4,
+          disabled: otpData.code.length !== 6,
           onPress: handleVerifyOTP,
         };
       case "resending":
@@ -530,19 +550,19 @@ const OTPValidatorInput = ({
         otpData.state === "failed" ||
         otpData.state === "resending") && (
         <View style={styles.otpSection}>
-          <Text style={styles.otpLabel}>Enter 4-digit OTP</Text>
+          <Text style={styles.otpLabel}>Enter 6-digit OTP</Text>
           <Text style={styles.otpSubtext}>
             We{`'`}ve sent a verification code to your{" "}
             {isPhoneOrEmail === "phone" ? "phone number" : "email address"}
           </Text>
 
           <OtpInput
-            numberOfDigits={4}
+            numberOfDigits={6}
             focusColor="#2F61D5"
             focusStickBlinkingDuration={500}
             onTextChange={(text) => {
               setOtpData((prev) => ({ ...prev, code: text, error: "" }));
-              if (text.length === 4) {
+              if (text.length === 6) {
                 setOtpData((prev) => ({ ...prev, state: "entering" }));
               }
             }}
@@ -679,8 +699,8 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: "#D1D5DB",
     borderRadius: moderateScale(8),
-    width: moderateScale(45),
-    height: moderateScale(50),
+    width: moderateScale(40),
+    height: moderateScale(48),
   },
   otpFocusedContainer: {
     borderColor: "#2F61D5",

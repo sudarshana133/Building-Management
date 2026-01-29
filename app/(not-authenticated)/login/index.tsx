@@ -1,4 +1,5 @@
 import { handleLoginWithEmail } from "@/api/auth/index";
+import { sendLoginOTP } from "@/api/auth/otp";
 import { LoginPayload } from "@/api/auth/types";
 import { User } from "@/schemas/validation";
 import { Role } from "@/types/shared/userInfo";
@@ -110,30 +111,38 @@ const Login = () => {
       return;
     }
     setErrors({});
+    setIsLoading(true);
 
     try {
       // Combine country code with phone number
       const fullPhoneNumber = selectedCountry.dialCode + phone;
 
-      // TODO: Call your API to send OTP
-      console.log("Sending OTP to:", fullPhoneNumber);
-      console.log("Selected country:", selectedCountry);
+      // Call real API to send OTP
+      const result = await sendLoginOTP(fullPhoneNumber, "phone", tenantOrManager);
 
-      // Navigate to OTP screen with phone number and user type
-      router.push({
-        pathname: "./otp",
-        params: {
-          phoneNumber: fullPhoneNumber,
-          userType: tenantOrManager,
-          countryCode: selectedCountry.dialCode,
-          phoneOnly: phone,
-        },
-      });
+      if (result.success) {
+        // Navigate to OTP screen with phone number and user type
+        router.push({
+          pathname: "/(not-authenticated)/login/otp",
+          params: {
+            phoneNumber: fullPhoneNumber,
+            userType: tenantOrManager,
+            countryCode: selectedCountry.dialCode,
+            phoneOnly: phone,
+          },
+        });
+      } else {
+        setErrors({
+          general: result.message || "Failed to send OTP. Please try again.",
+        });
+      }
     } catch (error) {
       console.error("Failed to send OTP:", error);
       setErrors({
         general: "Failed to send OTP. Please try again.",
       });
+    } finally {
+      setIsLoading(false);
     }
   };
 
@@ -356,7 +365,7 @@ const Login = () => {
                   {/* Forgot Password */}
                   <TouchableOpacity
                     style={styles.forgotPasswordContainer}
-                    onPress={() => {}}
+                    onPress={() => router.push("/(not-authenticated)/forgot-password")}
                   >
                     <Text style={styles.forgotPasswordText}>
                       Forgot Password?
@@ -451,8 +460,10 @@ const Login = () => {
                     labelStyle={styles.primaryButtonText}
                     buttonColor="#2F61D5"
                     onPress={handlePhoneLogin}
+                    loading={isLoading}
+                    disabled={isLoading}
                   >
-                    Get OTP
+                    {isLoading ? "Sending OTP..." : "Get OTP"}
                   </Button>
                 </>
               )}
@@ -657,19 +668,18 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: "#E0E0E0",
     borderRadius: scale(8),
-    paddingHorizontal: scale(12),
+    paddingHorizontal: scale(10),
     paddingVertical: scale(16),
-    gap: scale(8),
-    minWidth: scale(100),
+    gap: scale(6),
+    minWidth: scale(95),
   },
   flagIcon: {
-    fontSize: moderateScale(20),
+    fontSize: moderateScale(18),
   },
   countryCode: {
-    fontSize: scale(16),
+    fontSize: scale(14),
     fontWeight: "500",
     color: "#2C3E50",
-    flex: 1,
   },
   phoneInput: {
     flex: 1,
@@ -685,7 +695,7 @@ const styles = StyleSheet.create({
     backgroundColor: "#FFFFFF",
     borderTopLeftRadius: moderateScale(20),
     borderTopRightRadius: moderateScale(20),
-    maxHeight: "80%",
+    height: "60%",
     paddingBottom: verticalScale(20),
   },
   modalHeader: {
@@ -693,7 +703,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "space-between",
     paddingHorizontal: scale(20),
-    paddingVertical: verticalScale(20),
+    paddingVertical: verticalScale(16),
     borderBottomWidth: 1,
     borderBottomColor: "#E0E0E0",
   },
@@ -706,7 +716,7 @@ const styles = StyleSheet.create({
     padding: scale(4),
   },
   countriesList: {
-    flex: 1,
+    flexGrow: 1,
   },
   countryItem: {
     flexDirection: "row",
