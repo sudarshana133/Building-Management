@@ -1,5 +1,6 @@
 import Welcome from "@/components/authenticated/shared/Welcome";
 import LeaseSummary from "@/components/authenticated/tenant/LeaseSummary";
+import ManagerMessagesCarousel from "@/components/authenticated/tenant/ManagerMessagesCarousel";
 import PaymentSummaryCard from "@/components/authenticated/tenant/PaymentSummaryCard";
 import RentSummary from "@/components/authenticated/tenant/RentSummary";
 import { router } from "expo-router";
@@ -20,6 +21,7 @@ export default function Home() {
               pathname: "/(authenticated)/tenant/contactInfo"
             })
           }} />
+        <ManagerMessagesCarousel />
         <PaymentSummaryCard />
         <LeaseSummary />
         <RentSummary />
