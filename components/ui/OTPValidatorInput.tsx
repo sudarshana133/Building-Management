@@ -1,20 +1,22 @@
 import { sendOTP, verifyOTP } from "@/api/auth/otp";
+import { COUNTRIES, Country } from "@/constants/countries";
 import { OTPData } from "@/types/shared/otp";
 import { UserInfo } from "@/types/shared/userInfo";
+import { Ionicons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
 import parsePhoneNumberFromString, { AsYouType } from "libphonenumber-js";
 import React, { useEffect, useState } from "react";
-import { Alert, StyleSheet, View } from "react-native";
+import {
+  Alert,
+  FlatList,
+  Modal,
+  StyleSheet,
+  TouchableOpacity,
+  View,
+} from "react-native";
 import { OtpInput } from "react-native-otp-entry";
-import { Button, Menu, Text, TextInput } from "react-native-paper";
+import { Button, Text, TextInput } from "react-native-paper";
 import { moderateScale, scale, verticalScale } from "react-native-size-matters";
-
-interface Country {
-  code: string;
-  name: string;
-  callingCode: string;
-  flag: string;
-}
 
 interface OTPValidatorInputProps {
   setUserDetails: React.Dispatch<React.SetStateAction<UserInfo>>;
@@ -37,13 +39,10 @@ const OTPValidatorInput = ({
 }: OTPValidatorInputProps) => {
   const router = useRouter();
   const [inputValue, setInputValue] = useState(initialValue);
-  const [selectedCountry, setSelectedCountry] = useState<Country>({
-    code: "IN",
-    name: "India",
-    callingCode: "+91",
-    flag: "🇮🇳",
-  });
-  const [showCountryMenu, setShowCountryMenu] = useState(false);
+  const [selectedCountry, setSelectedCountry] = useState<Country>(
+    COUNTRIES.find((c) => c.code === "IN") || COUNTRIES[0],
+  ); // Default to India
+  const [isCountryModalVisible, setIsCountryModalVisible] = useState(false);
   const [otpData, setOtpData] = useState<OTPData>({
     code: "",
     state: "idle",
@@ -52,20 +51,6 @@ const OTPValidatorInput = ({
     attempts: 0,
   });
   const [validationError, setValidationError] = useState("");
-
-  // Popular countries list - you can expand this
-  const countries: Country[] = [
-    { code: "IN", name: "India", callingCode: "+91", flag: "🇮🇳" },
-    { code: "US", name: "United States", callingCode: "+1", flag: "🇺🇸" },
-    { code: "GB", name: "United Kingdom", callingCode: "+44", flag: "🇬🇧" },
-    { code: "CA", name: "Canada", callingCode: "+1", flag: "🇨🇦" },
-    { code: "AU", name: "Australia", callingCode: "+61", flag: "🇦🇺" },
-    { code: "DE", name: "Germany", callingCode: "+49", flag: "🇩🇪" },
-    { code: "FR", name: "France", callingCode: "+33", flag: "🇫🇷" },
-    { code: "JP", name: "Japan", callingCode: "+81", flag: "🇯🇵" },
-    { code: "SG", name: "Singapore", callingCode: "+65", flag: "🇸🇬" },
-    { code: "AE", name: "UAE", callingCode: "+971", flag: "🇦🇪" },
-  ];
 
   // Timer effect for resend countdown
   useEffect(() => {
@@ -149,7 +134,7 @@ const OTPValidatorInput = ({
   // Handle country selection
   const handleCountrySelect = (country: Country) => {
     setSelectedCountry(country);
-    setShowCountryMenu(false);
+    setIsCountryModalVisible(false);
 
     // Reformat existing input with new country
     if (inputValue) {
@@ -221,7 +206,7 @@ const OTPValidatorInput = ({
         defaultCountry: selectedCountry.code as any,
         extract: false,
       });
-      return phone?.number || `${selectedCountry.callingCode}${inputValue}`;
+      return phone?.number || `${selectedCountry.dialCode}${inputValue}`;
     }
     return inputValue;
   };
@@ -287,7 +272,7 @@ const OTPValidatorInput = ({
                 text: "Go to Login",
                 onPress: () => router.replace("/(not-authenticated)/login"),
               },
-            ]
+            ],
           );
         }
         setOtpData((prev) => ({
@@ -436,31 +421,17 @@ const OTPValidatorInput = ({
             <Text style={styles.label}>Contact Number</Text>
             <View style={styles.phoneInputContainer}>
               {/* Country Code Selector */}
-              <Menu
-                visible={showCountryMenu}
-                onDismiss={() => setShowCountryMenu(false)}
-                anchor={
-                  <Button
-                    mode="outlined"
-                    onPress={() => setShowCountryMenu(true)}
-                    style={styles.countryButton}
-                    contentStyle={styles.countryButtonContent}
-                    labelStyle={styles.countryButtonLabel}
-                    disabled={otpData.state === "verified"}
-                  >
-                    {selectedCountry.flag} {selectedCountry.callingCode}
-                  </Button>
-                }
+              <TouchableOpacity
+                style={styles.countryCodeContainer}
+                onPress={() => setIsCountryModalVisible(true)}
+                disabled={otpData.state === "verified"}
               >
-                {countries.map((country) => (
-                  <Menu.Item
-                    key={country.code}
-                    onPress={() => handleCountrySelect(country)}
-                    title={`${country.flag} ${country.name} ${country.callingCode}`}
-                    titleStyle={styles.menuItemTitle}
-                  />
-                ))}
-              </Menu>
+                <Text style={styles.flagIcon}>{selectedCountry.flag}</Text>
+                <Text style={styles.countryCode}>
+                  {selectedCountry.dialCode}
+                </Text>
+                <Ionicons name="chevron-down" size={16} color="#666" />
+              </TouchableOpacity>
 
               {/* Phone Number Input */}
               <TextInput
@@ -612,6 +583,48 @@ const OTPValidatorInput = ({
           )}
         </View>
       )}
+      {/* Country Selection Modal */}
+      <Modal
+        visible={isCountryModalVisible}
+        animationType="slide"
+        transparent={true}
+        onRequestClose={() => setIsCountryModalVisible(false)}
+      >
+        <View style={styles.modalOverlay}>
+          <View style={styles.modalContent}>
+            {/* Modal Header */}
+            <View style={styles.modalHeader}>
+              <Text style={styles.modalTitle}>Select Country</Text>
+              <TouchableOpacity
+                onPress={() => setIsCountryModalVisible(false)}
+                style={styles.closeButton}
+              >
+                <Ionicons name="close" size={24} color="#333" />
+              </TouchableOpacity>
+            </View>
+
+            {/* Countries List */}
+            <FlatList
+              data={COUNTRIES}
+              renderItem={({ item }) => (
+                <TouchableOpacity
+                  style={styles.countryItem}
+                  onPress={() => handleCountrySelect(item)}
+                >
+                  <Text style={styles.countryFlag}>{item.flag}</Text>
+                  <View style={styles.countryInfo}>
+                    <Text style={styles.countryName}>{item.name}</Text>
+                    <Text style={styles.countryDialCode}>{item.dialCode}</Text>
+                  </View>
+                </TouchableOpacity>
+              )}
+              keyExtractor={(item) => item.code}
+              showsVerticalScrollIndicator={false}
+              style={styles.countriesList}
+            />
+          </View>
+        </View>
+      </Modal>
     </View>
   );
 };
@@ -626,7 +639,7 @@ const styles = StyleSheet.create({
   label: {
     fontSize: moderateScale(16),
     fontWeight: "500",
-    color: "#374151",
+    color: "#344054",
     marginBottom: verticalScale(8),
   },
   phoneInputContainer: {
@@ -634,20 +647,26 @@ const styles = StyleSheet.create({
     gap: scale(8),
     alignItems: "flex-start",
   },
-  countryButton: {
-    minWidth: scale(100),
+  countryCodeContainer: {
+    flexDirection: "row",
+    alignItems: "center",
+    backgroundColor: "#FFFFFF",
+    borderWidth: 1,
+    borderColor: "#E0E0E0",
+    borderRadius: scale(8),
+    paddingHorizontal: scale(10),
+    paddingVertical: scale(16),
+    gap: scale(6),
+    minWidth: scale(95),
     height: moderateScale(56),
-    justifyContent: "center",
   },
-  countryButtonContent: {
-    height: moderateScale(56),
+  flagIcon: {
+    fontSize: moderateScale(18),
   },
-  countryButtonLabel: {
+  countryCode: {
     fontSize: moderateScale(14),
-    fontWeight: "600",
-  },
-  menuItemTitle: {
-    fontSize: moderateScale(14),
+    fontWeight: "500",
+    color: "#2C3E50",
   },
   textInput: {
     fontSize: moderateScale(16),
@@ -728,6 +747,64 @@ const styles = StyleSheet.create({
     fontSize: moderateScale(12),
     color: "#FF4444",
     marginTop: verticalScale(4),
+  },
+  // Modal styles
+  modalOverlay: {
+    flex: 1,
+    backgroundColor: "rgba(0, 0, 0, 0.5)",
+    justifyContent: "flex-end",
+  },
+  modalContent: {
+    backgroundColor: "#FFFFFF",
+    borderTopLeftRadius: moderateScale(20),
+    borderTopRightRadius: moderateScale(20),
+    height: "60%",
+    paddingBottom: verticalScale(10),
+  },
+  modalHeader: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    paddingHorizontal: scale(20),
+    paddingVertical: verticalScale(16),
+    borderBottomWidth: 1,
+    borderBottomColor: "#E0E0E0",
+  },
+  modalTitle: {
+    fontSize: moderateScale(18),
+    fontWeight: "600",
+    color: "#2C3E50",
+  },
+  closeButton: {
+    padding: scale(4),
+  },
+  countriesList: {
+    flexGrow: 1,
+  },
+  countryItem: {
+    flexDirection: "row",
+    alignItems: "center",
+    paddingHorizontal: scale(20),
+    paddingVertical: verticalScale(12),
+    borderBottomWidth: 1,
+    borderBottomColor: "#F0F0F0",
+  },
+  countryFlag: {
+    fontSize: moderateScale(24),
+    marginRight: scale(12),
+  },
+  countryInfo: {
+    flex: 1,
+  },
+  countryName: {
+    fontSize: moderateScale(16),
+    fontWeight: "500",
+    color: "#2C3E50",
+    marginBottom: verticalScale(2),
+  },
+  countryDialCode: {
+    fontSize: moderateScale(14),
+    color: "#666",
   },
 });
 
