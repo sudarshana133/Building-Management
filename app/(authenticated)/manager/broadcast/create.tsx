@@ -4,15 +4,15 @@ import {
   BroadcastTargetType,
   CreateBroadcastRequest,
 } from "@/api/broadcast/types";
-import { getTenants } from "@/api/manager/tenant";
 import { getProperties } from "@/api/manager/property";
+import { getTenants } from "@/api/manager/tenant";
+import ToastHelper from "@/components/ui/Toast";
 import { theme } from "@/styles/theme";
 import { Ionicons } from "@expo/vector-icons";
 import DateTimePicker from "@react-native-community/datetimepicker";
 import { router } from "expo-router";
 import React, { useEffect, useState } from "react";
 import {
-  Alert,
   KeyboardAvoidingView,
   Platform,
   ScrollView,
@@ -22,7 +22,7 @@ import {
 } from "react-native";
 import { ActivityIndicator, Text, TextInput } from "react-native-paper";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { moderateScale, scale, verticalScale } from "react-native-size-matters";
+import { scale, verticalScale } from "react-native-size-matters";
 
 interface TenantOption {
   id: string;
@@ -37,25 +37,53 @@ interface PropertyOption {
 
 const PRIORITY_OPTIONS = [
   { value: BroadcastPriority.INFO, label: "Info", color: theme.colors.info },
-  { value: BroadcastPriority.WARNING, label: "Warning", color: theme.colors.warning },
-  { value: BroadcastPriority.URGENT, label: "Urgent", color: theme.colors.error },
+  {
+    value: BroadcastPriority.WARNING,
+    label: "Warning",
+    color: theme.colors.warning,
+  },
+  {
+    value: BroadcastPriority.URGENT,
+    label: "Urgent",
+    color: theme.colors.error,
+  },
 ];
 
 const TARGET_OPTIONS = [
-  { value: BroadcastTargetType.ALL_TENANTS, label: "All Tenants", icon: "people" },
-  { value: BroadcastTargetType.SPECIFIC_PROPERTY, label: "Specific Property", icon: "business" },
-  { value: BroadcastTargetType.MULTIPLE_TENANTS, label: "Select Tenants", icon: "person-add" },
+  {
+    value: BroadcastTargetType.ALL_TENANTS,
+    label: "All Tenants",
+    icon: "people",
+  },
+  {
+    value: BroadcastTargetType.SPECIFIC_PROPERTY,
+    label: "Specific Property",
+    icon: "business",
+  },
+  {
+    value: BroadcastTargetType.MULTIPLE_TENANTS,
+    label: "Select Tenants",
+    icon: "person-add",
+  },
 ];
 
 export default function CreateBroadcast() {
   const [title, setTitle] = useState("");
   const [content, setContent] = useState("");
-  const [priority, setPriority] = useState<BroadcastPriority>(BroadcastPriority.INFO);
-  const [targetType, setTargetType] = useState<BroadcastTargetType>(BroadcastTargetType.ALL_TENANTS);
-  const [selectedPropertyId, setSelectedPropertyId] = useState<string | null>(null);
+  const [priority, setPriority] = useState<BroadcastPriority>(
+    BroadcastPriority.INFO,
+  );
+  const [targetType, setTargetType] = useState<BroadcastTargetType>(
+    BroadcastTargetType.ALL_TENANTS,
+  );
+  const [selectedPropertyId, setSelectedPropertyId] = useState<string | null>(
+    null,
+  );
   const [selectedTenantIds, setSelectedTenantIds] = useState<string[]>([]);
   const [actionUrl, setActionUrl] = useState("");
-  const [expiresAt, setExpiresAt] = useState(new Date(Date.now() + 7 * 24 * 60 * 60 * 1000)); // Default 7 days
+  const [expiresAt, setExpiresAt] = useState(
+    new Date(Date.now() + 7 * 24 * 60 * 60 * 1000),
+  ); // Default 7 days
   const [showDatePicker, setShowDatePicker] = useState(false);
 
   const [tenants, setTenants] = useState<TenantOption[]>([]);
@@ -80,7 +108,7 @@ export default function CreateBroadcast() {
             id: t.tenantId,
             name: t.tenantName,
             email: t.tenantEmail,
-          }))
+          })),
         );
       }
 
@@ -89,7 +117,7 @@ export default function CreateBroadcast() {
           propertiesRes.data.map((p: any) => ({
             id: p.id,
             name: p.name,
-          }))
+          })),
         );
       }
     } catch (error) {
@@ -103,7 +131,7 @@ export default function CreateBroadcast() {
     setSelectedTenantIds((prev) =>
       prev.includes(tenantId)
         ? prev.filter((id) => id !== tenantId)
-        : [...prev, tenantId]
+        : [...prev, tenantId],
     );
   };
 
@@ -116,23 +144,41 @@ export default function CreateBroadcast() {
 
   const validateForm = (): boolean => {
     if (!title.trim()) {
-      Alert.alert("Validation Error", "Please enter a title");
+      ToastHelper.warning({
+        title: "Validation error",
+        message: "Please enter a title",
+      });
       return false;
     }
     if (!content.trim()) {
-      Alert.alert("Validation Error", "Please enter message content");
+      ToastHelper.warning({
+        title: "Validation error",
+        message: "Please enter message content",
+      });
       return false;
     }
     if (content.length > 2000) {
-      Alert.alert("Validation Error", "Content cannot exceed 2000 characters");
+      ToastHelper.warning({
+        title: "Validation error",
+        message: "Content cannot exceed 2000 characters",
+      });
       return false;
     }
     if (expiresAt <= new Date()) {
-      Alert.alert("Validation Error", "Expiration date must be in the future");
+      ToastHelper.warning({
+        title: "Validation error",
+        message: "Expiration date must be in the future",
+      });
       return false;
     }
-    if (targetType === BroadcastTargetType.SPECIFIC_PROPERTY && !selectedPropertyId) {
-      Alert.alert("Validation Error", "Please select a property");
+    if (
+      targetType === BroadcastTargetType.SPECIFIC_PROPERTY &&
+      !selectedPropertyId
+    ) {
+      ToastHelper.warning({
+        title: "Validation error",
+        message: "Please select a property",
+      });
       return false;
     }
     if (
@@ -140,7 +186,10 @@ export default function CreateBroadcast() {
         targetType === BroadcastTargetType.MULTIPLE_TENANTS) &&
       selectedTenantIds.length === 0
     ) {
-      Alert.alert("Validation Error", "Please select at least one tenant");
+      ToastHelper.warning({
+        title: "Validation error",
+        message: "Please select at least one tenant",
+      });
       return false;
     }
     return true;
@@ -175,11 +224,16 @@ export default function CreateBroadcast() {
       }
 
       await createBroadcast(request);
-      Alert.alert("Success", "Broadcast message created successfully", [
-        { text: "OK", onPress: () => router.back() },
-      ]);
+      ToastHelper.success({
+        title: "Success",
+        message: "Broadcast message created successfully",
+      });
+      router.back();
     } catch (error: any) {
-      Alert.alert("Error", error.message || "Failed to create broadcast");
+      ToastHelper.error({
+        title: "Error",
+        message: error.message || "Failed to create broadcast",
+      });
     } finally {
       setSubmitting(false);
     }
@@ -256,17 +310,26 @@ export default function CreateBroadcast() {
                   key={option.value}
                   style={[
                     styles.priorityOption,
-                    priority === option.value && { borderColor: option.color, borderWidth: 2 },
+                    priority === option.value && {
+                      borderColor: option.color,
+                      borderWidth: 2,
+                    },
                   ]}
                   onPress={() => setPriority(option.value)}
                 >
                   <View
-                    style={[styles.priorityDot, { backgroundColor: option.color }]}
+                    style={[
+                      styles.priorityDot,
+                      { backgroundColor: option.color },
+                    ]}
                   />
                   <Text
                     style={[
                       styles.priorityLabel,
-                      priority === option.value && { color: option.color, fontWeight: "600" },
+                      priority === option.value && {
+                        color: option.color,
+                        fontWeight: "600",
+                      },
                     ]}
                   >
                     {option.label}
@@ -333,14 +396,16 @@ export default function CreateBroadcast() {
                     key={property.id}
                     style={[
                       styles.selectionItem,
-                      selectedPropertyId === property.id && styles.selectionItemSelected,
+                      selectedPropertyId === property.id &&
+                        styles.selectionItemSelected,
                     ]}
                     onPress={() => setSelectedPropertyId(property.id)}
                   >
                     <Text
                       style={[
                         styles.selectionText,
-                        selectedPropertyId === property.id && styles.selectionTextSelected,
+                        selectedPropertyId === property.id &&
+                          styles.selectionTextSelected,
                       ]}
                     >
                       {property.name}
@@ -363,7 +428,11 @@ export default function CreateBroadcast() {
             targetType === BroadcastTargetType.MULTIPLE_TENANTS) && (
             <View style={styles.section}>
               <Text style={styles.label}>
-                Select Tenant{targetType === BroadcastTargetType.MULTIPLE_TENANTS ? "s" : ""} *
+                Select Tenant
+                {targetType === BroadcastTargetType.MULTIPLE_TENANTS
+                  ? "s"
+                  : ""}{" "}
+                *
               </Text>
               {tenants.length === 0 ? (
                 <Text style={styles.emptyText}>No tenants available</Text>
@@ -394,7 +463,9 @@ export default function CreateBroadcast() {
                         >
                           {tenant.name}
                         </Text>
-                        <Text style={styles.selectionSubtext}>{tenant.email}</Text>
+                        <Text style={styles.selectionSubtext}>
+                          {tenant.email}
+                        </Text>
                       </View>
                       {isSelected && (
                         <Ionicons
@@ -435,27 +506,12 @@ export default function CreateBroadcast() {
             )}
           </View>
 
-          {/* Action URL (Optional) */}
-          <View style={styles.section}>
-            <Text style={styles.label}>Action URL (Optional)</Text>
-            <TextInput
-              mode="outlined"
-              value={actionUrl}
-              onChangeText={setActionUrl}
-              placeholder="e.g., /(authenticated)/tenant/payments"
-              maxLength={500}
-              style={styles.input}
-              outlineColor={theme.colors.backgroundColor}
-              activeOutlineColor={theme.colors.primary}
-            />
-            <Text style={styles.helpText}>
-              Deep link that opens when tenant taps the message
-            </Text>
-          </View>
-
           {/* Submit Button */}
           <TouchableOpacity
-            style={[styles.submitButton, submitting && styles.submitButtonDisabled]}
+            style={[
+              styles.submitButton,
+              submitting && styles.submitButtonDisabled,
+            ]}
             onPress={handleSubmit}
             disabled={submitting}
           >
@@ -504,6 +560,7 @@ const styles = StyleSheet.create({
   textArea: {
     minHeight: scale(120),
     textAlignVertical: "top",
+    paddingVertical: scale(12),
   },
   charCount: {
     fontSize: scale(11),
