@@ -92,6 +92,20 @@ const ManagerLayout = () => {
           headerTitleStyle: { color: theme.colors.primary },
         }}
       />
+      <Stack.Screen
+        name="broadcast/index"
+        options={{
+          headerTitle: "Broadcasts",
+          headerTitleStyle: { color: theme.colors.primary },
+        }}
+      />
+      <Stack.Screen
+        name="broadcast/create"
+        options={{
+          headerTitle: "Create Broadcast",
+          headerTitleStyle: { color: theme.colors.primary },
+        }}
+      />
     </Stack>
   );
 };

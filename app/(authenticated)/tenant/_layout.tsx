@@ -63,6 +63,13 @@ const TenantLayout = () => {
         options={{ headerTitle: "Change Password" }}
       />
       <Stack.Screen name="pay" options={{ headerTitle: "Payment" }} />
+      <Stack.Screen
+        name="broadcast/index"
+        options={{
+          headerTitle: "Manager Messages",
+          headerTitleStyle: { color: theme.colors.primary },
+        }}
+      />
     </Stack>
   );
 };
