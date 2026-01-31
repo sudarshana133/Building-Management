@@ -70,7 +70,7 @@ const Tenant = () => {
       return () => {
         isCancelled = true;
       };
-    }, [])
+    }, []),
   );
 
   // Handle pull-to-refresh
@@ -88,7 +88,6 @@ const Tenant = () => {
   };
 
   const handlePopup = (tenantId: string) => {
-    console.log("Delete tenant:", tenantId);
     setIsModalOpen(true);
     setSelectedTenantId(tenantId);
   };
@@ -96,7 +95,7 @@ const Tenant = () => {
     if (selectedTenantId) {
       // TODO: Show confirmation modal before deleting
       setTenants((prev) =>
-        prev.filter((tenant) => tenant.tenantId !== selectedTenantId)
+        prev.filter((tenant) => tenant.tenantId !== selectedTenantId),
       );
       setIsModalOpen(false);
       setSelectedTenantId(null);
@@ -182,6 +181,6 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: "center",
     alignItems: "center",
-    minHeight: "100%"
+    minHeight: "100%",
   },
 });

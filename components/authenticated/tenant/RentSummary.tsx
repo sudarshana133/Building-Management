@@ -30,7 +30,7 @@ interface PaymentRentSummaryData {
 export default function RentSummary() {
   const [isRemindDialogVisible, setIsRemindDialogVisible] = useState(false);
   const [summaryData, setSummaryData] = useState<PaymentRentSummaryData | null>(
-    null
+    null,
   );
   const [loading, setLoading] = useState(true);
 
@@ -61,17 +61,13 @@ export default function RentSummary() {
       return () => {
         isCancelled = true;
       };
-    }, [])
+    }, []),
   );
 
   const showDialog = () => setIsRemindDialogVisible(true);
   const hideDialog = () => setIsRemindDialogVisible(false);
 
   const saveRemindOptions = (selectedDate: Date, selectedTime: Date) => {
-    console.log("Selected Date:", selectedDate);
-    console.log("Selected Time:", selectedTime);
-    console.log("Combined DateTime:", selectedTime);
-    console.log("Formatted DateTime:", selectedTime.toLocaleString());
     hideDialog();
   };
 
@@ -213,7 +209,7 @@ export default function RentSummary() {
                   styles.statusPill,
                   {
                     backgroundColor: getStatusBackgroundColor(
-                      mapApiStatusToPayStatus(summaryData.status)
+                      mapApiStatusToPayStatus(summaryData.status),
                     ),
                   },
                 ]}
@@ -224,7 +220,7 @@ export default function RentSummary() {
                     styles.statusText,
                     {
                       color: getStatusColor(
-                        mapApiStatusToPayStatus(summaryData.status)
+                        mapApiStatusToPayStatus(summaryData.status),
                       ),
                     },
                   ]}

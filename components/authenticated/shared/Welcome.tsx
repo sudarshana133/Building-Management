@@ -2,6 +2,7 @@ import { getProfile } from "@/api/auth";
 import { ProfileData } from "@/api/auth/types";
 import AsyncImage from "@/components/ui/AsyncImage";
 import Skeleton from "@/components/ui/Skeleton";
+import { theme } from "@/styles/theme";
 import { router, useFocusEffect } from "expo-router";
 import React, { useState } from "react";
 import { Pressable, StyleSheet, View } from "react-native";
@@ -90,7 +91,7 @@ export default function Welcome({
       return () => {
         isCancelled = true;
       };
-    }, [])
+    }, []),
   );
 
   // Error state UI - only for non-auth errors since 401s are handled by handleAuthenticationFailure
@@ -127,8 +128,8 @@ export default function Welcome({
             <IconButton
               icon="bell"
               size={scale(24)}
-              iconColor="#2F61D5"
-              containerColor="#E0E6F8"
+              iconColor={theme.colors.primary}
+              containerColor={theme.colors.infoBackground}
               style={styles.bell}
             />
             {notifications > 0 && (
@@ -221,8 +222,8 @@ export default function Welcome({
           <IconButton
             icon="bell"
             size={scale(24)}
-            iconColor="#2F61D5"
-            containerColor="#E0E6F8"
+            iconColor={theme.colors.primary}
+            containerColor={theme.colors.infoBackground}
             style={styles.bell}
           />
           {notifications > 0 && (
@@ -269,7 +270,7 @@ const styles = StyleSheet.create({
   },
   retryButtonText: {
     fontSize: moderateScale(12),
-    color: "#2F61D5",
+    color: theme.colors.primary,
   },
   notificationContainer: {
     position: "relative",

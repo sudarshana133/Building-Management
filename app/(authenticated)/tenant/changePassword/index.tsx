@@ -6,7 +6,7 @@ import {
   StatusBar,
   StyleSheet,
   Text,
-  View
+  View,
 } from "react-native";
 import { scale, verticalScale } from "react-native-size-matters";
 
@@ -63,23 +63,22 @@ const styles = StyleSheet.create({
     paddingTop: verticalScale(50),
   },
   logo: {
-    width: scale(80),
+    width: scale(280),
     height: scale(80),
   },
   formContainer: {
     flex: 1,
     backgroundColor: "white",
-    borderTopLeftRadius: scale(25),
-    borderTopRightRadius: scale(25),
+    borderTopLeftRadius: scale(30),
+    borderTopRightRadius: scale(30),
     paddingHorizontal: scale(24),
     paddingTop: verticalScale(40),
-    paddingBottom: verticalScale(30),
   },
   title: {
     fontSize: scale(24),
     fontWeight: "600",
     color: "#333",
     textAlign: "center",
-    marginBottom: verticalScale(40),
+    marginBottom: verticalScale(20),
   },
 });

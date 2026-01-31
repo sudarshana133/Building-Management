@@ -99,7 +99,6 @@ const ACHBankTransfer = ({
       });
       if (!error) setIsReady(true);
       else {
-        console.log(error.message);
         ToastHelper.error({
           title: "Stripe Error",
           message: error.message,

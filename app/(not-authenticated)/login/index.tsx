@@ -70,7 +70,6 @@ const Login = () => {
         router.replace("/(authenticated)/tenant/");
       }
     } catch (error) {
-      console.log(JSON.stringify(error));
       if (error instanceof z.ZodError) {
         const formatted = error.format();
         setErrors({
@@ -354,7 +353,7 @@ const Login = () => {
                   <TouchableOpacity
                     style={[
                       styles.countryCodeContainer,
-                      !!errors.phone && styles.errorInput,
+                      errors.phone && styles.errorInput,
                     ]}
                     onPress={() => setIsCountryModalVisible(true)}
                   >
@@ -521,14 +520,14 @@ export default Login;
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: "#FFFFFF",
+    backgroundColor: "#F0F0F0",
   },
   scrollView: {
     flex: 1,
     marginTop: scale(20),
   },
   scrollContent: {
-    paddingBottom: scale(20),
+    flexGrow: 1,
   },
   headerSection: {
     paddingHorizontal: 20,
@@ -548,15 +547,17 @@ const styles = StyleSheet.create({
     paddingTop: scale(40),
   },
   logo: {
-    width: scale(80),
+    width: scale(180),
     height: scale(80),
   },
   contentContainer: {
     flex: 1,
     backgroundColor: "#ffffff",
     paddingHorizontal: scale(24),
-    paddingTop: scale(10),
-    paddingBottom: scale(20),
+    paddingTop: scale(30),
+    paddingBottom: scale(10),
+    borderTopLeftRadius: scale(30),
+    borderTopRightRadius: scale(30),
   },
   titleSection: {
     alignItems: "center",

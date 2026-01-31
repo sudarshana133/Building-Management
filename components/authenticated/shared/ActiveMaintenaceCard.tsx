@@ -85,7 +85,7 @@ const ActiveMaintenaceCard = ({
       return () => {
         isActive = false;
       };
-    }, [fetchData])
+    }, [fetchData]),
   );
 
   if (openRequestsCount === 0) {
@@ -214,7 +214,7 @@ const styles = StyleSheet.create({
     color: "#1A1A3C",
   },
   addBtn: {
-    backgroundColor: "#2F61D5",
+    backgroundColor: theme.colors.primary,
     paddingVertical: scale(10),
     borderRadius: scale(8),
     alignItems: "center",

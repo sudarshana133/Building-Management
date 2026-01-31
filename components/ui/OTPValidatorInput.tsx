@@ -1,5 +1,6 @@
 import { sendOTP, verifyOTP } from "@/api/auth/otp";
 import { COUNTRIES, Country } from "@/constants/countries";
+import { theme } from "@/styles/theme";
 import { OTPData } from "@/types/shared/otp";
 import { UserInfo } from "@/types/shared/userInfo";
 import { Ionicons } from "@expo/vector-icons";
@@ -475,7 +476,10 @@ const OTPValidatorInput = ({
             contentStyle={styles.textInputContent}
             theme={{
               colors: {
-                primary: otpData.state === "verified" ? "#22C55E" : "#2F61D5",
+                primary:
+                  otpData.state === "verified"
+                    ? "#22C55E"
+                    : theme.colors.primary,
                 onSurfaceVariant: "#6B7280",
                 error: "#FF4444",
               },

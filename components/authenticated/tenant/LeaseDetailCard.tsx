@@ -1,21 +1,16 @@
 import { ApartmentData } from "@/app/(authenticated)/tenant/[leaseId]";
+import { theme } from "@/styles/theme";
 import { MaterialCommunityIcons } from "@expo/vector-icons";
 import React from "react";
 import { StyleSheet, View } from "react-native";
-import {
-  Avatar,
-  Card,
-  Divider,
-  Surface,
-  Text
-} from "react-native-paper";
+import { Avatar, Card, Divider, Surface, Text } from "react-native-paper";
 import { moderateScale, scale, verticalScale } from "react-native-size-matters";
 
 const LeaseDetailCard = ({ data }: { data: ApartmentData }) => {
   const renderFeatureItem = (
     icon: keyof typeof MaterialCommunityIcons.glyphMap,
     value: number,
-    label: string
+    label: string,
   ) => (
     <View style={styles.featureItem}>
       <MaterialCommunityIcons
@@ -105,18 +100,18 @@ const LeaseDetailCard = ({ data }: { data: ApartmentData }) => {
         <Text style={styles.sectionTitle}>Deposit & Charges</Text>
         {renderDetailRow(
           "Security Deposit :",
-          `$${data.charges.securityDeposit}`
+          `$${data.charges.securityDeposit}`,
         )}
         <Divider />
         {renderDetailRow(
           "Maintenance Charges :",
-          `$${data.charges.maintenanceCharges}`
+          `$${data.charges.maintenanceCharges}`,
         )}
         <Divider />
         {renderDetailRow(
           "Utility Meter Number :",
           data.charges.utilityMeterNumber,
-          true
+          true,
         )}
       </Card.Content>
 
@@ -131,7 +126,7 @@ const LeaseDetailCard = ({ data }: { data: ApartmentData }) => {
         <Divider />
         {renderDetailRow(
           "Status :",
-          `${data.unit.status[0]}${data.unit.status.slice(1).toLowerCase()}`
+          `${data.unit.status[0]}${data.unit.status.slice(1).toLowerCase()}`,
         )}
         <Divider />
         {renderDetailRow(
@@ -139,7 +134,7 @@ const LeaseDetailCard = ({ data }: { data: ApartmentData }) => {
           `${data.unit.furnished[0]}${data.unit.furnished
             .slice(1)
             .toLowerCase()}`,
-          true
+          true,
         )}
       </Card.Content>
     </Card>
@@ -247,7 +242,7 @@ const styles = StyleSheet.create({
   sectionTitle: {
     fontSize: moderateScale(18),
     fontWeight: "600",
-    color: "#2F61D5",
+    color: theme.colors.primary,
     marginBottom: verticalScale(12),
   },
   detailRow: {

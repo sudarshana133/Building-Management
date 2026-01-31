@@ -1,3 +1,4 @@
+import { theme } from "@/styles/theme";
 import React from "react";
 import { StyleSheet, View } from "react-native";
 import { Avatar, Card, Surface, Text } from "react-native-paper";
@@ -46,7 +47,7 @@ const styles = StyleSheet.create({
   cardTitle: {
     fontSize: moderateScale(18),
     fontWeight: "600",
-    color: "#2F61D5",
+    color: theme.colors.primary,
     marginTop: scale(8),
   },
   featuresContainer: {

@@ -7,6 +7,7 @@ import ToastHelper from "@/components/ui/Toast";
 import { fields } from "@/constants/tenant/TenantFields";
 import { UserContactInfo, UserSignupInfo } from "@/schemas/validation";
 import { useUserFormStore } from "@/store/userProfileForm";
+import { theme } from "@/styles/theme";
 import { FieldType, Gender, Role, UserInfo } from "@/types/shared/userInfo";
 import { mapGenderEnumtoString } from "@/utils/gender";
 import { getFormData } from "@/utils/image";
@@ -56,7 +57,7 @@ const TenantPersonalInfo = ({
     useState(false);
   const [selectedImage, setSelectedImage] = useState<string | null>(null);
   const [profileImageUrl, setProfileImageUrl] = useState<string | null>(
-    tenantUserDetails?.profileImageUrl || null
+    tenantUserDetails?.profileImageUrl || null,
   );
   const [imageUploadLoading, setImageUploadLoading] = useState(false);
 
@@ -89,10 +90,10 @@ const TenantPersonalInfo = ({
 
   // ✅ ADD THESE MISSING VERIFICATION STATES
   const [phoneVerified, setPhoneVerified] = useState(
-    isPasswordFieldToBeShown ? false : true
+    isPasswordFieldToBeShown ? false : true,
   );
   const [emailVerified, setEmailVerified] = useState(
-    isPasswordFieldToBeShown ? false : true
+    isPasswordFieldToBeShown ? false : true,
   );
   const [fieldsChanged, setFieldsChanged] = useState<Set<string>>(new Set());
 
@@ -164,7 +165,7 @@ const TenantPersonalInfo = ({
       if (!phoneVerified || !emailVerified) return true;
 
       const hasErrors = Object.keys(realTimeErrors).some(
-        (key) => realTimeErrors[key as keyof typeof realTimeErrors]
+        (key) => realTimeErrors[key as keyof typeof realTimeErrors],
       );
 
       const hasEmptyRequiredFields =
@@ -234,13 +235,14 @@ const TenantPersonalInfo = ({
         const { confirmPassword, ...data } = userDetails;
         const phoneNumber = parsePhoneNumberFromString(userDetails.contactNum);
         // Use full international number (e.g., +916901745029) to match OTP verification
-        const internationalPhoneNumber = phoneNumber?.number || userDetails.contactNum;
+        const internationalPhoneNumber =
+          phoneNumber?.number || userDetails.contactNum;
         const signupRes: SignUpPayload = await handleSignup(
           {
             ...data,
             contactNum: internationalPhoneNumber,
           },
-          Role.Tenant
+          Role.Tenant,
         );
         const { accessToken, refreshToken } = signupRes.data;
 
@@ -252,7 +254,7 @@ const TenantPersonalInfo = ({
         router.push("/(authenticated)/tenant/(tabs)");
       } else {
         const phoneNumber = parsePhoneNumberFromString(
-          validatedData.contactNum
+          validatedData.contactNum,
         );
         const nationalPhoneNumber = phoneNumber?.nationalNumber;
         await updateProfile({
@@ -269,7 +271,6 @@ const TenantPersonalInfo = ({
         });
       }
     } catch (error) {
-      console.log(JSON.stringify(error));
       if (error instanceof z.ZodError) {
         const formatted = error.format();
         setErrors({
@@ -421,7 +422,7 @@ const TenantPersonalInfo = ({
                 <TextInput
                   label={tenantField.label}
                   value={String(
-                    userDetails[tenantField.name as keyof UserInfo] || ""
+                    userDetails[tenantField.name as keyof UserInfo] || "",
                   )}
                   onChangeText={(text) => {
                     setUserDetails((prev) => ({
@@ -434,7 +435,7 @@ const TenantPersonalInfo = ({
                       tenantUserDetails?.[tenantField.name as keyof UserInfo];
                     if (text !== originalValue) {
                       setFieldsChanged(
-                        (prev) => new Set([...prev, tenantField.name])
+                        (prev) => new Set([...prev, tenantField.name]),
                       );
                     } else {
                       setFieldsChanged((prev) => {
@@ -460,7 +461,7 @@ const TenantPersonalInfo = ({
                   contentStyle={styles.textInputContent}
                   theme={{
                     colors: {
-                      primary: "#2F61D5",
+                      primary: theme.colors.primary,
                       onSurfaceVariant: "#6B7280",
                       error: "#FF4444",
                     },
@@ -471,7 +472,7 @@ const TenantPersonalInfo = ({
                         icon={currentPasswordVisible ? "eye-off" : "eye"}
                         onPress={() =>
                           togglePasswordVisibility(
-                            isConfirmPassword ? "confirmPassword" : "password"
+                            isConfirmPassword ? "confirmPassword" : "password",
                           )
                         }
                       />
@@ -502,7 +503,7 @@ const TenantPersonalInfo = ({
                     error={!!fieldError}
                     theme={{
                       colors: {
-                        primary: "#2F61D5",
+                        primary: theme.colors.primary,
                         onSurfaceVariant: "#6B7280",
                         error: "#FF4444",
                       },
@@ -526,7 +527,9 @@ const TenantPersonalInfo = ({
                     <View style={styles.datePickerModalOverlay}>
                       <View style={styles.datePickerModalContent}>
                         <View style={styles.datePickerHeader}>
-                          <TouchableOpacity onPress={() => setShowDatePicker(false)}>
+                          <TouchableOpacity
+                            onPress={() => setShowDatePicker(false)}
+                          >
                             <Text style={styles.datePickerDone}>Done</Text>
                           </TouchableOpacity>
                         </View>
@@ -622,30 +625,30 @@ const TenantPersonalInfo = ({
         {(isPasswordFieldToBeShown ||
           fieldsChanged.has("contactNum") ||
           fieldsChanged.has("email")) && (
-            <View style={styles.verificationStatus}>
-              <View style={styles.statusRow}>
-                {(isPasswordFieldToBeShown ||
-                  fieldsChanged.has("contactNum")) && (
-                    <Text
-                      style={
-                        phoneVerified ? styles.verifiedText : styles.pendingText
-                      }
-                    >
-                      {phoneVerified ? "✓" : "○"} Phone Verified
-                    </Text>
-                  )}
-                {(isPasswordFieldToBeShown || fieldsChanged.has("email")) && (
-                  <Text
-                    style={
-                      emailVerified ? styles.verifiedText : styles.pendingText
-                    }
-                  >
-                    {emailVerified ? "✓" : "○"} Email Verified
-                  </Text>
-                )}
-              </View>
+          <View style={styles.verificationStatus}>
+            <View style={styles.statusRow}>
+              {(isPasswordFieldToBeShown ||
+                fieldsChanged.has("contactNum")) && (
+                <Text
+                  style={
+                    phoneVerified ? styles.verifiedText : styles.pendingText
+                  }
+                >
+                  {phoneVerified ? "✓" : "○"} Phone Verified
+                </Text>
+              )}
+              {(isPasswordFieldToBeShown || fieldsChanged.has("email")) && (
+                <Text
+                  style={
+                    emailVerified ? styles.verifiedText : styles.pendingText
+                  }
+                >
+                  {emailVerified ? "✓" : "○"} Email Verified
+                </Text>
+              )}
             </View>
-          )}
+          </View>
+        )}
 
         <Button
           mode="contained"
@@ -833,7 +836,7 @@ const styles = StyleSheet.create({
     fontSize: moderateScale(14),
   },
   button: {
-    backgroundColor: "#2F61D5",
+    backgroundColor: theme.colors.primary,
     borderRadius: moderateScale(12),
   },
   disabledButton: {
@@ -890,7 +893,7 @@ const styles = StyleSheet.create({
   datePickerDone: {
     fontSize: moderateScale(16),
     fontWeight: "600",
-    color: "#2F61D5",
+    color: theme.colors.primary,
   },
 });
 

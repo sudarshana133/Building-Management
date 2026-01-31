@@ -1,4 +1,5 @@
 import AsyncImage from "@/components/ui/AsyncImage";
+import { theme } from "@/styles/theme";
 import React, { useRef, useState } from "react";
 import {
   Dimensions,
@@ -204,7 +205,7 @@ const styles = StyleSheet.create({
     marginHorizontal: scale(4),
   },
   activePaginationDot: {
-    backgroundColor: "#2F61D5",
+    backgroundColor: theme.colors.primary,
     width: moderateScale(12),
     height: moderateScale(12),
     borderRadius: moderateScale(6),
