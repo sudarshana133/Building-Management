@@ -1,7 +1,9 @@
 import { handleLoginWithEmail } from "@/api/auth/index";
 import { sendLoginOTP } from "@/api/auth/otp";
 import { LoginPayload } from "@/api/auth/types";
+import { COUNTRIES, Country } from "@/constants/countries";
 import { User } from "@/schemas/validation";
+import { theme } from "@/styles/theme";
 import { Role } from "@/types/shared/userInfo";
 import { Ionicons, SimpleLineIcons } from "@expo/vector-icons";
 import { Link, useRouter } from "expo-router";
@@ -10,7 +12,6 @@ import { useState } from "react";
 import {
   FlatList,
   Image,
-  Keyboard,
   KeyboardAvoidingView,
   Modal,
   Platform,
@@ -18,41 +19,23 @@ import {
   StyleSheet,
   Text,
   TouchableOpacity,
-  TouchableWithoutFeedback,
   View,
 } from "react-native";
 import { Button, TextInput } from "react-native-paper";
 import { moderateScale, scale, verticalScale } from "react-native-size-matters";
 import { z } from "zod";
 
-// Country data for phone input
-const COUNTRIES = [
-  { name: "United States", code: "US", dialCode: "+1", flag: "🇺🇸" },
-  { name: "United Kingdom", code: "GB", dialCode: "+44", flag: "🇬🇧" },
-  { name: "Canada", code: "CA", dialCode: "+1", flag: "🇨🇦" },
-  { name: "India", code: "IN", dialCode: "+91", flag: "🇮🇳" },
-  { name: "Australia", code: "AU", dialCode: "+61", flag: "🇦🇺" },
-  { name: "Germany", code: "DE", dialCode: "+49", flag: "🇩🇪" },
-  { name: "France", code: "FR", dialCode: "+33", flag: "🇫🇷" },
-  { name: "Japan", code: "JP", dialCode: "+81", flag: "🇯🇵" },
-  { name: "China", code: "CN", dialCode: "+86", flag: "🇨🇳" },
-  { name: "Brazil", code: "BR", dialCode: "+55", flag: "🇧🇷" },
-  { name: "Mexico", code: "MX", dialCode: "+52", flag: "🇲🇽" },
-  { name: "Russia", code: "RU", dialCode: "+7", flag: "🇷🇺" },
-  { name: "South Korea", code: "KR", dialCode: "+82", flag: "🇰🇷" },
-  { name: "Italy", code: "IT", dialCode: "+39", flag: "🇮🇹" },
-  { name: "Spain", code: "ES", dialCode: "+34", flag: "🇪🇸" },
-].sort((a, b) => a.name.localeCompare(b.name));
-
 const Login = () => {
   const [tenantOrManager, setTenantOrManager] = useState<Role>(Role.Tenant);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [phone, setPhone] = useState("");
-  const [selectedCountry, setSelectedCountry] = useState(COUNTRIES[0]); // Default to first country
+  const [selectedCountry, setSelectedCountry] = useState<Country>(
+    COUNTRIES.find((c) => c.code === "IN") || COUNTRIES[0],
+  ); // Default to India
   const [isCountryModalVisible, setIsCountryModalVisible] = useState(false);
   const [isEmailOrPhone, setIsEmailOrPhone] = useState<"email" | "phone">(
-    "email"
+    "email",
   );
   const [isPasswordVisible, setIsPasswordVisible] = useState(false);
   const router = useRouter();
@@ -73,7 +56,7 @@ const Login = () => {
       const loginRes: LoginPayload = await handleLoginWithEmail(
         parsed.email,
         parsed.password,
-        tenantOrManager
+        tenantOrManager,
       );
       const { accessToken, refreshToken } = loginRes.data;
 
@@ -118,7 +101,11 @@ const Login = () => {
       const fullPhoneNumber = selectedCountry.dialCode + phone;
 
       // Call real API to send OTP
-      const result = await sendLoginOTP(fullPhoneNumber, "phone", tenantOrManager);
+      const result = await sendLoginOTP(
+        fullPhoneNumber,
+        "phone",
+        tenantOrManager,
+      );
 
       if (result.success) {
         // Navigate to OTP screen with phone number and user type
@@ -146,12 +133,12 @@ const Login = () => {
     }
   };
 
-  const handleCountrySelect = (country) => {
+  const handleCountrySelect = (country: Country) => {
     setSelectedCountry(country);
     setIsCountryModalVisible(false);
   };
 
-  const renderCountryItem = ({ item }) => (
+  const renderCountryItem = ({ item }: { item: Country }) => (
     <TouchableOpacity
       style={styles.countryItem}
       onPress={() => handleCountrySelect(item)}
@@ -164,375 +151,368 @@ const Login = () => {
     </TouchableOpacity>
   );
 
-  return (
-    <KeyboardAvoidingView
-      style={styles.container}
-      behavior={Platform.OS === "ios" ? "padding" : "height"}
-      keyboardVerticalOffset={Platform.OS === "ios" ? 0 : 20}
+  const switchLoginMethod = (method: "email" | "phone") => {
+    setIsEmailOrPhone(method);
+    setErrors({}); // Clear errors when switching
+  };
+
+  const renderContent = () => (
+    <ScrollView
+      style={styles.scrollView}
+      contentContainerStyle={styles.scrollContent}
+      keyboardShouldPersistTaps="handled"
+      showsVerticalScrollIndicator={false}
     >
-      <TouchableWithoutFeedback onPress={Keyboard.dismiss}>
-        <ScrollView
-          style={styles.scrollView}
-          contentContainerStyle={styles.scrollContent}
-          keyboardShouldPersistTaps="handled"
-          showsVerticalScrollIndicator={false}
+      {/* Header with Back Button and Logo */}
+      <View style={styles.headerSection}>
+        <TouchableOpacity
+          style={styles.backButton}
+          onPress={() => router.back()}
         >
-          {/* Header with Back Button and Logo */}
-          <View style={styles.headerSection}>
+          <Ionicons name="arrow-back" size={24} color="#333" />
+        </TouchableOpacity>
+        <View style={styles.logoContainer}>
+          <Image
+            source={require("../../../assets/images/logo.png")}
+            style={styles.logo}
+            resizeMode="contain"
+          />
+        </View>
+      </View>
+
+      {/* Content Section */}
+      <View style={styles.contentContainer}>
+        {/* Title Section */}
+        <View style={styles.titleSection}>
+          <Text style={styles.mainTitle}>Login to your account</Text>
+          <Text style={styles.subtitle}>Enter your credentials to Login</Text>
+        </View>
+
+        {/* User Type Selection */}
+        <View style={styles.userTypeSection}>
+          <View style={styles.userTypeContainer}>
             <TouchableOpacity
-              style={styles.backButton}
-              onPress={() => router.back()}
+              style={[
+                styles.userTypeButton,
+                tenantOrManager === Role.Tenant && styles.userTypeButtonActive,
+              ]}
+              onPress={() => setTenantOrManager(Role.Tenant)}
             >
-              <Ionicons name="arrow-back" size={24} color="#333" />
-            </TouchableOpacity>
-            <View style={styles.logoContainer}>
-              <Image
-                source={require("../../../assets/images/logo.png")}
-                style={styles.logo}
-                resizeMode="contain"
-              />
-            </View>
-          </View>
-
-          {/* Content Section */}
-          <View style={styles.contentContainer}>
-            {/* Title Section */}
-            <View style={styles.titleSection}>
-              <Text style={styles.mainTitle}>Login to your account</Text>
-              <Text style={styles.subtitle}>
-                Enter your credentials to Login
+              <Text
+                style={[
+                  styles.userTypeText,
+                  tenantOrManager === Role.Tenant && styles.userTypeTextActive,
+                ]}
+              >
+                Tenant
               </Text>
-            </View>
+            </TouchableOpacity>
+            <TouchableOpacity
+              style={[
+                styles.userTypeButton,
+                tenantOrManager === Role.Manager && styles.userTypeButtonActive,
+              ]}
+              onPress={() => setTenantOrManager(Role.Manager)}
+            >
+              <Text
+                style={[
+                  styles.userTypeText,
+                  tenantOrManager === Role.Manager && styles.userTypeTextActive,
+                ]}
+              >
+                Manager
+              </Text>
+            </TouchableOpacity>
+          </View>
+        </View>
 
-            {/* User Type Selection */}
-            <View style={styles.userTypeSection}>
-              <View style={styles.userTypeContainer}>
-                <TouchableOpacity
-                  style={[
-                    styles.userTypeButton,
-                    tenantOrManager === Role.Tenant &&
-                      styles.userTypeButtonActive,
-                  ]}
-                  onPress={() => setTenantOrManager(Role.Tenant)}
-                >
-                  <Text
-                    style={[
-                      styles.userTypeText,
-                      tenantOrManager === Role.Tenant &&
-                        styles.userTypeTextActive,
-                    ]}
-                  >
-                    Tenant
-                  </Text>
-                </TouchableOpacity>
-                <TouchableOpacity
-                  style={[
-                    styles.userTypeButton,
-                    tenantOrManager === Role.Manager &&
-                      styles.userTypeButtonActive,
-                  ]}
-                  onPress={() => setTenantOrManager(Role.Manager)}
-                >
-                  <Text
-                    style={[
-                      styles.userTypeText,
-                      tenantOrManager === Role.Manager &&
-                        styles.userTypeTextActive,
-                    ]}
-                  >
-                    Manager
-                  </Text>
-                </TouchableOpacity>
-              </View>
-            </View>
-
-            {/* Form Section */}
-            <View style={styles.formSection}>
-              {isEmailOrPhone === "email" ? (
-                <>
-                  {/* Email Input */}
-                  <TextInput
-                    value={email}
-                    onChangeText={(text) => {
-                      setEmail(text);
-                      if (errors.email) {
-                        setErrors((prev) => ({ ...prev, email: undefined }));
-                      }
-                    }}
-                    label="Email Address"
-                    mode="outlined"
-                    style={[
-                      styles.textInput,
-                      errors.email && styles.errorInput,
-                    ]}
-                    outlineStyle={styles.inputOutline}
-                    error={!!errors.email}
-                    keyboardType="email-address"
-                    autoCapitalize="none"
-                    autoComplete="email"
-                    returnKeyType="next"
-                    theme={{
-                      colors: {
-                        primary: "#4A90E2",
-                        outline: errors.email ? "#FF4444" : "#E0E0E0",
-                        error: "#FF4444",
-                      },
-                    }}
-                  />
-                  {errors.email && (
-                    <View style={styles.errorContainer}>
-                      <SimpleLineIcons
-                        name="exclamation"
-                        size={12}
-                        color="#FF4444"
-                      />
-                      <Text style={styles.errorText}>{errors.email}</Text>
-                    </View>
-                  )}
-
-                  {/* Switch to Phone */}
-                  <View style={styles.switchContainer}>
-                    <Text style={styles.switchText}>
-                      Login with Mobile Number?{" "}
-                    </Text>
-                    <TouchableOpacity
-                      onPress={() => setIsEmailOrPhone("phone")}
-                    >
-                      <Text style={styles.switchLink}>Click here</Text>
-                    </TouchableOpacity>
-                  </View>
-
-                  {/* Password Input */}
-                  <TextInput
-                    value={password}
-                    onChangeText={(text) => {
-                      setPassword(text);
-                      if (errors.password) {
-                        setErrors((prev) => ({ ...prev, password: undefined }));
-                      }
-                    }}
-                    label="Password"
-                    mode="outlined"
-                    secureTextEntry={!isPasswordVisible}
-                    style={[
-                      styles.textInput,
-                      errors.password && styles.errorInput,
-                    ]}
-                    outlineStyle={styles.inputOutline}
-                    error={!!errors.password}
-                    autoCapitalize="none"
-                    autoComplete="password"
-                    returnKeyType="done"
-                    onSubmitEditing={handleLogin}
-                    theme={{
-                      colors: {
-                        primary: "#4A90E2",
-                        outline: errors.password ? "#FF4444" : "#E0E0E0",
-                        error: "#FF4444",
-                      },
-                    }}
-                    right={
-                      <TextInput.Icon
-                        icon={isPasswordVisible ? "eye-off" : "eye"}
-                        onPress={() => setIsPasswordVisible((prev) => !prev)}
-                      />
-                    }
-                  />
-                  {errors.password && (
-                    <View style={styles.errorContainer}>
-                      <SimpleLineIcons
-                        name="exclamation"
-                        size={12}
-                        color="#FF4444"
-                      />
-                      <Text style={styles.errorText}>{errors.password}</Text>
-                    </View>
-                  )}
-
-                  {/* Login Button */}
-                  <Button
-                    mode="contained"
-                    contentStyle={styles.primaryButton}
-                    style={styles.button}
-                    labelStyle={styles.primaryButtonText}
-                    onPress={handleLogin}
-                    loading={isLoading}
-                    disabled={isLoading}
-                  >
-                    Login
-                  </Button>
-
-                  {/* Forgot Password */}
-                  <TouchableOpacity
-                    style={styles.forgotPasswordContainer}
-                    onPress={() => router.push("/(not-authenticated)/forgot-password")}
-                  >
-                    <Text style={styles.forgotPasswordText}>
-                      Forgot Password?
-                    </Text>
-                  </TouchableOpacity>
-                </>
-              ) : (
-                <>
-                  {/* Enhanced Phone Input with Country Code */}
-                  <View style={styles.phoneSection}>
-                    <Text style={styles.phoneLabel}>Contact Number</Text>
-                    <View style={styles.phoneInputContainer}>
-                      {/* Country Code Selector */}
-                      <TouchableOpacity
-                        style={[
-                          styles.countryCodeContainer,
-                          errors.phone && styles.errorInput,
-                        ]}
-                        onPress={() => setIsCountryModalVisible(true)}
-                      >
-                        <Text style={styles.flagIcon}>
-                          {selectedCountry.flag}
-                        </Text>
-                        <Text style={styles.countryCode}>
-                          {selectedCountry.dialCode}
-                        </Text>
-                        <Ionicons name="chevron-down" size={16} color="#666" />
-                      </TouchableOpacity>
-
-                      {/* Phone Number Input */}
-                      <TextInput
-                        value={phone}
-                        onChangeText={(text) => {
-                          setPhone(text);
-                          if (errors.phone) {
-                            setErrors((prev) => ({
-                              ...prev,
-                              phone: undefined,
-                            }));
-                          }
-                        }}
-                        label=""
-                        mode="outlined"
-                        style={[
-                          styles.phoneInput,
-                          errors.phone && styles.errorInput,
-                        ]}
-                        outlineStyle={styles.inputOutline}
-                        keyboardType="phone-pad"
-                        autoComplete="tel"
-                        returnKeyType="done"
-                        onSubmitEditing={handlePhoneLogin}
-                        error={!!errors.phone}
-                        placeholder="Enter phone number"
-                        theme={{
-                          colors: {
-                            primary: "#4A90E2",
-                            outline: errors.phone ? "#FF4444" : "#E0E0E0",
-                            error: "#FF4444",
-                          },
-                        }}
-                      />
-                    </View>
-                    {errors.phone && (
-                      <View style={styles.errorContainer}>
-                        <SimpleLineIcons
-                          name="exclamation"
-                          size={12}
-                          color="#FF4444"
-                        />
-                        <Text style={styles.errorText}>{errors.phone}</Text>
-                      </View>
-                    )}
-                  </View>
-
-                  {/* Switch to Email */}
-                  <View style={styles.switchContainer}>
-                    <Text style={styles.switchText}>
-                      Login with Email Address?{" "}
-                    </Text>
-                    <TouchableOpacity
-                      onPress={() => setIsEmailOrPhone("email")}
-                    >
-                      <Text style={styles.switchLink}>Click here</Text>
-                    </TouchableOpacity>
-                  </View>
-
-                  {/* Get OTP Button */}
-                  <Button
-                    mode="contained"
-                    style={styles.primaryButton}
-                    labelStyle={styles.primaryButtonText}
-                    buttonColor="#2F61D5"
-                    onPress={handlePhoneLogin}
-                    loading={isLoading}
-                    disabled={isLoading}
-                  >
-                    {isLoading ? "Sending OTP..." : "Get OTP"}
-                  </Button>
-                </>
-              )}
-
-              {/* General Error */}
-              {errors.general && (
+        {/* Form Section */}
+        <View style={styles.formSection}>
+          {isEmailOrPhone === "email" ? (
+            <>
+              {/* Email Input */}
+              <TextInput
+                value={email}
+                onChangeText={(text) => {
+                  setEmail(text);
+                  if (errors.email) {
+                    setErrors((prev) => ({ ...prev, email: undefined }));
+                  }
+                }}
+                label="Email Address"
+                mode="outlined"
+                style={[styles.textInput, errors.email && styles.errorInput]}
+                outlineStyle={styles.inputOutline}
+                error={!!errors.email}
+                keyboardType="email-address"
+                autoCapitalize="none"
+                autoComplete="email"
+                returnKeyType="next"
+                theme={{
+                  colors: {
+                    primary: theme.colors.primary,
+                    outline: errors.email ? theme.colors.error : "#E0E0E0",
+                    error: theme.colors.error,
+                  },
+                }}
+              />
+              {errors.email && (
                 <View style={styles.errorContainer}>
                   <SimpleLineIcons
                     name="exclamation"
                     size={12}
-                    color="#FF4444"
+                    color={theme.colors.error}
                   />
-                  <Text style={styles.errorText}>{errors.general}</Text>
+                  <Text style={styles.errorText}>{errors.email}</Text>
                 </View>
               )}
 
-              {/* Sign Up Link */}
-              <View style={styles.signupContainer}>
-                <Text style={styles.signupText}>
-                  Don{`'`}t have an account?{" "}
+              {/* Switch to Phone */}
+              <View style={styles.switchContainer}>
+                <Text style={styles.switchText}>
+                  Login with Mobile Number?{" "}
                 </Text>
-                <Link
-                  href={
-                    tenantOrManager === Role.Tenant
-                      ? "/(not-authenticated)/signup/tenant"
-                      : "/(not-authenticated)/signup/manager"
+                <TouchableOpacity onPress={() => switchLoginMethod("phone")}>
+                  <Text style={styles.switchLink}>Click here</Text>
+                </TouchableOpacity>
+              </View>
+
+              {/* Password Input */}
+              <TextInput
+                value={password}
+                onChangeText={(text) => {
+                  setPassword(text);
+                  if (errors.password) {
+                    setErrors((prev) => ({ ...prev, password: undefined }));
                   }
-                  style={styles.signupLink}
-                >
-                  Signup
-                </Link>
-              </View>
-            </View>
-          </View>
-
-          {/* Country Selection Modal */}
-          <Modal
-            visible={isCountryModalVisible}
-            animationType="slide"
-            transparent={true}
-            onRequestClose={() => setIsCountryModalVisible(false)}
-          >
-            <View style={styles.modalOverlay}>
-              <View style={styles.modalContent}>
-                {/* Modal Header */}
-                <View style={styles.modalHeader}>
-                  <Text style={styles.modalTitle}>Select Country</Text>
-                  <TouchableOpacity
-                    onPress={() => setIsCountryModalVisible(false)}
-                    style={styles.closeButton}
-                  >
-                    <Ionicons name="close" size={24} color="#333" />
-                  </TouchableOpacity>
+                }}
+                label="Password"
+                mode="outlined"
+                secureTextEntry={!isPasswordVisible}
+                style={[styles.textInput, errors.password && styles.errorInput]}
+                outlineStyle={styles.inputOutline}
+                error={!!errors.password}
+                autoCapitalize="none"
+                autoComplete="password"
+                returnKeyType="done"
+                onSubmitEditing={handleLogin}
+                theme={{
+                  colors: {
+                    primary: theme.colors.primary,
+                    outline: errors.password ? theme.colors.error : "#E0E0E0",
+                    error: theme.colors.error,
+                  },
+                }}
+                right={
+                  <TextInput.Icon
+                    icon={isPasswordVisible ? "eye-off" : "eye"}
+                    onPress={() => setIsPasswordVisible((prev) => !prev)}
+                  />
+                }
+              />
+              {errors.password && (
+                <View style={styles.errorContainer}>
+                  <SimpleLineIcons
+                    name="exclamation"
+                    size={12}
+                    color={theme.colors.error}
+                  />
+                  <Text style={styles.errorText}>{errors.password}</Text>
                 </View>
+              )}
 
-                {/* Countries List */}
-                <FlatList
-                  data={COUNTRIES}
-                  renderItem={renderCountryItem}
-                  keyExtractor={(item) => item.code}
-                  showsVerticalScrollIndicator={false}
-                  style={styles.countriesList}
-                />
+              {/* Login Button */}
+              <Button
+                mode="contained"
+                contentStyle={styles.primaryButton}
+                style={styles.button}
+                labelStyle={styles.primaryButtonText}
+                onPress={handleLogin}
+                loading={isLoading}
+                disabled={isLoading}
+              >
+                Login
+              </Button>
+
+              {/* Forgot Password */}
+              <TouchableOpacity
+                style={styles.forgotPasswordContainer}
+                onPress={() =>
+                  router.push("/(not-authenticated)/forgot-password")
+                }
+              >
+                <Text style={styles.forgotPasswordText}>Forgot Password?</Text>
+              </TouchableOpacity>
+            </>
+          ) : (
+            <>
+              {/* Enhanced Phone Input with Country Code */}
+              <View style={styles.phoneSection}>
+                <Text style={styles.phoneLabel}>Contact Number</Text>
+                <View style={styles.phoneInputContainer}>
+                  {/* Country Code Selector */}
+                  <TouchableOpacity
+                    style={[
+                      styles.countryCodeContainer,
+                      !!errors.phone && styles.errorInput,
+                    ]}
+                    onPress={() => setIsCountryModalVisible(true)}
+                  >
+                    <Text style={styles.flagIcon}>{selectedCountry.flag}</Text>
+                    <Text style={styles.countryCode}>
+                      {selectedCountry.dialCode}
+                    </Text>
+                    <Ionicons name="chevron-down" size={16} color="#666" />
+                  </TouchableOpacity>
+
+                  {/* Phone Number Input */}
+                  <TextInput
+                    value={phone}
+                    onChangeText={(text) => {
+                      setPhone(text);
+                      if (errors.phone) {
+                        setErrors((prev) => ({
+                          ...prev,
+                          phone: undefined,
+                        }));
+                      }
+                    }}
+                    label=""
+                    mode="outlined"
+                    style={[
+                      styles.phoneInput,
+                      errors.phone && styles.errorInput,
+                    ]}
+                    outlineStyle={styles.inputOutline}
+                    keyboardType="phone-pad"
+                    autoComplete="tel"
+                    returnKeyType="done"
+                    onSubmitEditing={handlePhoneLogin}
+                    error={!!errors.phone}
+                    placeholder="Enter phone number"
+                    theme={{
+                      colors: {
+                        primary: theme.colors.primary,
+                        outline: errors.phone ? theme.colors.error : "#E0E0E0",
+                        error: theme.colors.error,
+                      },
+                    }}
+                  />
+                </View>
+                {errors.phone && (
+                  <View style={styles.errorContainer}>
+                    <SimpleLineIcons
+                      name="exclamation"
+                      size={12}
+                      color={theme.colors.error}
+                    />
+                    <Text style={styles.errorText}>{errors.phone}</Text>
+                  </View>
+                )}
               </View>
+
+              {/* Switch to Email */}
+              <View style={styles.switchContainer}>
+                <Text style={styles.switchText}>
+                  Login with Email Address?{" "}
+                </Text>
+                <TouchableOpacity onPress={() => switchLoginMethod("email")}>
+                  <Text style={styles.switchLink}>Click here</Text>
+                </TouchableOpacity>
+              </View>
+
+              {/* Get OTP Button */}
+              <Button
+                mode="contained"
+                style={styles.primaryButton}
+                labelStyle={styles.primaryButtonText}
+                buttonColor={theme.colors.primary}
+                onPress={handlePhoneLogin}
+                loading={isLoading}
+                disabled={isLoading}
+              >
+                {isLoading ? "Sending OTP..." : "Get OTP"}
+              </Button>
+            </>
+          )}
+
+          {/* General Error */}
+          {errors.general && (
+            <View style={styles.errorContainer}>
+              <SimpleLineIcons
+                name="exclamation"
+                size={12}
+                color={theme.colors.error}
+              />
+              <Text style={styles.errorText}>{errors.general}</Text>
             </View>
-          </Modal>
-        </ScrollView>
-      </TouchableWithoutFeedback>
-    </KeyboardAvoidingView>
+          )}
+
+          {/* Sign Up Link */}
+          <View style={styles.signupContainer}>
+            <Text style={styles.signupText}>Don{`'`}t have an account? </Text>
+            <Link
+              href={
+                tenantOrManager === Role.Tenant
+                  ? "/(not-authenticated)/signup/tenant"
+                  : "/(not-authenticated)/signup/manager"
+              }
+              style={styles.signupLink}
+            >
+              Signup
+            </Link>
+          </View>
+        </View>
+      </View>
+
+      {/* Country Selection Modal */}
+      <Modal
+        visible={isCountryModalVisible}
+        animationType="slide"
+        transparent={true}
+        onRequestClose={() => setIsCountryModalVisible(false)}
+      >
+        <View style={styles.modalOverlay}>
+          <View style={styles.modalContent}>
+            {/* Modal Header */}
+            <View style={styles.modalHeader}>
+              <Text style={styles.modalTitle}>Select Country</Text>
+              <TouchableOpacity
+                onPress={() => setIsCountryModalVisible(false)}
+                style={styles.closeButton}
+              >
+                <Ionicons name="close" size={24} color="#333" />
+              </TouchableOpacity>
+            </View>
+
+            {/* Countries List */}
+            <FlatList
+              data={COUNTRIES}
+              renderItem={renderCountryItem}
+              keyExtractor={(item) => item.code}
+              showsVerticalScrollIndicator={false}
+              style={styles.countriesList}
+            />
+          </View>
+        </View>
+      </Modal>
+    </ScrollView>
+  );
+
+  return (
+    <View style={styles.container}>
+      {Platform.OS === "ios" ? (
+        <KeyboardAvoidingView
+          style={{ flex: 1 }}
+          behavior="padding"
+          keyboardVerticalOffset={0}
+        >
+          {renderContent()}
+        </KeyboardAvoidingView>
+      ) : (
+        renderContent()
+      )}
+    </View>
   );
 };
 
@@ -541,20 +521,19 @@ export default Login;
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: "#F5F5F5",
+    backgroundColor: "#FFFFFF",
   },
   scrollView: {
     flex: 1,
     marginTop: scale(20),
   },
   scrollContent: {
-    flexGrow: 1,
-    paddingBottom: scale(20), // Extra padding at bottom
+    paddingBottom: scale(20),
   },
   headerSection: {
     paddingHorizontal: 20,
     paddingTop: scale(10),
-    paddingBottom: scale(20),
+    paddingBottom: scale(10),
     position: "relative",
   },
   backButton: {
@@ -575,30 +554,28 @@ const styles = StyleSheet.create({
   contentContainer: {
     flex: 1,
     backgroundColor: "#ffffff",
-    borderTopLeftRadius: scale(40),
-    borderTopRightRadius: scale(40),
     paddingHorizontal: scale(24),
-    paddingVertical: scale(32),
-    minHeight: scale(600), // Ensure minimum height
+    paddingTop: scale(10),
+    paddingBottom: scale(20),
   },
   titleSection: {
     alignItems: "center",
-    marginBottom: scale(32),
+    marginBottom: scale(24),
   },
   mainTitle: {
-    fontSize: scale(24),
-    fontWeight: "600",
+    fontSize: moderateScale(22),
+    fontWeight: "700",
     color: "#2C3E50",
     marginBottom: scale(8),
     textAlign: "center",
   },
   subtitle: {
-    fontSize: scale(16),
+    fontSize: moderateScale(16),
     color: "#7F8C8D",
     textAlign: "center",
   },
   userTypeSection: {
-    marginBottom: scale(32),
+    marginBottom: scale(24),
   },
   userTypeContainer: {
     flexDirection: "row",
@@ -621,30 +598,34 @@ const styles = StyleSheet.create({
       height: scale(2),
     },
     borderWidth: 1,
-    borderColor: "#2F61D5",
+    borderColor: theme.colors.primary,
     shadowOpacity: 0.1,
     shadowRadius: scale(3),
     elevation: scale(3),
   },
   userTypeText: {
-    fontSize: scale(16),
+    fontSize: moderateScale(14),
     fontWeight: "500",
     color: "#7F8C8D",
   },
   userTypeTextActive: {
     color: "#2C3E50",
+    fontWeight: "600",
   },
   formSection: {
     flex: 1,
-    paddingBottom: scale(20), // Extra padding for keyboard
   },
   textInput: {
     marginBottom: scale(16),
     backgroundColor: "#FFFFFF",
+    fontSize: moderateScale(16),
   },
   inputOutline: {
     borderColor: "#E0E0E0",
     borderRadius: scale(8),
+  },
+  errorInput: {
+    borderColor: theme.colors.error,
   },
   // Enhanced phone input styles
   phoneSection: {
@@ -658,7 +639,7 @@ const styles = StyleSheet.create({
   },
   phoneInputContainer: {
     flexDirection: "row",
-    alignItems: "flex-end",
+    alignItems: "flex-start",
     gap: scale(8),
   },
   countryCodeContainer: {
@@ -677,7 +658,7 @@ const styles = StyleSheet.create({
     fontSize: moderateScale(18),
   },
   countryCode: {
-    fontSize: scale(14),
+    fontSize: moderateScale(14),
     fontWeight: "500",
     color: "#2C3E50",
   },
@@ -749,23 +730,23 @@ const styles = StyleSheet.create({
     marginBottom: scale(24),
   },
   switchText: {
-    fontSize: scale(14),
+    fontSize: moderateScale(12),
     color: "#7F8C8D",
   },
   switchLink: {
-    fontSize: scale(14),
-    color: "#4A90E2",
-    fontWeight: "500",
+    fontSize: moderateScale(12),
+    color: theme.colors.primary,
+    fontWeight: "600",
   },
   button: {
-    backgroundColor: "#2F61D5",
+    backgroundColor: theme.colors.primary,
   },
   primaryButton: {
     borderRadius: scale(8),
     marginVertical: scale(10),
   },
   primaryButtonText: {
-    fontSize: scale(16),
+    fontSize: moderateScale(16),
     fontWeight: "600",
     color: "#FFFFFF",
   },
@@ -775,29 +756,30 @@ const styles = StyleSheet.create({
     marginTop: scale(10),
   },
   forgotPasswordText: {
-    fontSize: scale(16),
-    color: "#4A90E2",
-    fontWeight: "500",
+    fontSize: moderateScale(14),
+    color: theme.colors.primary,
+    fontWeight: "600",
   },
   signupContainer: {
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",
-    marginTop: scale(20), // Changed from "auto" to fixed value
+    marginTop: scale(20),
     paddingVertical: scale(10),
   },
   signupText: {
-    fontSize: scale(16),
+    fontSize: moderateScale(14),
     color: "#7F8C8D",
   },
   signupLink: {
-    fontSize: scale(16),
-    color: "#4A90E2",
-    fontWeight: "500",
+    fontSize: moderateScale(14),
+    color: theme.colors.primary,
+    fontWeight: "600",
   },
   errorContainer: {
     flexDirection: "row",
     alignItems: "center",
+
     marginBottom: scale(16),
     marginLeft: scale(12),
     gap: scale(4),
@@ -806,9 +788,5 @@ const styles = StyleSheet.create({
     fontSize: scale(12),
     color: "#FF4444",
     marginLeft: scale(4),
-  },
-  errorInput: {
-    marginBottom: scale(8),
-    borderColor: "#FF4444",
   },
 });

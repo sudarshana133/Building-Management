@@ -25,7 +25,7 @@ const OTP = () => {
   const [canResend, setCanResend] = useState(false);
   const [isVerifying, setIsVerifying] = useState(false);
   const [isResending, setIsResending] = useState(false);
-  const inputRefs = useRef([]);
+  const inputRefs = useRef<Array<TextInput | null>>([]);
 
   // Timer countdown effect
   useEffect(() => {
@@ -40,7 +40,7 @@ const OTP = () => {
   }, [timer]);
 
   // Handle OTP input change
-  const handleOtpChange = (value, index) => {
+  const handleOtpChange = (value: string, index: number) => {
     // Only allow single digit
     if (value.length > 1) return;
 
@@ -55,7 +55,7 @@ const OTP = () => {
   };
 
   // Handle backspace
-  const handleKeyPress = (e, index) => {
+  const handleKeyPress = (e: any, index: number) => {
     if (e.nativeEvent.key === "Backspace" && !otp[index] && index > 0) {
       inputRefs.current[index - 1]?.focus();
     }
@@ -77,7 +77,7 @@ const OTP = () => {
       const result = await verifyLoginOTP(
         phoneNumber as string,
         otpCode,
-        userType as string
+        userType as string,
       );
 
       if (result.success && result.data) {
@@ -121,7 +121,7 @@ const OTP = () => {
       const result = await sendLoginOTP(
         phoneNumber as string,
         "phone",
-        userType as string
+        userType as string,
       );
 
       if (result.success) {
@@ -142,15 +142,15 @@ const OTP = () => {
   };
 
   // Format timer display
-  const formatTime = (seconds) => {
+  const formatTime = (seconds: number) => {
     const mins = Math.floor(seconds / 60);
     const secs = seconds % 60;
     return `${mins}:${secs.toString().padStart(2, "0")}`;
   };
 
   // Format phone number for display
-  const formatPhoneNumber = (phone) => {
-    if (!phone) return "252-547-0328"; // Fallback to your original hardcoded number
+  const formatPhoneNumber = (phone: string | string[]) => {
+    if (!phone) return "252-547-0328"; // Fallback only if no params
 
     const phoneStr = phone.toString();
 
@@ -206,7 +206,9 @@ const OTP = () => {
             {otp.map((digit, index) => (
               <TextInput
                 key={index}
-                ref={(ref) => (inputRefs.current[index] = ref)}
+                ref={(ref) => {
+                  inputRefs.current[index] = ref;
+                }}
                 style={[styles.otpInput, digit && styles.otpInputFilled]}
                 value={digit}
                 onChangeText={(value) => handleOtpChange(value, index)}
