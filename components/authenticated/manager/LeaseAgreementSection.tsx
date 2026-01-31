@@ -13,6 +13,7 @@ import {
 } from "@/api/docusign/types";
 import LeaseSignatureStatus from "@/components/authenticated/shared/LeaseSignatureStatus";
 import ToastHelper from "@/components/ui/Toast";
+import { theme } from "@/styles/theme";
 import { MaterialCommunityIcons } from "@expo/vector-icons";
 import * as DocumentPicker from "expo-document-picker";
 import * as Linking from "expo-linking";
@@ -42,13 +43,13 @@ const LeaseAgreementSection: React.FC<LeaseAgreementSectionProps> = ({
   onStatusChange,
 }) => {
   const [status, setStatus] = useState<LeaseSigningStatus | null>(
-    initialStatus || null
+    initialStatus || null,
   );
   const [documentUrl, setDocumentUrl] = useState<string | null>(
-    initialDocumentUrl || null
+    initialDocumentUrl || null,
   );
   const [signedDocumentUrl, setSignedDocumentUrl] = useState<string | null>(
-    null
+    null,
   );
   const [isLoading, setIsLoading] = useState(false);
   const [isUploading, setIsUploading] = useState(false);
@@ -114,7 +115,8 @@ const LeaseAgreementSection: React.FC<LeaseAgreementSectionProps> = ({
       }
     } catch (error) {
       ToastHelper.error({
-        title: error instanceof Error ? error.message : "Failed to upload document",
+        title:
+          error instanceof Error ? error.message : "Failed to upload document",
       });
     } finally {
       setIsUploading(false);
@@ -153,7 +155,7 @@ const LeaseAgreementSection: React.FC<LeaseAgreementSectionProps> = ({
             }
           },
         },
-      ]
+      ],
     );
   };
 
@@ -222,12 +224,12 @@ const LeaseAgreementSection: React.FC<LeaseAgreementSectionProps> = ({
           <MaterialCommunityIcons
             name="file-document-outline"
             size={moderateScale(24)}
-            color="#2F61D5"
+            color={theme.colors.primary}
           />
           <Text style={styles.title}>Lease Agreement</Text>
         </View>
         <View style={styles.loadingContainer}>
-          <ActivityIndicator size="small" color="#2F61D5" />
+          <ActivityIndicator size="small" color={theme.colors.primary} />
         </View>
       </View>
     );
@@ -239,7 +241,7 @@ const LeaseAgreementSection: React.FC<LeaseAgreementSectionProps> = ({
         <MaterialCommunityIcons
           name="file-document-outline"
           size={moderateScale(24)}
-          color="#2F61D5"
+          color={theme.colors.primary}
         />
         <Text style={styles.title}>Lease Agreement</Text>
       </View>
@@ -366,7 +368,7 @@ const LeaseAgreementSection: React.FC<LeaseAgreementSectionProps> = ({
               style={styles.voidReasonInput}
               theme={{
                 colors: {
-                  primary: "#2F61D5",
+                  primary: theme.colors.primary,
                 },
               }}
             />
@@ -463,7 +465,7 @@ const styles = StyleSheet.create({
     fontWeight: "600",
   },
   primaryButton: {
-    backgroundColor: "#2F61D5",
+    backgroundColor: theme.colors.primary,
   },
   primaryButtonLabel: {
     color: "#FFFFFF",
