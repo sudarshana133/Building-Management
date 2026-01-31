@@ -2,6 +2,7 @@ import { getLeaseFromId } from "@/api/tenant/leases";
 import { PropertyImage } from "@/api/tenant/types";
 import LeaseDetailCard from "@/components/authenticated/tenant/LeaseDetailCard";
 import LeaseImageSlider from "@/components/authenticated/tenant/LeaseImageSlider";
+import LeaseSigningAction from "@/components/authenticated/tenant/LeaseSigningAction";
 import { theme } from "@/styles/theme";
 import { dateFormatFromString } from "@/utils/date-format";
 import { useLocalSearchParams, useRouter } from "expo-router";
@@ -66,7 +67,7 @@ const LeaseDetails = () => {
   const router = useRouter();
 
   const [apartmentData, setApartmentData] = useState<ApartmentData | null>(
-    null
+    null,
   );
   const [loadingState, setLoadingState] = useState<LoadingState>({
     isLoading: false,
@@ -100,7 +101,7 @@ const LeaseDetails = () => {
     ];
 
     return requiredFields.every(
-      (field) => data && data[field] !== undefined && data[field] !== null
+      (field) => data && data[field] !== undefined && data[field] !== null,
     );
   };
 
@@ -157,7 +158,7 @@ const LeaseDetails = () => {
         lease: {
           id: data.leaseId || "",
           term: `${safeFormatDate(data.leaseStartDate)} - ${safeFormatDate(
-            data.leaseEndDate
+            data.leaseEndDate,
           )}`,
           duration: data.leaseDuration || "N/A",
         },
@@ -281,6 +282,8 @@ const LeaseDetails = () => {
     <SafeAreaView style={styles.safeArea}>
       <ScrollView contentContainerStyle={styles.content}>
         <LeaseImageSlider images={apartmentData.images} />
+        {/* Lease Signing Action */}
+        <LeaseSigningAction connectionId={leaseId} />
         <LeaseDetailCard data={apartmentData} />
       </ScrollView>
     </SafeAreaView>
