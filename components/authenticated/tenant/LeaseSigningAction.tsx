@@ -1,6 +1,7 @@
 import {
   getTenantLeaseSigningUrlForConnection,
   getTenantLeaseStatus,
+  syncLeaseStatus,
 } from "@/api/docusign";
 import { LeaseSigningStatusResponse } from "@/api/docusign/types";
 import { theme } from "@/styles/theme";
@@ -62,7 +63,18 @@ const LeaseSigningAction: React.FC<LeaseSigningActionProps> = ({
 
       if (res.data && res.data.signingUrl) {
         const result = await WebBrowser.openBrowserAsync(res.data.signingUrl);
-        // After browser closes, refresh status
+
+        // After browser closes, sync status from DocuSign
+        // This ensures we get the latest status even if webhook isn't configured
+        try {
+          console.log("Syncing lease status from DocuSign...");
+          await syncLeaseStatus(connectionId);
+          console.log("Lease status synced successfully");
+        } catch (syncError) {
+          console.log("Failed to sync status (webhook may handle it):", syncError);
+        }
+
+        // Refresh local status
         fetchStatus();
       } else {
         Alert.alert("Error", "Could not generate signing URL");

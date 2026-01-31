@@ -273,3 +273,42 @@ export const getTenantLeaseStatus =
       throw new Error("Failed to get lease status");
     }
   };
+
+// ==================== Sync Status API ====================
+
+/**
+ * Force sync the lease signing status from DocuSign.
+ * Call this after tenant completes signing to update status immediately
+ * (useful when webhook is not configured).
+ */
+export const syncLeaseStatus = async (
+  connectionId: string
+): Promise<LeaseSigningStatusResponse> => {
+  try {
+    const token = await getToken();
+    if (!token) {
+      throw new Error("Authentication required");
+    }
+
+    const res = await axios.post(
+      `${BACKEND_URL}/docusign/leases/${connectionId}/sync-status`,
+      {},
+      {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      }
+    );
+    return res.data;
+  } catch (err) {
+    if (isAxiosError(err) && err.response?.status === 401) {
+      await handleAuthenticationFailure();
+    }
+    if (isAxiosError(err) && err.response?.data) {
+      throw new Error(
+        err.response.data.message || "Failed to sync lease status"
+      );
+    }
+    throw new Error("Failed to sync lease status");
+  }
+};

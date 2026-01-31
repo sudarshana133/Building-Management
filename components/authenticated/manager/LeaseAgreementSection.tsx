@@ -2,6 +2,7 @@ import {
   downloadSignedLease,
   getLeaseSigningStatus,
   sendLeaseForSigning,
+  syncLeaseStatus,
   uploadLeaseDocument,
   voidLeaseEnvelope,
 } from "@/api/docusign";
@@ -56,6 +57,7 @@ const LeaseAgreementSection: React.FC<LeaseAgreementSectionProps> = ({
   const [isSending, setIsSending] = useState(false);
   const [isVoiding, setIsVoiding] = useState(false);
   const [isDownloading, setIsDownloading] = useState(false);
+  const [isSyncing, setIsSyncing] = useState(false);
   const [showVoidDialog, setShowVoidDialog] = useState(false);
   const [voidReason, setVoidReason] = useState("");
 
@@ -217,6 +219,28 @@ const LeaseAgreementSection: React.FC<LeaseAgreementSectionProps> = ({
     }
   };
 
+  const handleSyncStatus = async () => {
+    try {
+      setIsSyncing(true);
+      const response = await syncLeaseStatus(connectionId);
+
+      if (response.success && response.data) {
+        setStatus(response.data.leaseSigningStatus);
+        setDocumentUrl(response.data.leaseDocumentUrl);
+        setSignedDocumentUrl(response.data.signedDocumentUrl);
+        onStatusChange?.(response.data.leaseSigningStatus!);
+        ToastHelper.success({ title: "Status synced from DocuSign" });
+      }
+    } catch (error) {
+      ToastHelper.error({
+        title:
+          error instanceof Error ? error.message : "Failed to sync status",
+      });
+    } finally {
+      setIsSyncing(false);
+    }
+  };
+
   if (isLoading) {
     return (
       <View style={styles.container}>
@@ -249,7 +273,26 @@ const LeaseAgreementSection: React.FC<LeaseAgreementSectionProps> = ({
       {/* Status Badge */}
       {status && (
         <View style={styles.statusContainer}>
-          <LeaseSignatureStatus status={status} />
+          <View style={styles.statusRow}>
+            <LeaseSignatureStatus status={status} />
+            {(status === "SENT" || status === "DELIVERED") && (
+              <TouchableOpacity
+                onPress={handleSyncStatus}
+                disabled={isSyncing}
+                style={styles.refreshButton}
+              >
+                {isSyncing ? (
+                  <ActivityIndicator size="small" color={theme.colors.primary} />
+                ) : (
+                  <MaterialCommunityIcons
+                    name="refresh"
+                    size={moderateScale(20)}
+                    color={theme.colors.primary}
+                  />
+                )}
+              </TouchableOpacity>
+            )}
+          </View>
         </View>
       )}
 
@@ -429,6 +472,16 @@ const styles = StyleSheet.create({
   },
   statusContainer: {
     marginBottom: verticalScale(16),
+  },
+  statusRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+  },
+  refreshButton: {
+    padding: scale(8),
+    borderRadius: moderateScale(20),
+    backgroundColor: "#F3F4F6",
   },
   documentPreview: {
     flexDirection: "row",
