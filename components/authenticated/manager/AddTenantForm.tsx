@@ -1,7 +1,9 @@
+import { LeaseSigningStatus } from "@/api/docusign/types";
 import { editTenantLease } from "@/api/manager/lease";
 import { connectTenantToProperty, getAllTenants } from "@/api/manager/tenant";
 import { unoccupiedUnits } from "@/api/manager/unit";
 import { UnitData } from "@/api/types";
+import LeaseAgreementSection from "@/components/authenticated/manager/LeaseAgreementSection";
 import DropDown from "@/components/ui/DropDown";
 import ToastHelper from "@/components/ui/Toast";
 import {
@@ -60,6 +62,14 @@ const AddTenantForm = ({
     field: "leaseStartDate" | "leaseEndDate" | null;
     visible: boolean;
   }>({ field: null, visible: false });
+
+  const [leaseSigningStatus, setLeaseSigningStatus] = useState<LeaseSigningStatus | null>(
+    initialData?.leaseSigningStatus || null
+  );
+
+  const handleLeaseStatusChange = (status: LeaseSigningStatus) => {
+    setLeaseSigningStatus(status);
+  };
 
   const handleDateChange = (event: any, selectedDate?: Date | undefined) => {
     if (event.type === "dismissed") {
@@ -442,6 +452,17 @@ const AddTenantForm = ({
             }
             return null;
           })}
+
+        {/* Lease Agreement Section - Only shown in Edit Mode */}
+        {isEditMode && initialData?.leaseConnectionId && (
+          <LeaseAgreementSection
+            connectionId={initialData.leaseConnectionId}
+            currentStatus={leaseSigningStatus}
+            documentUrl={initialData.leaseDocumentUrl}
+            onStatusChange={handleLeaseStatusChange}
+          />
+        )}
+
         <View style={styles.buttonContainer}>
           <Button
             mode="contained"

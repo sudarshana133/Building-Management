@@ -70,6 +70,14 @@ const TenantLayout = () => {
           headerTitleStyle: { color: theme.colors.primary },
         }}
       />
+      <Stack.Screen
+        name="lease/sign"
+        options={{
+          headerTitle: "Sign Lease",
+          headerTitleStyle: { color: theme.colors.primary },
+          presentation: "fullScreenModal",
+        }}
+      />
     </Stack>
   );
 };
