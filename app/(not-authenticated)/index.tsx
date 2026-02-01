@@ -1,3 +1,4 @@
+import { theme } from "@/styles/theme";
 import { useRouter } from "expo-router";
 import { Image, StyleSheet, Text, View } from "react-native";
 import { Button } from "react-native-paper";
@@ -15,14 +16,16 @@ const Welcome = () => {
   const handleGuestPress = () => {};
 
   return (
-    <SafeAreaView style={styles.container}>
+    <SafeAreaView style={styles.container} edges={["top"]}>
       {/* Logo Section */}
       <View style={styles.logoContainer}>
-        <Image
-          source={require("../../assets/images/logo.png")}
-          style={styles.logo}
-          resizeMode="contain"
-        />
+        <View style={styles.logoWrapper}>
+          <Image
+            source={require("../../assets/images/logo.png")}
+            style={styles.logo}
+            resizeMode="contain"
+          />
+        </View>
       </View>
 
       {/* Content Section */}
@@ -37,40 +40,28 @@ const Welcome = () => {
         {/* Action Buttons */}
         <View style={styles.buttonContainer}>
           <Button
-            mode="outlined"
+            mode="contained"
             onPress={handleLoginPress}
-            style={styles.actionButton}
-            labelStyle={styles.actionButtonText}
+            labelStyle={styles.buttonLabel}
+            buttonColor={theme.colors.primary}
+            style={styles.mainButton}
+            contentStyle={{ paddingVertical: scale(6) }}
           >
             Login
           </Button>
           <Button
             mode="outlined"
             onPress={handleSignupPress}
-            style={styles.actionButton}
-            labelStyle={styles.actionButtonText}
+            style={[
+              styles.secondaryButton,
+              { borderColor: theme.colors.primary },
+            ]}
+            labelStyle={[styles.buttonLabel, { color: theme.colors.primary }]}
+            contentStyle={{ paddingVertical: scale(6) }}
           >
             Sign Up
           </Button>
         </View>
-
-        {/* Separator with "Or" */}
-        <View style={styles.separatorContainer}>
-          <View style={styles.separatorLine} />
-          <Text style={styles.separatorText}>Or</Text>
-          <View style={styles.separatorLine} />
-        </View>
-
-        {/* Guest Button */}
-        <Button
-          mode="text"
-          onPress={handleGuestPress}
-          style={styles.guestButtonContainer}
-          labelStyle={styles.guestButtonText}
-          contentStyle={styles.guestButtonContent}
-        >
-          Continue as Guest
-        </Button>
       </View>
     </SafeAreaView>
   );
@@ -82,91 +73,83 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: "#F5F5F5",
-    justifyContent: "space-between",
   },
   logoContainer: {
     flex: 1,
     justifyContent: "center",
     alignItems: "center",
-    paddingTop: scale(60),
-    paddingBottom: scale(40),
+    paddingTop: scale(40),
+    paddingBottom: scale(20),
+  },
+  logoWrapper: {
+    shadowColor: "#000",
+    shadowOffset: {
+      width: 0,
+      height: 4,
+    },
+    shadowOpacity: 0.3,
+    shadowRadius: 4.65,
+    elevation: 8,
+    alignItems: "center",
+    justifyContent: "center",
+    width: "100%",
   },
   logo: {
-    width: scale(80),
-    height: scale(80),
+    width: "80%",
+    height: scale(200),
+    aspectRatio: 1.5,
   },
   contentContainer: {
     backgroundColor: "#FFFFFF",
-    borderTopLeftRadius: scale(40),
-    borderTopRightRadius: scale(40),
+    borderTopLeftRadius: scale(30),
+    borderTopRightRadius: scale(30),
     paddingHorizontal: scale(24),
-    paddingVertical: scale(40),
-    minHeight: "50%",
-    justifyContent: "space-between",
+    paddingTop: scale(32),
+    paddingBottom: scale(50),
   },
   textSection: {
     alignItems: "center",
-    marginBottom: scale(40),
+    marginBottom: scale(32),
   },
   welcomeTitle: {
-    fontSize: scale(28),
-    fontWeight: "600",
-    color: "#1a1a1a",
-    marginBottom: scale(12),
+    fontSize: scale(24),
+    fontWeight: "700",
+    color: "#1A1A1A",
+    marginBottom: scale(8),
     textAlign: "center",
+    letterSpacing: 0.5,
   },
   subtitle: {
-    fontSize: scale(16),
+    fontSize: scale(14),
     color: "#666666",
     textAlign: "center",
     lineHeight: scale(22),
-    paddingHorizontal: scale(20),
+    paddingHorizontal: scale(10),
   },
   buttonContainer: {
-    flexDirection: "row",
-    justifyContent: "space-between",
+    flexDirection: "column",
     width: "100%",
-    marginBottom: scale(24),
-    gap: scale(12),
+    gap: scale(16),
   },
-  actionButton: {
-    flex: 1,
-    borderColor: "#2F61D",
-    borderWidth: scale(1),
-    borderRadius: scale(8),
+  mainButton: {
+    borderRadius: scale(12),
+    shadowColor: "#000",
+    shadowOffset: {
+      width: 0,
+      height: 2,
+    },
+    shadowOpacity: 0.1,
+    shadowRadius: 4,
+    elevation: 3,
   },
-  actionButtonText: {
+  secondaryButton: {
+    borderRadius: scale(12),
+    borderWidth: 1.5,
+  },
+  buttonLabel: {
     fontSize: scale(16),
-    fontWeight: "500",
-    color: "#25265E",
-  },
-  separatorContainer: {
-    flexDirection: "row",
-    alignItems: "center",
-    marginVertical: scale(20),
-  },
-  separatorLine: {
-    flex: 1,
-    height: 1,
-    backgroundColor: "#E0E0E0",
-  },
-  separatorText: {
-    marginHorizontal: scale(16),
-    fontSize: scale(14),
-    color: "#999999",
-    fontWeight: "400",
-  },
-  guestButtonContainer: {
-    backgroundColor: "#EBEFFA",
-    borderRadius: scale(4),
-  },
-  guestButtonContent: {
-    paddingVertical: scale(4),
-    backgroundColor: "#EBEFFA",
-  },
-  guestButtonText: {
-    fontSize: scale(16),
-    fontWeight: "500",
-    color: "#000",
+    fontWeight: "600",
+    letterSpacing: 0.5,
+    paddingVertical: scale(2),
   },
 });

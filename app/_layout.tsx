@@ -47,7 +47,6 @@ export default function RootLayout() {
           isLoggedIn: !!accessToken,
         });
       } catch (error) {
-        console.log(error);
         setStatus({
           isLoading: false,
           isIntroShown: false,

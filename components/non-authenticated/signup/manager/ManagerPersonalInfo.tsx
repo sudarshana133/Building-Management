@@ -5,6 +5,7 @@ import ToastHelper from "@/components/ui/Toast";
 import { managerFields } from "@/constants/manager/ManagerFields";
 import { UserContactInfo, UserSignupInfo } from "@/schemas/validation";
 import { useUserFormStore } from "@/store/userProfileForm";
+import { theme } from "@/styles/theme";
 import { FieldType, Gender, Role, UserInfo } from "@/types/shared/userInfo";
 import { mapGenderEnumtoString } from "@/utils/gender";
 import { getFormData } from "@/utils/image";
@@ -20,7 +21,7 @@ import {
   Platform,
   StyleSheet,
   TouchableOpacity,
-  View
+  View,
 } from "react-native";
 import { Button, RadioButton, Text, TextInput } from "react-native-paper";
 import { moderateScale, scale, verticalScale } from "react-native-size-matters";
@@ -64,7 +65,7 @@ const ManagerPersonalInfo = ({
   const [isLoading, setIsLoading] = useState(false);
   const [selectedImage, setSelectedImage] = useState<string | null>(null);
   const [profileImageUrl, setProfileImageUrl] = useState<string | null>(
-    managerUserDetails.profileImageUrl || null
+    managerUserDetails.profileImageUrl || null,
   );
   const [imageUploadLoading, setImageUploadLoading] = useState(false);
 
@@ -207,7 +208,7 @@ const ManagerPersonalInfo = ({
                 <TextInput
                   label={managerField.label}
                   value={String(
-                    userDetails[managerField.name as keyof UserInfo] || ""
+                    userDetails[managerField.name as keyof UserInfo] || "",
                   )}
                   onChangeText={(text) => {
                     setUserDetails((prev) => ({
@@ -227,7 +228,7 @@ const ManagerPersonalInfo = ({
                   contentStyle={styles.textInputContent}
                   theme={{
                     colors: {
-                      primary: "#2F61D5",
+                      primary: theme.colors.primary,
                       onSurfaceVariant: "#6B7280",
                       error: "#FF4444",
                     },
@@ -238,7 +239,7 @@ const ManagerPersonalInfo = ({
                         icon={currentPasswordVisible ? "eye-off" : "eye"}
                         onPress={() =>
                           togglePasswordVisibility(
-                            isConfirmPassword ? "confirmPassword" : "password"
+                            isConfirmPassword ? "confirmPassword" : "password",
                           )
                         }
                       />
@@ -269,7 +270,7 @@ const ManagerPersonalInfo = ({
                     error={!!errors.dob}
                     theme={{
                       colors: {
-                        primary: "#2F61D5",
+                        primary: theme.colors.primary,
                         onSurfaceVariant: "#6B7280",
                         error: "#FF4444",
                       },
@@ -335,7 +336,10 @@ const ManagerPersonalInfo = ({
       <View style={styles.buttonContainer}>
         <Button
           mode="contained"
-          style={styles.button}
+          style={[
+            styles.button,
+            isLoading || imageUploadLoading ? { opacity: 0.5 } : {},
+          ]}
           labelStyle={styles.buttonLabel}
           onPress={handleSignupPress}
           contentStyle={styles.buttonContent}
@@ -473,7 +477,7 @@ const styles = StyleSheet.create({
     paddingBottom: verticalScale(32),
   },
   button: {
-    backgroundColor: "#2F61D5",
+    backgroundColor: theme.colors.primary,
     borderRadius: moderateScale(12),
   },
   buttonContent: {

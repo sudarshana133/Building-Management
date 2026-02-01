@@ -1,4 +1,5 @@
-import { Role } from "@/types/shared/userInfo"; // Adjust import path as needed
+import { sendLoginOTP, verifyLoginOTP } from "@/api/auth/otp";
+import { Role } from "@/types/shared/userInfo";
 import { Ionicons } from "@expo/vector-icons";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import * as SecureStore from "expo-secure-store";
@@ -24,7 +25,7 @@ const OTP = () => {
   const [canResend, setCanResend] = useState(false);
   const [isVerifying, setIsVerifying] = useState(false);
   const [isResending, setIsResending] = useState(false);
-  const inputRefs = useRef([]);
+  const inputRefs = useRef<Array<TextInput | null>>([]);
 
   // Timer countdown effect
   useEffect(() => {
@@ -39,7 +40,7 @@ const OTP = () => {
   }, [timer]);
 
   // Handle OTP input change
-  const handleOtpChange = (value, index) => {
+  const handleOtpChange = (value: string, index: number) => {
     // Only allow single digit
     if (value.length > 1) return;
 
@@ -54,7 +55,7 @@ const OTP = () => {
   };
 
   // Handle backspace
-  const handleKeyPress = (e, index) => {
+  const handleKeyPress = (e: any, index: number) => {
     if (e.nativeEvent.key === "Backspace" && !otp[index] && index > 0) {
       inputRefs.current[index - 1]?.focus();
     }
@@ -72,33 +73,35 @@ const OTP = () => {
       const otpCode = otp.join("");
       console.log("Verifying OTP:", otpCode, "for phone:", phoneNumber);
 
-      // TODO: Call your API to verify OTP and get tokens
-      // const loginRes = await verifyOtpAndLogin(phoneNumber, otpCode, userType);
-      // const { accessToken, refreshToken } = loginRes.data;
+      // Call real API to verify OTP and get tokens
+      const result = await verifyLoginOTP(
+        phoneNumber as string,
+        otpCode,
+        userType as string,
+      );
 
-      // Simulate API call for demonstration
-      await new Promise((resolve) => setTimeout(resolve, 1500));
+      if (result.success && result.data) {
+        // Store real tokens
+        await Promise.all([
+          SecureStore.setItemAsync("accessToken", result.data.accessToken),
+          SecureStore.setItemAsync("refreshToken", result.data.refreshToken),
+        ]);
 
-      // Mock tokens for demonstration (replace with actual API response)
-      const mockTokens = {
-        accessToken: "mock_access_token_" + Date.now(),
-        refreshToken: "mock_refresh_token_" + Date.now(),
-      };
-
-      await Promise.all([
-        SecureStore.setItemAsync("accessToken", mockTokens.accessToken),
-        SecureStore.setItemAsync("refreshToken", mockTokens.refreshToken),
-      ]);
-
-      // Navigate based on user type
-      if (userType === Role.Manager) {
-        router.replace("/(authenticated)/manager/");
+        // Navigate based on user type
+        if (userType === Role.Manager) {
+          router.replace("/(authenticated)/manager/");
+        } else {
+          router.replace("/(authenticated)/tenant/(tabs)");
+        }
       } else {
-        router.replace("/(authenticated)/tenant/index");
+        // Show error message
+        alert(result.message || "OTP verification failed. Please try again.");
+        // Clear OTP inputs on error
+        setOtp(["", "", "", "", "", ""]);
+        inputRefs.current[0]?.focus();
       }
     } catch (error) {
       console.error("OTP verification failed:", error);
-      // You might want to show an error message to the user
       alert("OTP verification failed. Please try again.");
       // Clear OTP inputs on error
       setOtp(["", "", "", "", "", ""]);
@@ -114,18 +117,22 @@ const OTP = () => {
 
     setIsResending(true);
     try {
-      // TODO: Call your API to resend OTP
-      // await sendOtpToPhone(phoneNumber);
-      console.log("Resending OTP to:", phoneNumber);
+      // Call real API to resend OTP
+      const result = await sendLoginOTP(
+        phoneNumber as string,
+        "phone",
+        userType as string,
+      );
 
-      // Simulate API call
-      await new Promise((resolve) => setTimeout(resolve, 1000));
-
-      setTimer(28);
-      setCanResend(false);
-      setOtp(["", "", "", "", "", ""]);
-      inputRefs.current[0]?.focus();
-      console.log("OTP Resent successfully");
+      if (result.success) {
+        setTimer(28);
+        setCanResend(false);
+        setOtp(["", "", "", "", "", ""]);
+        inputRefs.current[0]?.focus();
+        console.log("OTP Resent successfully");
+      } else {
+        alert(result.message || "Failed to resend OTP. Please try again.");
+      }
     } catch (error) {
       console.error("Failed to resend OTP:", error);
       alert("Failed to resend OTP. Please try again.");
@@ -135,15 +142,15 @@ const OTP = () => {
   };
 
   // Format timer display
-  const formatTime = (seconds) => {
+  const formatTime = (seconds: number) => {
     const mins = Math.floor(seconds / 60);
     const secs = seconds % 60;
     return `${mins}:${secs.toString().padStart(2, "0")}`;
   };
 
   // Format phone number for display
-  const formatPhoneNumber = (phone) => {
-    if (!phone) return "252-547-0328"; // Fallback to your original hardcoded number
+  const formatPhoneNumber = (phone: string | string[]) => {
+    if (!phone) return "252-547-0328"; // Fallback only if no params
 
     const phoneStr = phone.toString();
 
@@ -199,7 +206,9 @@ const OTP = () => {
             {otp.map((digit, index) => (
               <TextInput
                 key={index}
-                ref={(ref) => (inputRefs.current[index] = ref)}
+                ref={(ref) => {
+                  inputRefs.current[index] = ref;
+                }}
                 style={[styles.otpInput, digit && styles.otpInputFilled]}
                 value={digit}
                 onChangeText={(value) => handleOtpChange(value, index)}

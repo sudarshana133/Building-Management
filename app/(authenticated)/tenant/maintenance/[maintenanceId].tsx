@@ -1,4 +1,5 @@
 import MaintenanceRequest from "@/components/authenticated/tenant/MaintenanceRequestDetail";
+import { theme } from "@/styles/theme";
 import { useLocalSearchParams } from "expo-router";
 import React, { useCallback, useState } from "react";
 import { RefreshControl, ScrollView, StyleSheet } from "react-native";
@@ -26,15 +27,14 @@ const MaintenanceRequestPage = () => {
           <RefreshControl
             refreshing={refreshing}
             onRefresh={onRefresh}
-            tintColor="#2F61D5" // iOS spinner color
-            colors={["#2F61D5"]} // Android spinner color
+            tintColor={theme.colors.primary}
+            colors={[theme.colors.primary]}
             progressBackgroundColor="#ffffff" // Android background
             title="Pull to refresh..." // iOS title
             titleColor="#666666" // iOS title color
           />
         }
       >
-
         {/* Maintenance Request Details */}
         <MaintenanceRequest
           maintenanceId={maintenanceId as string}

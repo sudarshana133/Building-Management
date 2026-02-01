@@ -1,7 +1,9 @@
+import { LeaseSigningStatus } from "@/api/docusign/types";
 import { editTenantLease } from "@/api/manager/lease";
 import { connectTenantToProperty, getAllTenants } from "@/api/manager/tenant";
 import { unoccupiedUnits } from "@/api/manager/unit";
 import { UnitData } from "@/api/types";
+import LeaseAgreementSection from "@/components/authenticated/manager/LeaseAgreementSection";
 import DropDown from "@/components/ui/DropDown";
 import ToastHelper from "@/components/ui/Toast";
 import {
@@ -9,6 +11,7 @@ import {
   editTenantFields,
 } from "@/constants/manager/AddTenantFields";
 import { AddTenantFormInfo, EditTenantFormInfo } from "@/schemas/validation";
+import { theme } from "@/styles/theme";
 import { AddTenantType, EditTenantType } from "@/types/shared/tenant";
 import { FieldType } from "@/types/shared/userInfo";
 import DateTimePicker from "@react-native-community/datetimepicker";
@@ -61,6 +64,15 @@ const AddTenantForm = ({
     visible: boolean;
   }>({ field: null, visible: false });
 
+  const [leaseSigningStatus, setLeaseSigningStatus] =
+    useState<LeaseSigningStatus | null>(
+      initialData?.leaseSigningStatus || null,
+    );
+
+  const handleLeaseStatusChange = (status: LeaseSigningStatus) => {
+    setLeaseSigningStatus(status);
+  };
+
   const handleDateChange = (event: any, selectedDate?: Date | undefined) => {
     if (event.type === "dismissed") {
       setShowDatePicker({ field: null, visible: false });
@@ -90,7 +102,7 @@ const AddTenantForm = ({
       await schema.parseAsync(addTenantData);
       setErrors({});
       const apartmentId = units.find(
-        (unit) => unit.unitNumber === addTenantData.unit
+        (unit) => unit.unitNumber === addTenantData.unit,
       )?.id!;
       if (!initialData && !isEditMode) {
         await connectTenantToProperty({
@@ -119,7 +131,7 @@ const AddTenantForm = ({
             securityDeposit:
               addTenantData.securityDeposit || initialData.securityDeposit,
           },
-          initialData.leaseConnectionId
+          initialData.leaseConnectionId,
         );
         ToastHelper.success({
           title: "Lease Updated Successfully",
@@ -168,9 +180,7 @@ const AddTenantForm = ({
         setTenants(tenantsRes.data.map((tenant) => tenant.email));
         setUnits(unitsRes.data);
         setUnitNames(unitsRes.data.map((unit) => unit.unitNumber));
-      } catch (error) {
-        console.log(JSON.stringify(error));
-      }
+      } catch (error) {}
     })();
   }, []);
 
@@ -192,7 +202,7 @@ const AddTenantForm = ({
                   <TextInput
                     label={field.label}
                     value={String(
-                      addTenantData[field.name as keyof AddTenantType] || ""
+                      addTenantData[field.name as keyof AddTenantType] || "",
                     )}
                     keyboardType={
                       field.type === FieldType.Number ? "numeric" : "default"
@@ -340,7 +350,7 @@ const AddTenantForm = ({
                   <TextInput
                     label={field.label}
                     value={String(
-                      addTenantData[field.name as keyof AddTenantType] || ""
+                      addTenantData[field.name as keyof AddTenantType] || "",
                     )}
                     keyboardType={
                       field.type === FieldType.Number ? "numeric" : "default"
@@ -442,6 +452,17 @@ const AddTenantForm = ({
             }
             return null;
           })}
+
+        {/* Lease Agreement Section - Only shown in Edit Mode */}
+        {isEditMode && initialData?.leaseConnectionId && (
+          <LeaseAgreementSection
+            connectionId={initialData.leaseConnectionId}
+            currentStatus={leaseSigningStatus}
+            documentUrl={initialData.leaseDocumentUrl}
+            onStatusChange={handleLeaseStatusChange}
+          />
+        )}
+
         <View style={styles.buttonContainer}>
           <Button
             mode="contained"
@@ -494,7 +515,7 @@ const styles = StyleSheet.create({
     marginBottom: verticalScale(20),
   },
   button: {
-    backgroundColor: "#2F61D5",
+    backgroundColor: theme.colors.primary,
     borderRadius: moderateScale(12),
   },
   buttonContent: {

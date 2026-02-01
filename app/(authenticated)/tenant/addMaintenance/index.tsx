@@ -31,7 +31,7 @@ const AddMaintenance = () => {
   const [unitList, setUnitList] = useState<LeaseDetail[]>([]);
   const [unitDisplayList, setUnitDisplayList] = useState<string[]>([]);
   const [serviceCategories, setServiceCategories] = useState<ServiceCategory[]>(
-    []
+    [],
   );
   const [serviceCategoriesDisplayName, setServiceCategoriesDisplayName] =
     useState<string[]>([]);
@@ -66,10 +66,10 @@ const AddMaintenance = () => {
       MaintenanceRequestFormInfo.parse(formData);
 
       const serviceCategoryId = serviceCategories.find(
-        (category) => category.name === selectedService
+        (category) => category.name === selectedService,
       )?.id!;
       const apartmendId = unitList.find(
-        (unit) => unit.unitNumber === selectedUnit
+        (unit) => unit.unitNumber === selectedUnit,
       )?.apartmentId!;
       const maintenanceRequest: CreateMaintenanceRequestData = {
         apartmentId: apartmendId,
@@ -114,12 +114,12 @@ const AddMaintenance = () => {
       if (serviceResult.status === "fulfilled") {
         setServiceCategories(serviceResult.value.data);
         setServiceCategoriesDisplayName(
-          serviceResult.value.data.map((item) => item.name)
+          serviceResult.value.data.map((item) => item.name),
         );
       } else {
         console.error(
           "Error fetching service categories:",
-          serviceResult.reason
+          serviceResult.reason,
         );
         setServiceCategories([]);
         setServiceCategoriesDisplayName([]);
@@ -128,7 +128,7 @@ const AddMaintenance = () => {
       if (unitResult.status === "fulfilled") {
         setUnitList(unitResult.value.data);
         setUnitDisplayList(
-          unitResult.value.data.map((unit) => unit.unitNumber)
+          unitResult.value.data.map((unit) => unit.unitNumber),
         );
       } else {
         console.error("Error fetching apartments:", unitResult.reason);
@@ -245,7 +245,9 @@ const AddMaintenance = () => {
           placeholder="Select Service Category"
           searchPlaceholder="Search Service"
         />
-        {errors.category && <Text style={styles.errorText}>{errors.category}</Text>}
+        {errors.category && (
+          <Text style={styles.errorText}>{errors.category}</Text>
+        )}
       </View>
 
       {/* Priority Level */}
@@ -294,7 +296,9 @@ const AddMaintenance = () => {
             );
           })}
         </View>
-        {errors.priority && <Text style={styles.errorText}>{errors.priority}</Text>}
+        {errors.priority && (
+          <Text style={styles.errorText}>{errors.priority}</Text>
+        )}
       </View>
 
       {/* Description */}
@@ -341,7 +345,9 @@ const AddMaintenance = () => {
         style={styles.submitButton}
         labelStyle={styles.submitButtonText}
         onPress={handleSubmit}
-        buttonColor={isLoading ? theme.colors.disabledBackground : theme.colors.primary}
+        buttonColor={
+          isLoading ? theme.colors.disabledBackground : theme.colors.primary
+        }
         loading={isLoading}
         disabled={isLoading}
       >
@@ -390,7 +396,7 @@ const styles = StyleSheet.create({
   sectionTitle: {
     fontSize: moderateScale(16),
     fontWeight: "600",
-    color: "#3366FF",
+    color: theme.colors.primary,
     marginBottom: verticalScale(16),
   },
   dropdown: {
@@ -417,7 +423,7 @@ const styles = StyleSheet.create({
     shadowOpacity: 0,
   },
   selectedPriorityCard: {
-    borderColor: "#3366FF",
+    borderColor: theme.colors.primary,
     borderWidth: 2,
   },
   priorityContent: {

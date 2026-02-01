@@ -1,3 +1,4 @@
+import { LeaseSigningStatus } from "@/api/docusign/types";
 import { STATUS } from "@/types/shared/maintenance";
 import { Balcony, Furnished, Occupancy } from "@/types/unitdetail";
 import { BaseResponse, MaintenancePhoto, UnitData } from "../types";
@@ -231,6 +232,13 @@ export interface TenantPropertyLease {
     hasMaintenanceRequests: boolean;
     hasDocuments: boolean;
     utilityMeterNumbers: string;
+    // DocuSign lease signing fields
+    leaseDocumentUrl: string | null;
+    docusignEnvelopeId: string | null;
+    leaseSigningStatus: LeaseSigningStatus | null;
+    docusignSentAt: string | null;
+    docusignSignedAt: string | null;
+    signedDocumentUrl: string | null;
 }
 
 export interface EditTenantLeaseRequest {
@@ -407,6 +415,9 @@ export interface UpcomingLeaseExpirationData {
     tenantPhoto: string | null;
     unitNumber: string;
     unitType: string;
+    // DocuSign lease signing fields
+    leaseSigningStatus: LeaseSigningStatus | null;
+    leaseDocumentUrl: string | null;
 }
 
 export interface GetTenantsOfPropertyResponse extends BaseResponse {

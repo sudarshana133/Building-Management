@@ -53,10 +53,11 @@ export default TenantSignup;
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: "#F8F9FA",
+    backgroundColor: "#FFFFFF",
   },
   scrollView: {
     flex: 1,
+    marginTop: scale(20),
   },
   scrollContent: {
     paddingBottom: verticalScale(100),

@@ -84,7 +84,7 @@ const Maintenance = () => {
       } else {
         console.error(
           "Failed to fetch dashboard summary:",
-          dashboardSummaryRes.reason
+          dashboardSummaryRes.reason,
         );
         setStats({
           openRequests: undefined,
@@ -106,12 +106,12 @@ const Maintenance = () => {
             images: item.photos,
             submittedDate: item.createdAt,
             managerUpdate: item.managerUpdate,
-          }))
+          })),
         );
       } else {
         console.error(
           "Failed to fetch maintenance requests:",
-          maintenanceRequestsRes.reason
+          maintenanceRequestsRes.reason,
         );
         setMaintenanceRequests([]);
       }
@@ -141,7 +141,7 @@ const Maintenance = () => {
         request.description.toLowerCase().includes(searchQuery.toLowerCase()) ||
         request.category.toLowerCase().includes(searchQuery.toLowerCase());
       return matchesFilter && matchesSearch;
-    }
+    },
   );
 
   // Loading skeleton for stats cards
@@ -203,10 +203,10 @@ const Maintenance = () => {
           value !== undefined
             ? styles.statsValue
             : {
-              fontSize: moderateScale(23),
-              color: "#555",
-              marginBottom: verticalScale(4),
-            }
+                fontSize: moderateScale(23),
+                color: "#555",
+                marginBottom: verticalScale(4),
+              }
         }
       >
         {value !== undefined ? value : "N/A"}
@@ -225,7 +225,6 @@ const Maintenance = () => {
       description={item.description}
       images={item.images}
       submittedDate={item.submittedDate}
-      managerUpdate={item.managerUpdate}
       onPress={(id: string) => {
         router.push(`/(authenticated)/tenant/maintenance/${id}`);
       }}
@@ -253,7 +252,7 @@ const Maintenance = () => {
               {renderStatsCard(
                 "Open",
                 "Open Maintenance Request",
-                stats.openRequests
+                stats.openRequests,
               )}
               {renderStatsCard("In Progress", "In Progress", stats.inProgress)}
             </>
@@ -322,7 +321,7 @@ const Maintenance = () => {
         ) : maintenanceRequests.length > 0 ? (
           filteredRequests.length > 0 ? (
             filteredRequests.map((item, index) =>
-              renderMaintenanceCard(item, index)
+              renderMaintenanceCard(item, index),
             )
           ) : (
             <View style={styles.emptySearchContainer}>

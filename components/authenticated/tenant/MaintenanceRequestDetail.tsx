@@ -17,7 +17,7 @@ import {
   Chip,
   List,
   Surface,
-  Text
+  Text,
 } from "react-native-paper";
 import { moderateScale, scale, verticalScale } from "react-native-size-matters";
 import MaintenanceImageCarousel from "../shared/MaintenanceImageCarousel";
@@ -191,7 +191,7 @@ const MaintenanceRequestDetail = ({
       // Set progress data - sort by timestamp descending (newest first)
       const sortedProgress = progressRes.data.sort(
         (a: any, b: any) =>
-          new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime()
+          new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime(),
       );
       const formattedProgress = formatProgressData(sortedProgress);
       setProgressData(formattedProgress);
@@ -337,9 +337,15 @@ const MaintenanceRequestDetail = ({
           />
         )}
         <View style={styles.contactInfo}>
-          <Text style={styles.contactName}>{maintenanceData.landlord.name}</Text>
-          <Text style={styles.contactEmail}>{maintenanceData.landlord.email}</Text>
-          <Text style={styles.contactPhone}>{maintenanceData.landlord.phoneNumber}</Text>
+          <Text style={styles.contactName}>
+            {maintenanceData.landlord.name}
+          </Text>
+          <Text style={styles.contactEmail}>
+            {maintenanceData.landlord.email}
+          </Text>
+          <Text style={styles.contactPhone}>
+            {maintenanceData.landlord.phoneNumber}
+          </Text>
         </View>
       </Surface>
 
@@ -606,7 +612,7 @@ export const styles = StyleSheet.create({
   cardTitle: {
     fontSize: moderateScale(18),
     fontWeight: "600",
-    color: "#2F61D5",
+    color: theme.colors.primary,
     marginTop: verticalScale(8),
   },
   progressCardTitle: {
@@ -744,7 +750,7 @@ export const styles = StyleSheet.create({
     marginTop: verticalScale(16),
   },
   retryText: {
-    color: "#2F61D5",
+    color: theme.colors.primary,
     fontWeight: "600",
     fontSize: moderateScale(16),
   },
